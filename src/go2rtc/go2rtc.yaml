@@ -1,0 +1,12 @@
+api:
+  listen: ":1984"
+  origin: "*"
+
+webrtc:
+  listen: ":8555"
+  candidates:
+    - 127.0.0.1:8555
+    - stun:8555
+streams:
+  camera_30:
+    - ffmpeg:rtsp://unistudious:Unistudious=Cam@172.28.70.12:554/cam/realmonitor?channel=3&subtype=0#video=h264#audio=aac
