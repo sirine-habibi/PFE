@@ -1,0 +1,234 @@
+/* Utilise les variables --ens-* définies sur .ens-layout */
+
+.edt-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.edt-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.edt-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edt-legend {
+    display: flex;
+    gap: 14px;
+    margin-right: 12px;
+    color: var(--ens-muted);
+    font-size: 12px;
+}
+
+.edt-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.edt-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+}
+
+.edt-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 10px;
+    display: grid;
+    place-items: center;
+    background: var(--ens-card-2);
+    border: 1px solid var(--ens-line);
+    border-radius: 8px;
+    color: var(--ens-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.edt-btn:hover:not(:disabled) {
+    border-color: var(--ens-accent);
+}
+
+.edt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.edt-btn:focus-visible {
+    outline: 2px solid var(--ens-accent);
+    outline-offset: 2px;
+}
+
+/* Types de séance */
+.t-cours {
+    --c: var(--ens-accent);
+    --c-soft: var(--ens-accent-soft);
+}
+
+.t-td {
+    --c: var(--ens-info);
+    --c-soft: rgba(76, 195, 255, 0.14);
+}
+
+.t-tp {
+    --c: var(--ens-violet);
+    --c-soft: rgba(179, 140, 255, 0.14);
+}
+
+/* Grille */
+.edt-scroll {
+    overflow-x: auto;
+}
+
+.edt-grid {
+    display: grid;
+    grid-template-columns: 56px repeat(6, minmax(130px, 1fr));
+    min-width: 860px;
+}
+
+.edt-day-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--ens-line);
+    color: var(--ens-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.edt-day-head strong {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--ens-text);
+    font-size: 15px;
+    letter-spacing: 0;
+}
+
+.edt-day-head.today {
+    color: var(--ens-accent);
+}
+
+.edt-day-head.today strong {
+    background: var(--ens-accent);
+    color: #0a0e1a;
+}
+
+.edt-hours {
+    position: relative;
+}
+
+.edt-hours span {
+    position: absolute;
+    right: 10px;
+    transform: translateY(-50%);
+    color: var(--ens-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.edt-hours span:first-child {
+    transform: none;
+}
+
+.edt-col {
+    position: relative;
+    border-left: 1px solid var(--ens-line);
+    background-image: repeating-linear-gradient(to bottom,
+            transparent 0,
+            transparent 63px,
+            var(--ens-line) 63px,
+            var(--ens-line) 64px);
+}
+
+.edt-col.today {
+    background-color: var(--ens-accent-soft);
+}
+
+.edt-now {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ff6b6b;
+    z-index: 3;
+}
+
+.edt-now::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff6b6b;
+}
+
+/* Séances */
+.edt-slot {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    overflow: hidden;
+    background: var(--c-soft);
+    border-left: 3px solid var(--c);
+    border-radius: 8px;
+    font-size: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.edt-slot:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    z-index: 2;
+}
+
+.edt-slot strong {
+    color: var(--ens-text);
+    font-size: 12.5px;
+}
+
+.edt-time {
+    color: var(--c);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.edt-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ens-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .edt-slot,
+    .edt-btn {
+        transition: none;
+    }
+}

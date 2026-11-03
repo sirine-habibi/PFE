@@ -1,0 +1,131 @@
+.monitoring-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    color: #e8eaf0;
+}
+
+.monitoring-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.monitoring-header h2 {
+    margin: 0;
+    font-size: 20px;
+    flex: 1;
+}
+
+.device-id-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, .05);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.alert-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(248, 113, 113, .12);
+    border: 1px solid rgba(248, 113, 113, .3);
+    color: #f87171;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    flex-wrap: wrap;
+}
+
+.monitoring-gauges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.monitoring-gauge-card {
+    background: rgba(28, 32, 44, .72);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: border-color .2s;
+}
+
+.monitoring-gauge-card.alert {
+    border-color: rgba(248, 113, 113, .5);
+    box-shadow: 0 0 16px rgba(248, 113, 113, .15);
+}
+
+.monitoring-gauge {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: conic-gradient(var(--g-color, #6366f1) 0deg, var(--g-color, #6366f1) var(--deg, 0deg), rgba(255, 255, 255, .08) var(--deg, 0deg));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.monitoring-gauge-inner {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #12141c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gauge-alert-icon {
+    color: #f87171;
+    font-size: 18px;
+}
+
+.monitoring-gauge-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.monitoring-gauge-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.monitoring-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+}
+
+.monitoring-chart-card {
+    background: rgba(28, 32, 44, .72);
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.monitoring-chart-card h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+}

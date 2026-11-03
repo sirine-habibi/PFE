@@ -1,0 +1,149 @@
+.vp-conteneur {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #0a0f1e;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vp-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vp-ecran-chargement {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem;
+    color: #8892b0;
+    text-align: center;
+}
+
+.vp-ecran-erreur {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 2rem;
+    color: #8892b0;
+    text-align: center;
+    width: 100%;
+}
+
+.vp-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(0, 229, 255, 0.2);
+    border-top: 4px solid #00e5ff;
+    border-radius: 50%;
+    animation: vp-spin 1s linear infinite;
+}
+
+.vp-texte-chargement {
+    color: #00e5ff;
+    font-size: 1.1rem;
+    margin: 0;
+    font-weight: 600;
+}
+
+.vp-url-texte {
+    font-size: 0.75rem;
+    color: #4a5268;
+    margin: 0;
+    word-break: break-all;
+    max-width: 90%;
+}
+
+.vp-conseil {
+    font-size: 0.85rem;
+    color: #4a5268;
+    margin: 0;
+}
+
+.vp-texte-erreur {
+    color: #ff4a5a;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.vp-boite-details {
+    background: rgba(255, 74, 90, 0.1);
+    border: 1px solid rgba(255, 74, 90, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.8rem;
+    text-align: left;
+    width: 100%;
+    max-width: 400px;
+    word-break: break-all;
+}
+
+.vp-bouton-reessayer {
+    background: #00e5ff;
+    color: #0a0f1e;
+    border: none;
+    padding: 0.7rem 1.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.vp-badge-live {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255, 0, 0, 0.8);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    z-index: 10;
+}
+
+.vp-pulse-rouge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    animation: vp-pulse 1.5s infinite;
+}
+
+@keyframes vp-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes vp-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.5);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

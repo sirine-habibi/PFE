@@ -1,0 +1,1290 @@
+/* ==========================================================================
+   GESTION EMPLOI DU TEMPS — THÈME VIOLET UNIFIÉ 2026
+   ========================================================================== */
+
+:root {
+  --bg-dark: #0f1117;
+  --bg-card: #1a1d2e;
+  --bg-input: #141724;
+  --bg-hover: #1e2235;
+  --border-color: rgba(255, 255, 255, 0.07);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --primary: #6366f1;
+  --primary-light: rgba(99, 102, 241, 0.15);
+  --primary-border: rgba(99, 102, 241, 0.3);
+  --success: #22c55e;
+  --warning: #f97316;
+  --danger: #ef4444;
+}
+
+.gestion-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* ── STATS BAR ── */
+.emp-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.emp-stat-mini {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.emp-stat-mini:hover {
+  border-color: var(--primary-border);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px rgba(99, 102, 241, 0.3);
+}
+
+.emp-stat-top-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--primary);
+  opacity: 0.9;
+  border-radius: 12px 12px 0 0;
+}
+
+.emp-stat-top-line.success {
+  background: var(--success);
+}
+
+.emp-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.emp-stat-icon.success {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+}
+
+.emp-stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.emp-stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ── HEADER FLEX ── */
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.8rem 2.5rem 0.8rem 2.8rem;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0.2rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.search-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ── BOUTONS SUPÉRIEURS ── */
+.action-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.add-primary-btn,
+.btn-back {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.add-primary-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+}
+
+.add-primary-btn:hover {
+  background: #5558e3;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+}
+
+.btn-back {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+.btn-back:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.export-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.8rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+
+.export-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.export-btn.pdf:hover {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.4);
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+.export-btn.excel:hover {
+  color: var(--success);
+  border-color: rgba(34, 197, 94, 0.4);
+  background-color: rgba(34, 197, 94, 0.06);
+}
+
+/* ── EMPTY STATE / LOADING ── */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.loading-spinner-big {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--primary-light);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.empty-state-card {
+  padding: 4rem 2rem;
+  background-color: var(--bg-card);
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+}
+
+.empty-state-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--border-color);
+}
+
+.empty-state-inner p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ── GRILLE DES ENSEIGNANTS (VUE LISTE) ── */
+.prof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.prof-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.prof-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-border);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.15);
+}
+
+.ens-avatar {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--primary-border);
+  flex-shrink: 0;
+}
+
+.ens-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ens-name {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.ens-badge {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background-color: rgba(255, 255, 255, 0.04);
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  width: fit-content;
+}
+
+/* ── CALENDRIER ── */
+.calendrier-wrapper {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.25rem;
+  overflow: hidden;
+  min-height: 400px;
+  max-height: calc(100vh - 220px);
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendrier-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.calendrier-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.legend-bar {
+  display: flex;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.jours-off-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 0.6rem;
+}
+
+.jours-off-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-right: 8px;
+}
+
+.jour-off-btn {
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  margin-right: 4px;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.jour-off-btn.active {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--danger);
+}
+
+.calendrier-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  margin-top: 0.75rem;
+}
+
+.calendrier-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendrier-table th {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 6px 4px;
+  text-align: center;
+  border: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.today-column {
+  background-color: var(--primary-light) !important;
+  color: var(--primary) !important;
+}
+
+.today-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-left: 4px;
+  box-shadow: 0 0 6px var(--primary);
+}
+
+.time-col {
+  width: 50px;
+}
+
+.jour-col {
+  width: calc((100% - 50px) / 6);
+}
+
+.time-cell {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 3px 2px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-dark);
+  white-space: nowrap;
+}
+
+.empty-cell {
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background 0.15s;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.empty-cell:hover {
+  background: var(--primary-light);
+}
+
+.empty-cell:hover .add-hint {
+  opacity: 1;
+}
+
+.add-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--primary);
+  font-size: 1.2rem;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.cours-cell {
+  border: 1px solid var(--border-color);
+  padding: 3px;
+  vertical-align: top;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.cours-bloc {
+  border-radius: 6px;
+  padding: 4px 6px;
+  height: 100%;
+  position: relative;
+  min-height: 24px;
+}
+
+.cours-type-badge {
+  display: inline-block;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.cours-matiere {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cours-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.cours-details span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+}
+
+.cours-time {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cours-actions {
+  display: flex;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.btn-cours-action {
+  border: none;
+  border-radius: 4px;
+  width: 17px;
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-cours-action:hover {
+  opacity: 0.75;
+}
+
+.btn-cours-action.edit {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.btn-cours-action.duplicate {
+  background: rgba(167, 139, 250, 0.15);
+  color: #a78bfa;
+}
+
+.btn-cours-action.delete {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+}
+
+.pause-dejeuner td {
+  background: rgba(100, 116, 139, 0.08) !important;
+}
+
+.pause-cell {
+  border: 1px solid var(--border-color);
+  background: rgba(100, 116, 139, 0.08) !important;
+  height: 24px;
+}
+
+.pause-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  padding: 2px 4px;
+  display: block;
+  text-align: center;
+}
+
+/* ── MODALES ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(5, 6, 10, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-out;
+  padding: 1rem;
+}
+
+.modal-content {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  width: 100%;
+  max-width: 560px;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.modal-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--primary);
+}
+
+.modal-title-icon {
+  font-size: 1.2rem;
+}
+
+.modal-header h3 {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  font-weight: 700;
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.modal-close-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.input-field-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.input-field-container label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.input-icon-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inner-icon {
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.input-icon-box input,
+.input-icon-box select {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 2.6rem;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Champs sans icône à gauche (selects du formulaire créneau) */
+.input-icon-box.no-icon-padding input,
+.input-icon-box.no-icon-padding select {
+  padding-left: 1rem;
+}
+
+.input-icon-box input:focus,
+.input-icon-box select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background-color: var(--bg-dark);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.pause-row {
+  background-color: rgba(99, 102, 241, 0.05);
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  border: 1px dashed var(--primary-border);
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  gap: 0.5rem;
+}
+
+.checkbox-container input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.pause-label-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.checkbox-container input:checked~.pause-label-text {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.modal-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.modal-form-actions button {
+  flex: 1;
+  text-align: center;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #5558e3;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── PAGE IMPORT ── */
+.import-card {
+  background-color: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.import-icon-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.import-card h3 {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.file-upload-label {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.file-upload-label:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.btn-template {
+  background: transparent;
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-template:hover {
+  background: var(--primary-light);
+}
+
+.file-name-tag {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.preview-table-wrapper {
+  width: 100%;
+  max-width: 700px;
+  text-align: left;
+  margin-top: 0.5rem;
+}
+
+.preview-count {
+  font-size: 0.82rem;
+  color: var(--primary);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.preview-table th {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  padding: 0.55rem;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  border: 1px solid var(--border-color);
+}
+
+.preview-table td {
+  padding: 0.55rem;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.cell-error {
+  color: var(--danger) !important;
+  font-size: 0.72rem;
+}
+
+.preview-more {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.btn-save-import {
+  background-color: var(--success);
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s;
+  font-family: inherit;
+}
+
+.btn-save-import:hover:not(:disabled) {
+  background-color: #16a34a;
+}
+
+.btn-save-import:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ── MEDIA PRINT ── */
+/* ============ EN-TÊTE PRO — visible uniquement à l'impression ============ */
+.print-header {
+  display: none;
+}
+
+@page {
+  size: landscape;
+  margin: 12mm;
+}
+
+/* ── MEDIA PRINT ── */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .header-flex,
+  .emp-stats-row,
+  .cours-actions,
+  .btn-cours-action,
+  .jours-off-bar,
+  .legend-bar,
+  .calendrier-title {
+    display: none !important;
+  }
+
+  /* Le scroll interne (pensé pour l'écran) coupait le contenu à l'impression */
+  .calendrier-wrapper {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .calendrier-scroll {
+    overflow: visible !important;
+    flex: none !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .calendrier-table th {
+    position: static !important;
+  }
+
+  /* En-tête pro */
+  .print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 3px solid #0d9488;
+  }
+
+  .print-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .print-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #0d9488 !important;
+    color: #fff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-logo-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #e2e8f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-title {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f172a !important;
+    letter-spacing: 0.5px;
+  }
+
+  .print-subtitle {
+    font-size: 8pt;
+    color: #64748b !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 1px;
+  }
+
+  .print-header-right {
+    text-align: right;
+  }
+
+  .print-teacher {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #0f172a !important;
+  }
+
+  .print-date {
+    font-size: 8pt;
+    color: #94a3b8 !important;
+    margin-top: 2px;
+  }
+
+  /* Tableau */
+  .calendrier-table th,
+  .calendrier-table td {
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .calendrier-table th {
+    background: #1e293b !important;
+    color: #fff !important;
+    font-size: 8.5pt;
+    letter-spacing: 0.5px;
+    padding: 8px 6px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .time-cell {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #334155 !important;
+    background: #f8fafc !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .pause-dejeuner td,
+  .pause-cell {
+    background: #f1f5f9 !important;
+    color: #94a3b8 !important;
+    font-style: italic;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .empty-cell {
+    background: #fff !important;
+    height: 32px;
+  }
+
+  .cours-cell {
+    padding: 4px;
+  }
+
+  .cours-bloc {
+    border-radius: 4px;
+    border: 1px solid #e2e8f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cours-type-badge {
+    font-size: 6.5pt;
+    padding: 2px 6px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cours-matiere {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0f172a !important;
+  }
+
+  .cours-details span,
+  .cours-time {
+    color: #475569 !important;
+    font-size: 7pt;
+  }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .header-flex {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .search-wrapper {
+    max-width: 100%;
+  }
+
+  .action-buttons-group {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .add-primary-btn span,
+  .export-btn span {
+    display: none;
+  }
+
+  .calendrier-wrapper {
+    max-height: none;
+    min-height: 300px;
+  }
+
+  .calendrier-table {
+    min-width: 700px;
+  }
+
+  .time-col {
+    width: 60px;
+  }
+
+  .modal-content {
+    max-width: 95vw;
+    padding: 1.25rem;
+  }
+
+  .form-group-row {
+    grid-template-columns: 1fr;
+  }
+
+  .prof-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-stats-row {
+    grid-template-columns: 1fr;
+  }
+}

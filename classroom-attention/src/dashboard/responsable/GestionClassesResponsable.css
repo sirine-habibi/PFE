@@ -1,0 +1,576 @@
+/* ============================================
+   GESTION CLASSES RESPONSABLE — NAVY MARINE + GREEN TOUCHES
+   Cohérent avec le dashboard Responsable
+   ============================================ */
+
+.gc-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ============ STATS ============ */
+.gc-stats-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.gc-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 16px 22px;
+    flex: 1;
+    min-width: 150px;
+    transition: all 0.3s ease;
+}
+
+.gc-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.3);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.gc-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.gc-stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.gc-stat-number {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    line-height: 1;
+}
+
+.gc-stat-label {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+/* ============ CONTROLES ============ */
+.gc-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gc-search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.gc-search-icon {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.gc-search-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px 14px 10px 40px;
+    color: #f1f5f9;
+    font-size: 0.85rem;
+    outline: none;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+/* Touche bleue — focus recherche */
+.gc-search-input:focus {
+    border-color: #2563eb;
+    background: rgba(37, 99, 235, 0.05);
+}
+
+.gc-search-input::placeholder {
+    color: #4b5875;
+}
+
+.gc-search-count {
+    position: absolute;
+    right: 14px;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+/* ============ TABLEAU ============ */
+.gc-table-wrapper {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.gc-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.gc-table thead tr {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.gc-table th {
+    text-align: left;
+    padding: 14px 18px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-weight: 700;
+}
+
+.gc-th-sort {
+    cursor: pointer;
+    user-select: none;
+}
+
+.gc-th-sort:hover {
+    color: #f1f5f9;
+}
+
+.gc-th-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gc-sort-icon {
+    font-size: 0.7rem;
+    opacity: 0.4;
+    vertical-align: middle;
+}
+
+/* Touche bleue — tri actif */
+.gc-sort-icon.active {
+    opacity: 1;
+    color: #60a5fa;
+}
+
+.gc-tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    transition: background 0.2s ease;
+}
+
+.gc-tr:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.gc-tr:last-child {
+    border-bottom: none;
+}
+
+.gc-table td {
+    padding: 14px 18px;
+    color: #f1f5f9;
+    font-size: 0.86rem;
+    vertical-align: middle;
+}
+
+/* ── Cellule classe — avatar bleu marine (identité structurelle) ── */
+.gc-class-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gc-class-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(99, 102, 241, 0.1));
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.gc-class-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.gc-class-name {
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+/* ── Badge niveau — vert (info complémentaire distincte) ── */
+.gc-niveau-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: #34d399;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.gc-niveau-icon {
+    font-size: 0.72rem;
+}
+
+.gc-no-data {
+    color: #4b5875;
+    font-size: 0.82rem;
+}
+
+/* ── Actions ── */
+.gc-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.gc-action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a3b8;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+}
+
+.gc-action-btn.edit:hover {
+    background: rgba(37, 99, 235, 0.12);
+    border-color: rgba(37, 99, 235, 0.3);
+    color: #60a5fa;
+}
+
+.gc-action-btn.delete:hover {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #f87171;
+}
+
+/* ── Empty state ── */
+.gc-empty-state {
+    text-align: center !important;
+    padding: 50px 20px !important;
+}
+
+.gc-empty-icon {
+    font-size: 2rem;
+    color: #4b5875;
+    margin-bottom: 10px;
+    opacity: 0.6;
+}
+
+.gc-empty-state p {
+    color: #94a3b8;
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+/* ============ PAGINATION ============ */
+.gc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.gc-page-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #94a3b8;
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+}
+
+.gc-page-btn:hover:not(:disabled) {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.3);
+    color: #60a5fa;
+}
+
+/* Pagination active — bleu marine */
+.gc-page-btn.active {
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.gc-page-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ============ OVERLAY & MODAL ============ */
+.gc-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: gc-fade 0.2s ease;
+}
+
+@keyframes gc-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.gc-modal {
+    background: rgba(10, 14, 26, 0.96);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 28px;
+    width: 460px;
+    max-width: 92vw;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    animation: gc-slide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes gc-slide {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.gc-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gc-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Icône titre modal — bleu marine */
+.gc-modal-title-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.gc-modal-title h3 {
+    color: #f1f5f9;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.gc-modal-subtitle {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-top: 2px;
+    display: block;
+}
+
+.gc-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.gc-modal-close:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+/* ============ FORM ============ */
+.gc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.gc-field label {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 7px;
+    letter-spacing: 0.3px;
+}
+
+.gc-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.gc-field-icon {
+    position: absolute;
+    left: 12px;
+    color: #4b5875;
+    font-size: 0.82rem;
+    pointer-events: none;
+}
+
+.gc-input-wrap input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px 10px 36px;
+    color: #f1f5f9;
+    font-size: 0.85rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+/* Touche bleue — focus des inputs */
+.gc-input-wrap input:focus {
+    border-color: #2563eb;
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.gc-input-wrap input::placeholder {
+    color: #4b5875;
+}
+
+.gc-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.gc-btn-cancel {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.87rem;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.gc-btn-cancel:hover {
+    border-color: #94a3b8;
+    color: #f1f5f9;
+}
+
+/* Bouton Sauvegarder — bleu marine */
+.gc-btn-submit {
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    border: none;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.87rem;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.gc-btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+}
+
+.gc-btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 768px) {
+    .gc-stats-row {
+        flex-direction: column;
+    }
+
+    .gc-modal {
+        padding: 18px;
+    }
+
+    .gc-table th,
+    .gc-table td {
+        padding: 10px 12px;
+    }
+}

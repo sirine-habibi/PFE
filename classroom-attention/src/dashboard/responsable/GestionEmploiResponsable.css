@@ -1,0 +1,1025 @@
+/* ============================================
+   GESTION EMPLOI DU TEMPS — NAVY MARINE + GREEN TOUCHES
+   Cohérent avec le dashboard Responsable
+   ============================================ */
+
+.em-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ============ LOADING ============ */
+.em-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 300px;
+    gap: 14px;
+    color: #94a3b8;
+}
+
+/* Spinner — bleu marine */
+.em-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid rgba(255, 255, 255, 0.08);
+    border-top-color: #2563eb;
+    border-right-color: #6366f1;
+    border-radius: 50%;
+    animation: em-spin 0.7s linear infinite;
+}
+
+@keyframes em-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============ HEADER ============ */
+.em-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.em-title {
+    color: #f1f5f9;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.em-btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.em-btn-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: #94a3b8;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.em-btn-back:hover {
+    color: #f1f5f9;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Bouton secondaire (Horaires, Importer, Imprimer) — bleu marine */
+.em-btn-secondary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    color: #60a5fa;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.em-btn-secondary:hover {
+    background: rgba(37, 99, 235, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Bouton principal "Nouveau créneau" — bleu marine */
+.em-btn-primary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    border: none;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.3);
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.em-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+}
+
+/* ============ EMPTY STATE ============ */
+.em-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.em-empty-icon {
+    font-size: 2.5rem;
+    color: #4b5875;
+    opacity: 0.5;
+}
+
+.em-empty-state p {
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* ============ LISTE ENSEIGNANTS ============ */
+.em-prof-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.em-prof-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.em-prof-card:hover {
+    border-color: rgba(37, 99, 235, 0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+/* Avatar enseignant — bleu marine → indigo */
+.em-prof-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.1rem;
+}
+
+.em-prof-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.em-prof-name {
+    color: #f1f5f9;
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.em-prof-badge {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-top: 3px;
+}
+
+/* ============ CALENDRIER ============ */
+.em-calendrier-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.em-calendrier-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #f1f5f9;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* Icône titre calendrier — bleu marine */
+.em-calendrier-title-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+/* Légende — conserve les couleurs sémantiques de TYPE_COLORS (JS) */
+.em-legend-bar {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.em-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.em-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.em-calendrier-scroll {
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.em-calendrier-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.em-calendrier-table th {
+    background: rgba(255, 255, 255, 0.03);
+    color: #94a3b8;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-weight: 700;
+}
+
+.em-time-col {
+    width: 70px;
+}
+
+.em-time-cell {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    font-weight: 600;
+}
+
+.em-pause-row {
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.em-pause-cell {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.72rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.em-empty-cell {
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    cursor: pointer;
+    text-align: center;
+    color: #4b5875;
+    height: 46px;
+    transition: all 0.2s ease;
+}
+
+/* Touche bleue — hover cellule vide (ajout rapide) */
+.em-empty-cell:hover {
+    background: rgba(37, 99, 235, 0.1);
+    color: #60a5fa;
+}
+
+.em-empty-cell span {
+    font-size: 1.1rem;
+}
+
+.em-cours-cell {
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 3px;
+    vertical-align: top;
+}
+
+.em-cours-bloc {
+    border-radius: 10px;
+    padding: 8px 10px;
+    height: 100%;
+    position: relative;
+}
+
+.em-cours-type-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+}
+
+.em-cours-matiere {
+    color: #f1f5f9;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.em-cours-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.em-cours-details span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    color: #94a3b8;
+}
+
+.em-cours-time {
+    font-size: 0.66rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.em-cours-actions {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.em-cours-bloc:hover .em-cours-actions {
+    opacity: 1;
+}
+
+.em-btn-cours-action {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.em-btn-cours-action.delete:hover {
+    background: #ef4444;
+}
+
+/* Action "Modifier" dans le bloc cours — bleu marine */
+.em-btn-cours-action.edit:hover {
+    background: #2563eb;
+}
+
+/* ============ IMPORT EXCEL ============ */
+.em-import-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 18px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+/* Icône import — bleu marine */
+.em-import-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(37, 99, 235, 0.12);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+}
+
+.em-import-card h3 {
+    color: #f1f5f9;
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+.em-import-sub {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    max-width: 420px;
+}
+
+.em-file-label {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    color: #94a3b8;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.25s ease;
+    position: relative;
+}
+
+/* Touche bleue — dropzone au survol */
+.em-file-label:hover {
+    border-color: #2563eb;
+    color: #60a5fa;
+}
+
+.em-file-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Fichier sélectionné — reste vert (confirmation positive) */
+.em-file-name-tag {
+    color: #34d399;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.em-preview-wrapper {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.em-preview-count {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+}
+
+.em-preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.em-preview-table th {
+    background: rgba(255, 255, 255, 0.04);
+    color: #94a3b8;
+    padding: 9px;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.em-preview-table td {
+    padding: 9px;
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.em-preview-more {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    margin-top: 8px;
+}
+
+/* ============ CONFIG HORAIRES ============ */
+.em-config-readonly {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.em-config-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.em-config-row span {
+    color: #94a3b8;
+    font-size: 0.84rem;
+}
+
+/* Valeurs config — bleu marine (données structurelles) */
+.em-config-row strong {
+    color: #60a5fa;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.em-info-msg {
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    color: #60a5fa;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-top: 14px;
+}
+
+/* ============ OVERLAY & MODAL ============ */
+.em-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: em-fade 0.2s ease;
+    padding: 20px;
+}
+
+@keyframes em-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.em-modal {
+    background: rgba(10, 14, 26, 0.96);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 28px;
+    width: 560px;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    animation: em-slide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes em-slide {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.em-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.em-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Icône titre modal — bleu marine */
+.em-modal-title-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.15);
+    color: #60a5fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.em-modal-title h3 {
+    color: #f1f5f9;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.em-modal-subtitle {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-top: 2px;
+    display: block;
+}
+
+.em-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.em-modal-close:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #f87171;
+}
+
+/* ============ FORM ============ */
+.em-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.em-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* Checkbox pause — bleu marine */
+.em-checkbox-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.em-form-grid-3 {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 12px;
+}
+
+.em-field label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.em-input-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.em-input-wrap input,
+.em-input-wrap select {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #f1f5f9;
+    font-size: 0.85rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+/* Touche bleue — focus des champs */
+.em-input-wrap input:focus,
+.em-input-wrap select:focus {
+    border-color: #2563eb;
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.em-input-wrap input::placeholder {
+    color: #4b5875;
+}
+
+.em-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.em-btn-cancel {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.87rem;
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.em-btn-cancel:hover {
+    border-color: #94a3b8;
+    color: #f1f5f9;
+}
+
+.em-btn-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Bouton Enregistrer — bleu marine */
+.em-btn-submit {
+    background: linear-gradient(135deg, #2563eb, #6366f1);
+    border: none;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.87rem;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    transition: all 0.25s ease;
+    font-family: inherit;
+}
+
+.em-btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+}
+
+.em-btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 900px) {
+    .em-form-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .em-header-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .em-btn-group {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .em-modal {
+        padding: 18px;
+    }
+}
+
+/* ============ EN-TÊTE PRO — visible uniquement à l'impression ============ */
+.em-print-header {
+    display: none;
+}
+
+@page {
+    size: landscape;
+    margin: 12mm;
+}
+
+/* ============ IMPRESSION PDF ============ */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .em-calendrier-wrapper,
+    .em-calendrier-wrapper *,
+    .calendrier-wrapper,
+    .calendrier-wrapper * {
+        visibility: visible;
+    }
+
+    .em-calendrier-wrapper,
+    .calendrier-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    .em-cours-actions,
+    .em-header-bar,
+    .em-legend-bar,
+    .em-calendrier-title {
+        display: none !important;
+    }
+
+    /* En-tête pro — bleu marine pour l'impression */
+    .em-print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 3px solid #2563eb;
+    }
+
+    .em-print-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .em-print-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: #2563eb !important;
+        color: #fff !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-print-logo-img {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-print-title {
+        font-size: 13pt;
+        font-weight: 800;
+        color: #0f172a !important;
+        letter-spacing: 0.5px;
+    }
+
+    .em-print-subtitle {
+        font-size: 8pt;
+        color: #64748b !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 1px;
+    }
+
+    .em-print-header-right {
+        text-align: right;
+    }
+
+    .em-print-teacher {
+        font-size: 11pt;
+        font-weight: 700;
+        color: #0f172a !important;
+    }
+
+    .em-print-date {
+        font-size: 8pt;
+        color: #94a3b8 !important;
+        margin-top: 2px;
+    }
+
+    /* Tableau */
+    .em-calendrier-scroll {
+        overflow: visible;
+        border: none;
+        background: #fff;
+    }
+
+    .em-calendrier-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 0;
+    }
+
+    .em-calendrier-table th {
+        background: #1e293b !important;
+        color: #fff !important;
+        font-size: 8.5pt;
+        letter-spacing: 0.5px;
+        padding: 8px 6px;
+        border: 1px solid #1e293b !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-time-col {
+        width: 55px;
+    }
+
+    .em-time-cell {
+        font-size: 7.5pt;
+        font-weight: 700;
+        color: #334155 !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-pause-row td {
+        background: #f1f5f9 !important;
+    }
+
+    .em-pause-cell {
+        color: #94a3b8 !important;
+        font-style: italic;
+        font-size: 7.5pt;
+        border: 1px solid #cbd5e1 !important;
+    }
+
+    .em-empty-cell {
+        border: 1px solid #e2e8f0 !important;
+        height: 32px;
+    }
+
+    .em-cours-cell {
+        border: 1px solid #cbd5e1 !important;
+        padding: 4px;
+    }
+
+    .em-cours-bloc {
+        border-radius: 4px;
+        border: 1px solid #e2e8f0 !important;
+        background: #fafafa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-cours-type-badge {
+        font-size: 6.5pt;
+        padding: 2px 6px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .em-cours-matiere {
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #0f172a !important;
+    }
+
+    .em-cours-details span,
+    .em-cours-time {
+        color: #475569 !important;
+        font-size: 7pt;
+    }
+}

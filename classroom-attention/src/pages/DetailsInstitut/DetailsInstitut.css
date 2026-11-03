@@ -1,0 +1,931 @@
+/* ============================================
+   DETAILS INSTITUT - Thème Command Graphite
+   ============================================ */
+
+.details-institut-page {
+  padding: 24px 32px;
+  background: transparent;
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* === HEADER === */
+.details-header {
+  margin-bottom: 28px;
+}
+
+.details-institut-page .btn-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #868c96;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  transition: all 0.2s;
+}
+
+.details-institut-page .btn-back:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  border-color: rgba(217, 154, 91, 0.3);
+}
+
+.details-institut-page .header-main {
+  background: linear-gradient(135deg, rgba(107, 114, 128, 0.1), rgba(181, 114, 60, 0.03));
+  border: 1px solid rgba(181, 114, 60, 0.15);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.details-institut-page .institut-identity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.details-institut-page .institut-logo-big {
+  width: 90px;
+  height: 90px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(181, 114, 60, 0.3);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b5723c;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(181, 114, 60, 0.15);
+}
+
+.details-institut-page .institut-logo-big img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.details-institut-page .institut-info-header {
+  flex: 1;
+}
+
+.details-institut-page .title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.details-institut-page .institut-info-header h1 {
+  font-size: 1.6rem;
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.details-institut-page .status-pill {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.details-institut-page .status-pill.active {
+  background: rgba(181, 114, 60, 0.15);
+  color: #d99a5b;
+  border: 1px solid rgba(181, 114, 60, 0.3);
+}
+
+.details-institut-page .status-pill.inactive {
+  background: rgba(244, 63, 94, 0.1);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.details-institut-page .location,
+.details-institut-page .meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #868c96;
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
+
+.details-institut-page .meta {
+  font-size: 0.78rem;
+  color: #4d525c;
+}
+
+/* === STATS CARDS === */
+.details-institut-page .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.details-institut-page .stat-cameras .stat-icon {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+}
+
+.details-institut-page .stat-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.3s;
+}
+
+.details-institut-page .stat-card:hover {
+  border-color: rgba(181, 114, 60, 0.3);
+  transform: translateY(-2px);
+}
+
+.details-institut-page .stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(181, 114, 60, 0.1);
+  color: #b5723c;
+  flex-shrink: 0;
+}
+
+.details-institut-page .stat-students .stat-icon {
+  background: rgba(107, 114, 128, 0.12);
+  color: #9ca3af;
+}
+
+.details-institut-page .stat-depts .stat-icon {
+  background: rgba(107, 114, 128, 0.12);
+  color: #9ca3af;
+}
+
+.details-institut-page .stat-teachers .stat-icon {
+  background: rgba(181, 114, 60, 0.1);
+  color: #b5723c;
+}
+
+.details-institut-page .stat-rooms .stat-icon {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+.details-institut-page .stat-info h3 {
+  font-size: 1.6rem;
+  margin: 0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.details-institut-page .stat-info p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #868c96;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* === TABS NAVIGATION === */
+.details-institut-page .tabs-nav {
+  display: flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+
+.details-institut-page .tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #4d525c;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.details-institut-page .tab-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.04);
+  color: #c7c6d4;
+}
+
+.details-institut-page .tab-btn.active {
+  background: rgba(181, 114, 60, 0.1);
+  color: #d99a5b;
+  box-shadow: 0 0 15px rgba(181, 114, 60, 0.15);
+}
+
+.details-institut-page .tab-badge {
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* === TAB CONTENT === */
+.details-institut-page .tab-content {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 24px;
+  min-height: 400px;
+  animation: fadeInTab 0.3s ease;
+}
+
+@keyframes fadeInTab {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === OVERVIEW === */
+.details-institut-page .overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.details-institut-page .info-block {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.details-institut-page .info-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  margin: 0 0 16px;
+  color: #d99a5b;
+  font-weight: 600;
+}
+
+.details-institut-page .info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.details-institut-page .info-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 0.85rem;
+}
+
+.details-institut-page .info-list li:last-child {
+  border-bottom: none;
+}
+
+.details-institut-page .info-list span {
+  color: #868c96;
+}
+
+.details-institut-page .info-list strong {
+  color: #fff;
+  font-weight: 500;
+  text-align: right;
+  max-width: 60%;
+}
+
+.details-institut-page .text-success {
+  color: #d99a5b !important;
+}
+
+.details-institut-page .text-warning {
+  color: #f59e0b !important;
+}
+
+.details-institut-page .text-danger {
+  color: #f43f5e !important;
+}
+
+/* === ADMIN DETAIL === */
+.details-institut-page .admin-detail-card {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.details-institut-page .admin-header-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.details-institut-page .admin-avatar-big {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6b7280, #b5723c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #0b0c0f;
+  flex-shrink: 0;
+}
+
+.details-institut-page .admin-main-info h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 1.3rem;
+}
+
+.details-institut-page .badge-status {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.details-institut-page .badge-status.active {
+  background: rgba(181, 114, 60, 0.15);
+  color: #d99a5b;
+}
+
+.details-institut-page .badge-status.blocked {
+  background: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+}
+
+.details-institut-page .badge-status.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.details-institut-page .admin-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.details-institut-page .detail-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  color: #868c96;
+}
+
+.details-institut-page .detail-item>svg {
+  color: #d99a5b;
+  flex-shrink: 0;
+}
+
+.details-institut-page .detail-item div {
+  flex: 1;
+}
+
+.details-institut-page .detail-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: #4d525c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.details-institut-page .detail-item strong {
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.details-institut-page .admin-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* === BOUTONS ACTIONS === */
+.details-institut-page .btn-action-primary,
+.details-institut-page .btn-action-secondary,
+.details-institut-page .btn-action-warning,
+.details-institut-page .btn-action-success,
+.details-institut-page .btn-action-danger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.details-institut-page .btn-action-primary {
+  background: #b5723c;
+  color: #0b0c0f;
+}
+
+.details-institut-page .btn-action-primary:hover {
+  background: #d99a5b;
+  transform: translateY(-1px);
+}
+
+.details-institut-page .btn-action-secondary {
+  background: rgba(107, 114, 128, 0.16);
+  color: #9ca3af;
+  border: 1px solid rgba(107, 114, 128, 0.32);
+}
+
+.details-institut-page .btn-action-secondary:hover {
+  background: rgba(107, 114, 128, 0.28);
+}
+
+.details-institut-page .btn-action-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.details-institut-page .btn-action-warning:hover {
+  background: rgba(245, 158, 11, 0.25);
+}
+
+.details-institut-page .btn-action-success {
+  background: rgba(181, 114, 60, 0.15);
+  color: #d99a5b;
+  border: 1px solid rgba(181, 114, 60, 0.3);
+}
+
+.details-institut-page .btn-action-success:hover {
+  background: rgba(181, 114, 60, 0.25);
+}
+
+.details-institut-page .btn-action-danger {
+  background: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.details-institut-page .btn-action-danger:hover {
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* === SECTION HEADERS === */
+.details-institut-page .section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.details-institut-page .section-header-row h2 {
+  font-size: 1.15rem;
+  margin: 0;
+  color: #fff;
+}
+
+.details-institut-page .counter {
+  background: rgba(181, 114, 60, 0.1);
+  color: #d99a5b;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* === CARDS GRID === */
+.details-institut-page .cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.details-institut-page .entity-card {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s;
+}
+
+.details-institut-page .entity-card:hover {
+  border-color: rgba(181, 114, 60, 0.3);
+  background: rgba(181, 114, 60, 0.03);
+}
+
+.details-institut-page .entity-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(107, 114, 128, 0.12);
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.details-institut-page .ens-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6b7280, #b5723c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #0b0c0f;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.details-institut-page .entity-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.details-institut-page .entity-info h4 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details-institut-page .entity-info p {
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #868c96;
+}
+
+/* === EMPTY STATE === */
+.details-institut-page .empty-state-large {
+  text-align: center;
+  padding: 60px 20px;
+  color: #4d525c;
+}
+
+.details-institut-page .empty-state-large svg {
+  color: #33363c;
+  margin-bottom: 16px;
+}
+
+.details-institut-page .empty-state-large h3 {
+  color: #868c96;
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.details-institut-page .empty-state-large p {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === SETTINGS === */
+.details-institut-page .settings-section h3 {
+  font-size: 1.1rem;
+  color: #fff;
+  margin: 0 0 8px;
+}
+
+.details-institut-page .section-desc {
+  color: #868c96;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+}
+
+.details-institut-page .settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.details-institut-page .setting-item {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.details-institut-page .setting-item.danger {
+  border-color: rgba(244, 63, 94, 0.2);
+  background: rgba(244, 63, 94, 0.03);
+}
+
+.details-institut-page .setting-info h4 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.details-institut-page .setting-info p {
+  margin: 0;
+  color: #868c96;
+  font-size: 0.82rem;
+}
+
+/* === LOADING & ERROR === */
+.details-loading,
+.details-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  color: #868c96;
+  gap: 16px;
+}
+
+.spinner-large {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(181, 114, 60, 0.1);
+  border-top-color: #b5723c;
+  border-radius: 50%;
+  animation: spinL 0.8s linear infinite;
+}
+
+@keyframes spinL {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.details-error h2 {
+  color: #fff;
+  margin: 0;
+}
+
+.details-error button {
+  background: #b5723c;
+  color: #0b0c0f;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 992px) {
+  .details-institut-page .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .details-institut-page .overview-grid,
+  .details-institut-page .admin-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details-institut-page .tabs-nav {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .details-institut-page {
+    padding: 16px;
+  }
+
+  .details-institut-page .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .details-institut-page .institut-identity {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.details-institut-page .stat-responsables .stat-icon {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+}
+
+/* ══════════════════════════════════════════
+   MODAL — Modifier Admin
+══════════════════════════════════════════ */
+.details-institut-page .modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(2, 2, 3, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.details-institut-page .modal-card {
+  background: #14161b;
+  border: 1px solid rgba(181, 114, 60, 0.2);
+  width: 100%;
+  max-width: 480px;
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(181, 114, 60, 0.05) inset;
+  animation: modalScaleUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes modalScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.details-institut-page .modal-header {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.details-institut-page .modal-icon-frame {
+  width: 42px;
+  height: 42px;
+  background: rgba(181, 114, 60, 0.1);
+  border: 1px solid rgba(181, 114, 60, 0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b5723c;
+  flex-shrink: 0;
+}
+
+.details-institut-page .modal-header h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.2rem;
+  color: #eef0f3;
+}
+
+.details-institut-page .modal-header p {
+  color: #868c96;
+  font-size: 0.85rem;
+}
+
+.details-institut-page .btn-close-modal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: transparent;
+  border: none;
+  color: #4d525c;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.details-institut-page .btn-close-modal:hover {
+  color: #eef0f3;
+}
+
+.details-institut-page .modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.details-institut-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.details-institut-page .form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #868c96;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.details-institut-page .form-group input,
+.details-institut-page .form-group select {
+  background: #0d0e12;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  color: #eef0f3;
+  font-size: 0.9rem;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.details-institut-page .form-group input:focus,
+.details-institut-page .form-group select:focus {
+  border-color: rgba(181, 114, 60, 0.2);
+  box-shadow: 0 0 10px rgba(181, 114, 60, 0.12);
+}
+
+.details-institut-page .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 0.5rem;
+}
+
+.details-institut-page .btn-cancel {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #eef0f3;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.details-institut-page .btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.details-institut-page .btn-submit {
+  background: linear-gradient(135deg, #b5723c, #d99a5b);
+  color: #ffffff;
+  border: none;
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.details-institut-page .btn-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(181, 114, 60, 0.35);
+}

@@ -1,0 +1,127 @@
+.archives-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.archives-page .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.archives-page .page-head h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.archives-page .page-head p {
+    margin: 0;
+    color: #9aa0ab;
+    font-size: 13.5px;
+}
+
+.archives-page .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid #2a2d36;
+    color: #eef0f3;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.archives-page .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.archives-page .spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.archives-page .card {
+    background: #14161b;
+    border: 1px solid #23262e;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.archives-page .devices-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.archives-page .devices-table th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #767c88;
+    padding: 10px 8px;
+    border-bottom: 1px solid #23262e;
+}
+
+.archives-page .devices-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #1c1e24;
+    font-size: 13.5px;
+}
+
+.archives-page .inst-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #c8ccd4;
+}
+
+.archives-page .dim {
+    color: #767c88;
+}
+
+.archives-page .mono {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+}
+
+.archives-page .empty {
+    text-align: center;
+    padding: 36px 0;
+    color: #767c88;
+}
+
+.archives-page .btn-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.archives-page .btn-mini.bronze {
+    background: #b5723c;
+    color: #14161b;
+}
+
+.archives-page .btn-mini:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

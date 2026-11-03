@@ -1,0 +1,159 @@
+/* Utilise les variables --ens-* définies sur .ens-layout */
+
+.cls-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cls-top h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.cls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    color: var(--ens-text);
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.cls-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ens-accent);
+}
+
+.cls-card:focus-visible {
+    outline: 2px solid var(--ens-accent);
+    outline-offset: 2px;
+}
+
+.cls-card.active {
+    border-color: var(--ens-accent);
+    background:
+        linear-gradient(180deg, var(--ens-accent-soft), transparent 60%),
+        var(--ens-card);
+}
+
+.cls-card strong {
+    font-size: 17px;
+    letter-spacing: -0.01em;
+}
+
+.cls-filiere {
+    color: var(--ens-muted);
+    font-size: 12.5px;
+}
+
+.cls-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 8px 0 6px;
+    color: var(--ens-muted);
+    font-size: 12.5px;
+}
+
+.cls-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cls-att {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cls-att b {
+    min-width: 40px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ens-text);
+}
+
+.cls-att.small {
+    max-width: 220px;
+}
+
+.cls-bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ens-card-2);
+    overflow: hidden;
+}
+
+.cls-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+}
+
+.cls-bar i.high {
+    background: linear-gradient(90deg, #2bb99a, var(--ens-ok));
+}
+
+.cls-bar i.mid {
+    background: linear-gradient(90deg, #5a6df0, var(--ens-accent));
+}
+
+.cls-bar i.low {
+    background: linear-gradient(90deg, #e39a3a, var(--ens-warn));
+}
+
+/* Pastille « Somnolent » (les autres viennent de .ens-pill) */
+.ens-pill.alert {
+    background: rgba(255, 107, 107, 0.14);
+    color: #ff7b7b;
+}
+
+.cls-none {
+    color: var(--ens-muted);
+    font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cls-card {
+        transition: none;
+    }
+}
+
+/* Pastille du type de séance */
+.cls-type {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cls-type.cours {
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+}
+
+.cls-type.td {
+    background: rgba(76, 195, 255, 0.14);
+    color: var(--ens-info);
+}
+
+.cls-type.tp {
+    background: rgba(179, 140, 255, 0.14);
+    color: var(--ens-violet);
+}

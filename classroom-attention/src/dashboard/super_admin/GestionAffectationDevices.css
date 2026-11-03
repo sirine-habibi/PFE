@@ -1,0 +1,174 @@
+/* Reprend le thème graphite + bronze du Super Admin.
+   Si .card / .devices-table / .status-chip / .btn-mini / .filter-select
+   sont déjà définis globalement (ex. dans GestionDevicesIoT.css importé
+   ailleurs), tu peux supprimer les doublons ci-dessous et ne garder
+   que .affectation-page + .dev-cell + .dev-icon. */
+
+.affectation-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: #0b0c0f;
+    color: #eef0f3;
+}
+
+.affectation-page .page-head h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #eef0f3;
+}
+
+.affectation-page .page-head p {
+    margin: 0;
+    color: #868c96;
+    font-size: 13.5px;
+}
+
+.affectation-page .card {
+    background: #101115;
+    border: 1px solid #23262e;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.affectation-page .devices-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #eef0f3;
+    background: #101115;
+}
+
+.affectation-page .devices-table th {
+    background: #101115;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #868c96;
+    padding: 10px 8px;
+    border-bottom: 1px solid #23262e;
+}
+
+.affectation-page .devices-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #23262e;
+    font-size: 13.5px;
+    color: #eef0f3;
+    background: #101115;
+}
+
+.affectation-page .devices-table tbody tr:hover td {
+    background: #17191f;
+}
+
+.affectation-page .dev-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.affectation-page .dev-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(181, 114, 60, 0.14);
+    color: #d99a5b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.affectation-page .dev-id.mono {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+}
+
+.affectation-page .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.affectation-page .status-chip.on {
+    background: rgba(46, 204, 113, 0.14);
+    color: #2ecc71;
+}
+
+.affectation-page .status-chip.off {
+    background: rgba(255, 255, 255, 0.06);
+    color: #767c88;
+}
+
+.affectation-page .filter-select {
+    background: #0d0e12;
+    border: 1px solid #2a2d36;
+    color: #eef0f3;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    min-width: 220px;
+    outline: none;
+    transition: border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.affectation-page .filter-select:focus {
+    border-color: #b5723c;
+    box-shadow: 0 0 0 3px rgba(181, 114, 60, 0.10);
+}
+
+.affectation-page .btn-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.affectation-page .btn-mini.bronze {
+    background: #d99a5b;
+    color: #14161b;
+}
+
+.affectation-page .btn-mini.bronze:hover:not(:disabled) {
+    background: #e5aa70;
+}
+
+.affectation-page .btn-mini:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+.affectation-page .empty {
+    text-align: center;
+    padding: 36px 0;
+    color: #868c96;
+}
+
+.affectation-page .dim {
+    color: #868c96;
+}
+
+.affectation-page .mono {
+    font-family: "JetBrains Mono", monospace;
+}
+
+.affectation-page .devices-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.affectation-page .devices-table tbody tr:hover {
+    background: #1b1e25;
+}

@@ -1,0 +1,451 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ==========================================================================
+   VARIABLES — scopées sous .theme-super-admin (Bronze / Graphite)
+   ========================================================================== */
+.theme-super-admin {
+  --recl-bg-card: #14161b;
+  --recl-border: rgba(255, 255, 255, 0.06);
+  --recl-border-hover: rgba(217, 154, 91, 0.35);
+  --recl-bronze: #d99a5b;
+  --recl-bronze-dim: rgba(217, 154, 91, 0.12);
+  --recl-steel: #6b7280;
+  --recl-text: #eef0f3;
+  --recl-text-muted: #868c96;
+  --recl-text-dim: #4d525c;
+}
+
+.theme-super-admin .sa-reclamations-page {
+  padding: 0;
+  animation: sa-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+@keyframes sa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.theme-super-admin .sa-reclamations-page h1 {
+  color: var(--recl-text);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 24px;
+}
+
+/* ========================
+   STATS ROW
+======================== */
+.theme-super-admin .sa-stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.theme-super-admin .sa-stat-card {
+  background: var(--recl-bg-card);
+  border: 1px solid var(--recl-border);
+  border-radius: 14px;
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.theme-super-admin .sa-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(217, 154, 91, 0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.theme-super-admin .sa-stat-card:hover {
+  border-color: var(--recl-border-hover);
+  transform: translateY(-2px);
+}
+
+.theme-super-admin .sa-stat-card:hover::before {
+  opacity: 1;
+}
+
+.theme-super-admin .sa-stat-card span {
+  color: var(--recl-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.theme-super-admin .sa-stat-card strong {
+  color: var(--recl-text);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.theme-super-admin .sa-stat-card.orange strong {
+  color: #eab308;
+}
+
+.theme-super-admin .sa-stat-card.blue strong {
+  color: var(--recl-steel);
+}
+
+.theme-super-admin .sa-stat-card.green strong {
+  color: #22c55e;
+}
+
+.theme-super-admin .sa-stat-card.red strong {
+  color: #f43f5e;
+}
+
+/* ========================
+   FILTERS
+======================== */
+.theme-super-admin .sa-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.theme-super-admin .sa-filters button {
+  background: var(--recl-bg-card);
+  border: 1px solid var(--recl-border);
+  color: var(--recl-text-muted);
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.theme-super-admin .sa-filters button:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--recl-text);
+}
+
+.theme-super-admin .sa-filters button.active {
+  background: linear-gradient(135deg, #b5723c, #d99a5b);
+  border-color: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(181, 114, 60, 0.35);
+}
+
+/* ========================
+   EMPTY STATE
+======================== */
+.theme-super-admin .sa-empty-state {
+  color: var(--recl-text-muted);
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--recl-bg-card);
+  border: 1px dashed var(--recl-border);
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+/* ========================
+   RECLAMATIONS LIST
+======================== */
+.theme-super-admin .sa-reclamations-table {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-super-admin .sa-reclamation-row {
+  background: var(--recl-bg-card);
+  border: 1px solid var(--recl-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.theme-super-admin .sa-reclamation-row:hover {
+  border-color: var(--recl-border-hover);
+  background: #1a1c22;
+  transform: translateX(3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.theme-super-admin .sa-row-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-super-admin .sa-priorite-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.theme-super-admin .p-urgente {
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+}
+
+.theme-super-admin .p-haute {
+  background: #eab308;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.5);
+}
+
+.theme-super-admin .p-moyenne {
+  background: var(--recl-steel);
+  box-shadow: 0 0 8px rgba(107, 114, 128, 0.5);
+}
+
+.theme-super-admin .p-basse {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+}
+
+.theme-super-admin .sa-row-main h4 {
+  color: var(--recl-text);
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.theme-super-admin .sa-row-main p {
+  color: var(--recl-text-dim);
+  margin: 3px 0 0;
+  font-size: 12px;
+}
+
+.theme-super-admin .sa-statut-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  text-transform: capitalize;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.theme-super-admin .s-ouverte {
+  background: rgba(234, 179, 8, 0.12);
+  color: #eab308;
+  border: 1px solid rgba(234, 179, 8, 0.25);
+}
+
+.theme-super-admin .s-en_cours {
+  background: rgba(107, 114, 128, 0.15);
+  color: var(--recl-steel);
+  border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+.theme-super-admin .s-resolue {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.theme-super-admin .s-rejetee {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+/* ========================
+   MODAL
+======================== */
+.theme-super-admin .sa-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: sa-fade-in 0.2s ease;
+}
+
+@keyframes sa-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.theme-super-admin .sa-modal {
+  background: #14161b;
+  border: 1px solid rgba(181, 114, 60, 0.18);
+  border-radius: 18px;
+  padding: 30px;
+  width: 500px;
+  max-width: 90vw;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
+  animation: sa-modal-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes sa-modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.theme-super-admin .sa-modal h2 {
+  color: var(--recl-text);
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.theme-super-admin .sa-modal-meta {
+  color: var(--recl-text-muted);
+  font-size: 12px;
+  margin-bottom: 14px;
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+.theme-super-admin .sa-modal-desc {
+  color: #c7c6c4;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.theme-super-admin .sa-modal label {
+  color: var(--recl-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.theme-super-admin .sa-modal textarea {
+  width: 100%;
+  background: #0b0c0f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--recl-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  box-sizing: border-box;
+  resize: vertical;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+.theme-super-admin .sa-modal textarea:focus {
+  border-color: rgba(217, 154, 91, 0.4);
+  box-shadow: 0 0 0 3px rgba(181, 114, 60, 0.1);
+}
+
+.theme-super-admin .sa-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.theme-super-admin .sa-modal-actions button {
+  flex: 1;
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.theme-super-admin .btn-en-cours {
+  background: rgba(107, 114, 128, 0.15);
+  color: var(--recl-steel);
+  border-color: rgba(107, 114, 128, 0.3);
+}
+
+.theme-super-admin .btn-en-cours:hover {
+  background: rgba(107, 114, 128, 0.25);
+  transform: translateY(-1px);
+}
+
+.theme-super-admin .btn-resolue {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.25);
+}
+
+.theme-super-admin .btn-resolue:hover {
+  background: rgba(34, 197, 94, 0.2);
+  transform: translateY(-1px);
+}
+
+.theme-super-admin .btn-rejetee {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+  border-color: rgba(244, 63, 94, 0.25);
+}
+
+.theme-super-admin .btn-rejetee:hover {
+  background: rgba(244, 63, 94, 0.2);
+  transform: translateY(-1px);
+}
+
+.sa-admin-reponse-block {
+  background: rgba(129, 140, 248, 0.08);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.sa-admin-reponse-block label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #a5b4fc;
+  margin-bottom: 0.4rem;
+}
+
+.sa-admin-reponse-text {
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+}

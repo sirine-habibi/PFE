@@ -1,0 +1,375 @@
+.ota-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.ota-page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.ota-page-head h1 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.ota-page-head p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.ota-btn-ghost {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ota-btn-ghost:hover {
+    color: var(--bronze);
+    border-color: var(--border-hover);
+}
+
+.ota-spin {
+    animation: ota-spin 1s linear infinite;
+}
+
+@keyframes ota-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ota-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+@media (max-width: 1200px) {
+    .ota-two-cols {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ota-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.ota-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: var(--bronze);
+}
+
+.ota-card-head h3 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+}
+
+.ota-card-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: -4px 0 14px;
+}
+
+.ota-active-version {
+    color: var(--bronze);
+}
+
+.ota-dim {
+    color: var(--text-dim);
+}
+
+/* Upload form */
+.ota-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ota-upload-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.ota-upload-form input[type="text"],
+.ota-upload-form input[type="file"] {
+    background: #0f1117;
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+}
+
+.ota-upload-form input:focus {
+    outline: none;
+    border-color: var(--border-hover);
+}
+
+/* Scope tabs */
+.ota-scope-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ota-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.ota-tab-active {
+    background: var(--accent-gradient);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.ota-scope-body {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.ota-select {
+    flex: 1;
+    background: #0f1117;
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+}
+
+/* Tables */
+.ota-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ota-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.ota-table td {
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+}
+
+.ota-table tr:last-child td {
+    border-bottom: none;
+}
+
+.ota-table tr:hover td {
+    background: rgba(255, 255, 255, .02);
+}
+
+.ota-mono {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+}
+
+.ota-empty {
+    text-align: center;
+    padding: 40px !important;
+    color: var(--text-dim);
+}
+
+.ota-empty svg {
+    opacity: .5;
+    margin-bottom: 8px;
+}
+
+.ota-active-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(34, 197, 94, .1);
+    color: var(--success);
+}
+
+.ota-conn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ota-conn-chip.ota-on {
+    color: var(--success);
+}
+
+.ota-conn-chip.ota-off {
+    color: var(--text-dim);
+}
+
+.ota-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ota-badge-idle {
+    color: var(--text-dim);
+}
+
+.ota-badge-pending {
+    background: rgba(245, 158, 11, .12);
+    color: #f59e0b;
+}
+
+.ota-badge-success {
+    background: rgba(34, 197, 94, .1);
+    color: var(--success);
+}
+
+.ota-badge-failed {
+    background: rgba(239, 68, 68, .12);
+    color: var(--danger);
+}
+
+.ota-actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ota-btn-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ota-btn-mini.ota-bronze {
+    background: var(--accent-gradient);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.ota-btn-mini.ota-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: transparent;
+    font-weight: 600;
+}
+
+.ota-btn-mini.ota-ghost {
+    background: transparent;
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+}
+
+.ota-btn-mini.ota-ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .05);
+}
+
+.ota-btn-mini.ota-ghost-danger {
+    background: transparent;
+    border: 1px solid rgba(224, 101, 92, .3);
+    color: #e0655c;
+    padding: 7px 9px;
+}
+
+.ota-btn-mini.ota-ghost-danger:hover:not(:disabled) {
+    background: rgba(224, 101, 92, .1);
+}
+
+.ota-btn-mini:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.ota-table-scroll {
+    max-height: 340px;
+    /* ajustez selon vos besoins */
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+/* Header du tableau qui reste fixe pendant le scroll */
+.ota-table-scroll .ota-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 1;
+}
+
+/* Scrollbar custom (optionnel, pour matcher le thème sombre) */
+.ota-table-scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ota-table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ota-table-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-soft);
+    border-radius: 8px;
+}
+
+.ota-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+}

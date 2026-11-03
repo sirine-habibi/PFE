@@ -1,0 +1,120 @@
+/* Utilise les variables --ens-* définies sur .ens-layout */
+
+.his-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.his-top h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.his-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.his-select {
+    height: 40px;
+    padding: 0 14px;
+    background: var(--ens-card);
+    border: 1px solid var(--ens-line);
+    border-radius: 10px;
+    color: var(--ens-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.his-select:hover {
+    border-color: var(--ens-accent);
+}
+
+.his-select:focus-visible {
+    outline: none;
+    border-color: var(--ens-accent);
+    box-shadow: 0 0 0 3px var(--ens-accent-soft);
+}
+
+.his-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+    font-size: 12.5px;
+}
+
+/* Lignes cliquables */
+.his-row {
+    cursor: pointer;
+}
+
+.his-row:focus-visible {
+    outline: 2px solid var(--ens-accent);
+    outline-offset: -2px;
+}
+
+.ens-table tbody tr.his-row.active {
+    background: var(--ens-accent-soft);
+}
+
+.ens-table td.his-warn {
+    color: var(--ens-warn);
+    font-weight: 600;
+}
+
+.his-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ens-warn-soft);
+    color: var(--ens-warn);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Bloc IA du détail */
+.his-ia {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px dashed var(--ens-line);
+    border-radius: 12px;
+    background: var(--ens-card-2);
+    color: var(--ens-muted);
+    font-size: 13px;
+}
+
+.his-ia svg {
+    color: var(--ens-accent);
+    flex-shrink: 0;
+}
+
+.his-ia strong {
+    color: var(--ens-text);
+}
+
+@media (max-width: 720px) {
+    .his-filters {
+        width: 100%;
+    }
+
+    .his-select {
+        flex: 1;
+    }
+}
