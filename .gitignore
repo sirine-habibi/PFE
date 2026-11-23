@@ -17,11 +17,11 @@
 # IDE and OS
 **/.DS_Store
 **/.idea/
+**/.vscode/
 
-ia/
-
-
+# Uploads
 backend/uploads/
+
 # Python
 **/__pycache__/
 **/*.pyc
@@ -38,5 +38,14 @@ backend/uploads/
 **/*.h5
 **/*.weights
 
-# IDE
-**/.vscode/
+# Large datasets
+**/datasets/
+**/dataset/
+
+# AI datasets and archives
+ia/*.zip
+
+# AI model files
+ia/*.task
+
+ia/ai_device_config.json
