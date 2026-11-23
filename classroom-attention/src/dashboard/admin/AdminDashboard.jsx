@@ -12,12 +12,14 @@ import GestionDepartements from "./GestionDepartements";
 import { SocketProvider, useSocketContext } from "../../context/SocketContext";
 import GestionReclamationsInternes from "./GestionReclamationsInternes";
 import WelcomeScreen from "../../component/WelcomeScreen";
+import SupervisionIA from "./SupervisionIA";
+import GestionPresences from "./GestionPresences";
 import {
   FaVideo, FaChartPie, FaUserTie, FaCalendarAlt,
   FaUserShield, FaSignOutAlt, FaUniversity, FaDoorOpen,
   FaExclamationTriangle, FaChalkboard, FaUserGraduate,
   FaBell, FaBuilding, FaSearch, FaBars, FaTimes,
-  FaInbox, FaChevronRight
+  FaInbox, FaChevronRight, FaBrain, FaClipboardCheck
 } from "react-icons/fa";
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -27,6 +29,10 @@ const menuGroups = [
   {
     label: "Tableau de bord",
     items: ["overview"]
+  },
+  {
+    label: "Intelligence artificielle",
+    items: ["supervision_ia"]
   },
   {
     label: "Structure",
@@ -39,6 +45,10 @@ const menuGroups = [
   {
     label: "Outils",
     items: ["cameras", "emploi"]
+  },
+  {
+    label: "Suivi pédagogique",
+    items: ["presences"]
   },
   {
     label: "Gestion",
@@ -58,6 +68,8 @@ const titles = {
   etudiants: "Étudiants",
   reclamations: "Réclamations",
   reclamations_internes: "Réclamations reçues",
+  supervision_ia: "Supervision IA",
+  presences: "Gestion des présences",
 };
 
 const subtitles = {
@@ -72,6 +84,8 @@ const subtitles = {
   etudiants: "Suivi des étudiants",
   reclamations: "Tickets & demandes",
   reclamations_internes: "Messages internes",
+  supervision_ia: "Suivi visuel de l’attention des séances",
+  presences: "Suivi des présences et des retards des étudiants",
 };
 
 const icons = {
@@ -86,6 +100,9 @@ const icons = {
   etudiants: <FaUserGraduate />,
   reclamations: <FaExclamationTriangle />,
   reclamations_internes: <FaInbox />,
+  supervision_ia: <FaBrain />,
+  presences: <FaClipboardCheck />,
+
 };
 
 const iconColors = {
@@ -100,6 +117,8 @@ const iconColors = {
   etudiants: "#0284c7",
   reclamations: "#ea580c",
   reclamations_internes: "#6d28d9",
+  supervision_ia: "#7c3aed",
+  presences: "#0891b2",
 };
 
 function AdminDashboardContent() {
@@ -177,6 +196,8 @@ function AdminDashboardContent() {
       case "etudiants": return <GestionEtudiants />;
       case "reclamations": return <GestionReclamations />;
       case "reclamations_internes": return <GestionReclamationsInternes />;
+      case "supervision_ia": return <SupervisionIA />;
+      case "presences": return <GestionPresences />;
       default: return <VueGlobale />;
     }
   };

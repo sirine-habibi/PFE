@@ -1,0 +1,675 @@
+/* ==========================================
+   GESTION PRESENCES RESPONSABLE
+   NAVY MARINE + BLUE + GREEN
+========================================== */
+
+.gpr-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    color: #f1f5f9;
+}
+
+.gpr-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.gpr-heading h2 {
+    margin: 5px 0;
+    font-size: 1.45rem;
+    color: #f1f5f9;
+}
+
+.gpr-heading p,
+.gpr-table-heading p {
+    color: #94a3b8;
+    font-size: 0.84rem;
+    margin: 5px 0 0;
+}
+
+.gpr-eyebrow {
+    color: #60a5fa;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.gpr-refresh,
+.gpr-details-btn,
+.gpr-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    background: rgba(37, 99, 235, 0.12);
+    color: #60a5fa;
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.gpr-refresh:hover,
+.gpr-details-btn:hover,
+.gpr-back:hover {
+    background: rgba(37, 99, 235, 0.22);
+    transform: translateY(-1px);
+}
+
+.gpr-refresh:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.gpr-spin {
+    animation: gpr-spin 1s linear infinite;
+}
+
+@keyframes gpr-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ERREUR */
+
+.gpr-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.85rem;
+}
+
+.gpr-error span {
+    flex: 1;
+}
+
+.gpr-error button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* STATISTIQUES */
+
+.gpr-stats {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.gpr-stat-card {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    transition: 0.3s ease;
+}
+
+.gpr-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.3);
+}
+
+.gpr-stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.gpr-blue {
+    color: #60a5fa;
+    background: rgba(37, 99, 235, 0.14);
+}
+
+.gpr-green {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.13);
+}
+
+.gpr-orange {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.13);
+}
+
+.gpr-stat-card strong {
+    display: block;
+    color: #f1f5f9;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.gpr-stat-card span {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.73rem;
+    margin-top: 4px;
+}
+
+/* PANELS */
+
+.gpr-panel {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.gpr-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.gpr-panel-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #60a5fa;
+    background: rgba(37, 99, 235, 0.13);
+}
+
+.gpr-panel-heading h3,
+.gpr-table-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: #f1f5f9;
+}
+
+.gpr-panel-heading p {
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 0.78rem;
+}
+
+.gpr-select {
+    width: 100%;
+    padding: 12px 14px;
+    background: #111b30;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f1f5f9;
+    border-radius: 10px;
+    outline: none;
+    font-size: 0.87rem;
+    font-family: inherit;
+}
+
+.gpr-select:focus {
+    border-color: #2563eb;
+}
+
+.gpr-select option {
+    background: #111b30;
+    color: #f1f5f9;
+}
+
+.gpr-muted {
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+/* TABLEAU */
+
+.gpr-table-heading {
+    margin-bottom: 18px;
+}
+
+.gpr-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    margin-bottom: 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    color: #94a3b8;
+}
+
+.gpr-search:focus-within {
+    border-color: #2563eb;
+}
+
+.gpr-search input {
+    width: 100%;
+    padding: 11px 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f1f5f9;
+    font-size: 0.84rem;
+    font-family: inherit;
+}
+
+.gpr-search input::placeholder {
+    color: #64748b;
+}
+
+.gpr-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.gpr-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.gpr-table thead tr {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.gpr-table th {
+    padding: 14px 16px;
+    text-align: left;
+    color: #94a3b8;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gpr-table td {
+    padding: 14px 16px;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.gpr-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.gpr-student {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.gpr-student strong {
+    color: #f1f5f9;
+}
+
+.gpr-avatar {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #60a5fa;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(99, 102, 241, 0.1));
+    border: 1px solid rgba(37, 99, 235, 0.3);
+    font-weight: 800;
+}
+
+.gpr-details-btn {
+    padding: 8px 11px;
+    font-size: 0.74rem;
+}
+
+/* ÉTAT VIDE */
+
+.gpr-empty,
+.gpr-empty-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.gpr-empty>svg,
+.gpr-empty-panel>svg {
+    color: #64748b;
+    font-size: 1.8rem;
+}
+
+.gpr-empty strong,
+.gpr-empty-panel h3 {
+    color: #cbd5e1;
+    margin: 0;
+}
+
+.gpr-empty p,
+.gpr-empty-panel p {
+    margin: 0;
+    color: #94a3b8;
+}
+
+.gpr-empty-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    min-height: 180px;
+}
+
+.gpr-loader {
+    width: 27px;
+    height: 27px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: gpr-spin 0.8s linear infinite;
+}
+
+/* MODALES */
+
+.gpr-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(8px);
+}
+
+.gpr-modal {
+    width: 650px;
+    max-width: 96vw;
+    max-height: 88vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #0d1426;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 19px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+}
+
+.gpr-modal-large {
+    width: 850px;
+}
+
+.gpr-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 23px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.gpr-modal-header h3 {
+    margin: 6px 0;
+    color: #f1f5f9;
+    font-size: 1.12rem;
+}
+
+.gpr-modal-header p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+.gpr-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.gpr-close:hover {
+    background: rgba(239, 68, 68, 0.13);
+    color: #f87171;
+}
+
+.gpr-modal-body {
+    padding: 22px;
+    overflow-y: auto;
+}
+
+.gpr-modal-body h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 16px;
+    color: #e2e8f0;
+    font-size: 0.92rem;
+}
+
+/* SÉANCES */
+
+.gpr-session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gpr-session {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.gpr-session:hover:not(:disabled) {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+}
+
+.gpr-session:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.gpr-session-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: rgba(37, 99, 235, 0.13);
+    color: #60a5fa;
+}
+
+.gpr-session-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.gpr-session-info strong {
+    color: #f1f5f9;
+    font-size: 0.86rem;
+}
+
+.gpr-session-info span,
+.gpr-session-info small {
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+.gpr-session-info small {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.gpr-consult {
+    color: #60a5fa;
+    font-size: 0.73rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* HISTORIQUE */
+
+.gpr-back {
+    margin-bottom: 18px;
+}
+
+.gpr-history-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 11px;
+    margin-bottom: 25px;
+}
+
+.gpr-history-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 15px 8px;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(37, 99, 235, 0.18);
+    color: #60a5fa;
+}
+
+.gpr-history-card strong {
+    font-size: 1.45rem;
+    color: #f1f5f9;
+}
+
+.gpr-history-card span {
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+.gpr-h-green {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.gpr-h-red {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.gpr-h-orange {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.gpr-history-title {
+    margin: 0 0 13px !important;
+}
+
+.gpr-status {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.gpr-present {
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.gpr-absent {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.gpr-retard {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+}
+
+.gpr-inconnu {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.1);
+}
+
+.gpr-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #60a5fa;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .gpr-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gpr-stats {
+        flex-direction: column;
+    }
+
+    .gpr-history-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gpr-modal {
+        max-height: 92vh;
+    }
+
+    .gpr-modal-header,
+    .gpr-modal-body {
+        padding: 16px;
+    }
+
+    .gpr-session {
+        align-items: flex-start;
+    }
+
+    .gpr-consult {
+        display: none;
+    }
+}

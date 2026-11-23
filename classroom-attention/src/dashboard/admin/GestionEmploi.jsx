@@ -348,7 +348,7 @@ const GestionEmploi = () => {
         axios.get(`http://localhost:3000/emploi/institut/${institutId}`, { headers }),
         axios.get(`http://localhost:3000/salles/institut/${institutId}`, { headers }),
         axios.get(`http://localhost:3000/users/enseignants/institut/${institutId}`, { headers }),
-        axios.get(`http://localhost:3000/classes/institut/${institutId}`, { headers }),
+        axios.get("http://localhost:3000/classes", { headers }),
       ]);
       setEmplois(resEmploi.data);
       setSalles(resSalles.data);

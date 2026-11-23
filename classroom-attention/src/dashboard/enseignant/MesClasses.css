@@ -1,159 +1,1006 @@
-/* Utilise les variables --ens-* définies sur .ens-layout */
+/* ==========================================
+   SMARTCLASS - MES CLASSES
+   Compatible avec MesClasses.jsx
+   Variables définies dans .ens-layout
+========================================== */
+
+.mes-classes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    color: var(--ens-text);
+    animation: mesClassesAppear .25s ease;
+}
+
+@keyframes mesClassesAppear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   EN-TETES ET RECHERCHE
+========================================== */
 
 .cls-top {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
     flex-wrap: wrap;
+    gap: 18px;
 }
 
 .cls-top h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -.5px;
+    color: var(--ens-text);
+}
+
+.ens-sub {
+    margin: 7px 0 0;
+    color: var(--ens-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ens-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 280px;
+    max-width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--ens-border);
+    border-radius: 12px;
+    background: var(--ens-card);
+    color: var(--ens-muted);
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.ens-search:focus-within {
+    border-color: var(--ens-accent);
+    box-shadow: 0 0 0 3px var(--ens-accent-soft);
+}
+
+.ens-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ens-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.ens-search input::placeholder {
+    color: var(--ens-muted);
+}
+
+/* ==========================================
+   MESSAGES
+========================================== */
+
+.ens-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border: 1px solid rgba(255, 107, 107, .25);
+    border-radius: 12px;
+    background: rgba(255, 107, 107, .09);
+    color: #ff7777;
+    font-size: 13px;
+}
+
+.ens-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 170px;
+    padding: 25px;
+    border: 1px dashed var(--ens-border);
+    border-radius: 16px;
+    background: var(--ens-card);
+    color: var(--ens-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+.ens-empty p {
+    margin: 0;
+}
+
+/* ==========================================
+   VUE 1 - CARTES DES SEANCES
+========================================== */
+
+.seances-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 18px;
+}
+
+.seance-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--ens-border);
+    border-radius: 17px;
+    background: var(--ens-card);
+    color: var(--ens-text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.seance-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--ens-accent);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+}
+
+.seance-card:focus-visible,
+.etudiant-card:focus-visible {
+    outline: 2px solid var(--ens-accent);
+    outline-offset: 3px;
+}
+
+.seance-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.seance-icon,
+.detail-seance-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+}
+
+.seance-type {
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+    font-size: 11px;
     font-weight: 700;
 }
 
-.cls-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 20px;
-}
-
-.cls-card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-align: left;
-    color: var(--ens-text);
-    font: inherit;
-    cursor: pointer;
-    transition: transform 0.2s, border-color 0.2s;
-}
-
-.cls-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--ens-accent);
-}
-
-.cls-card:focus-visible {
-    outline: 2px solid var(--ens-accent);
-    outline-offset: 2px;
-}
-
-.cls-card.active {
-    border-color: var(--ens-accent);
-    background:
-        linear-gradient(180deg, var(--ens-accent-soft), transparent 60%),
-        var(--ens-card);
-}
-
-.cls-card strong {
+.seance-card h3 {
+    margin: 0;
     font-size: 17px;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
-.cls-filiere {
-    color: var(--ens-muted);
-    font-size: 12.5px;
-}
-
-.cls-meta {
+.seance-infos {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin: 8px 0 6px;
+    gap: 11px;
     color: var(--ens-muted);
     font-size: 12.5px;
 }
 
-.cls-meta span {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.cls-att {
+.seance-infos span {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.cls-att b {
-    min-width: 40px;
-    text-align: right;
+.seance-infos svg {
+    flex-shrink: 0;
+    color: var(--ens-accent);
+}
+
+.seance-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--ens-border);
+    color: var(--ens-accent);
+    font-size: 12.5px;
+    font-weight: 650;
+}
+
+.seance-card-footer span {
+    font-size: 20px;
+    transition: transform .2s;
+}
+
+.seance-card:hover .seance-card-footer span {
+    transform: translateX(4px);
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
+
+.navigation-retour {
+    display: flex;
+    align-items: center;
+}
+
+.btn-retour {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--ens-border);
+    border-radius: 10px;
+    background: var(--ens-card);
+    color: var(--ens-text);
+    font: inherit;
     font-size: 13px;
     font-weight: 600;
-    color: var(--ens-text);
+    cursor: pointer;
+    transition: .2s ease;
 }
 
-.cls-att.small {
-    max-width: 220px;
-}
-
-.cls-bar {
-    flex: 1;
-    height: 8px;
-    border-radius: 4px;
-    background: var(--ens-card-2);
-    overflow: hidden;
-}
-
-.cls-bar i {
-    display: block;
-    height: 100%;
-    border-radius: 4px;
-}
-
-.cls-bar i.high {
-    background: linear-gradient(90deg, #2bb99a, var(--ens-ok));
-}
-
-.cls-bar i.mid {
-    background: linear-gradient(90deg, #5a6df0, var(--ens-accent));
-}
-
-.cls-bar i.low {
-    background: linear-gradient(90deg, #e39a3a, var(--ens-warn));
-}
-
-/* Pastille « Somnolent » (les autres viennent de .ens-pill) */
-.ens-pill.alert {
-    background: rgba(255, 107, 107, 0.14);
-    color: #ff7b7b;
-}
-
-.cls-none {
-    color: var(--ens-muted);
-    font-size: 14px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .cls-card {
-        transition: none;
-    }
-}
-
-/* Pastille du type de séance */
-.cls-type {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.cls-type.cours {
+.btn-retour:hover {
+    border-color: var(--ens-accent);
     background: var(--ens-accent-soft);
     color: var(--ens-accent);
 }
 
-.cls-type.td {
-    background: rgba(76, 195, 255, 0.14);
-    color: var(--ens-info);
+/* ==========================================
+   VUE 2 - ENTETE DE LA SEANCE
+========================================== */
+
+.detail-seance-header {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 21px;
+    border: 1px solid var(--ens-border);
+    border-radius: 16px;
+    background:
+        linear-gradient(110deg, var(--ens-accent-soft), transparent 75%),
+        var(--ens-card);
 }
 
-.cls-type.tp {
-    background: rgba(179, 140, 255, 0.14);
-    color: var(--ens-violet);
+.detail-seance-icon {
+    width: 55px;
+    height: 55px;
+}
+
+.detail-seance-header h2 {
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.detail-seance-header p {
+    margin: 0;
+    color: var(--ens-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.section-titre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-titre h3,
+.fiche-section-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.section-titre p,
+.fiche-section-heading p {
+    margin: 6px 0 0;
+    color: var(--ens-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.nombre-etudiants {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   VUE 2 - CARTES ETUDIANTS
+========================================== */
+
+.etudiants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 15px;
+}
+
+.etudiant-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--ens-border);
+    border-radius: 15px;
+    background: var(--ens-card);
+    color: var(--ens-text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.etudiant-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ens-accent);
+    box-shadow: 0 7px 20px rgba(0, 0, 0, .06);
+}
+
+.etudiant-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border: 2px solid var(--ens-accent-soft);
+    border-radius: 50%;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.etudiant-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.etudiant-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.etudiant-card-info h3 {
+    overflow: hidden;
+    margin: 0 0 6px;
+    color: var(--ens-text);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.etudiant-card-info p {
+    overflow: hidden;
+    margin: 0;
+    color: var(--ens-muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.etudiant-card-arrow {
+    flex-shrink: 0;
+    color: var(--ens-muted);
+    font-size: 20px;
+    transition: transform .2s, color .2s;
+}
+
+.etudiant-card:hover .etudiant-card-arrow {
+    transform: translateX(4px);
+    color: var(--ens-accent);
+}
+
+/* ==========================================
+   VUE 3 - PROFIL ETUDIANT
+========================================== */
+
+.fiche-etudiant-header {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+    padding: 25px;
+    border: 1px solid var(--ens-border);
+    border-radius: 18px;
+    background:
+        linear-gradient(115deg, var(--ens-accent-soft), transparent 75%),
+        var(--ens-card);
+}
+
+.fiche-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 105px;
+    height: 105px;
+    overflow: hidden;
+    border: 3px solid var(--ens-card);
+    border-radius: 20px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+    font-size: 27px;
+    font-weight: 750;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
+}
+
+.fiche-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.fiche-identite {
+    min-width: 0;
+}
+
+.fiche-label {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: var(--ens-accent);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.fiche-identite h2 {
+    margin: 0 0 6px;
+    color: var(--ens-text);
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.fiche-identite p {
+    margin: 0;
+    color: var(--ens-muted);
+    font-size: 13px;
+}
+
+.fiche-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.fiche-badges span {
+    padding: 5px 10px;
+    border: 1px solid var(--ens-border);
+    border-radius: 20px;
+    background: var(--ens-card);
+    color: var(--ens-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   TITRES DES SECTIONS
+========================================== */
+
+.fiche-section-heading {
+    margin-bottom: -5px;
+}
+
+.fiche-section-heading h3 {
+    font-size: 18px;
+}
+
+/* ==========================================
+   RESUME IA
+========================================== */
+
+.ia-resume-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.ia-resume-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--ens-border);
+    border-radius: 15px;
+    background: var(--ens-card);
+    transition: transform .2s, border-color .2s;
+}
+
+.ia-resume-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ens-accent);
+}
+
+.ia-resume-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: var(--ens-accent-soft);
+    color: var(--ens-accent);
+}
+
+.ia-resume-card>span {
+    color: var(--ens-muted);
+    font-size: 12px;
+}
+
+.ia-resume-card>strong {
+    overflow-wrap: anywhere;
+    color: var(--ens-text);
+    font-size: 22px;
+    font-weight: 750;
+}
+
+/* ==========================================
+   PANELS STATISTIQUES
+========================================== */
+
+.fiche-statistiques-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.fiche-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--ens-border);
+    border-radius: 16px;
+    background: var(--ens-card);
+}
+
+.fiche-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 19px;
+}
+
+.fiche-panel-title svg {
+    flex-shrink: 0;
+    color: var(--ens-accent);
+}
+
+.fiche-panel-title h3 {
+    margin: 0;
+    color: var(--ens-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ia-no-data {
+    margin: 0;
+    padding: 17px 10px;
+    color: var(--ens-muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+/* ==========================================
+   REPARTITION ATTENTION
+========================================== */
+
+.attention-stat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.attention-stat-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+}
+
+.attention-stat-label span {
+    color: var(--ens-muted);
+    overflow-wrap: anywhere;
+}
+
+.attention-stat-label strong {
+    color: var(--ens-text);
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
+.attention-bar {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--ens-card-2);
+}
+
+.attention-bar-fill {
+    height: 100%;
+    min-width: 0;
+    border-radius: 10px;
+    transition: width .4s ease;
+}
+
+.attention-bar-fill.attentif {
+    background: #25b995;
+}
+
+.attention-bar-fill.distrait {
+    background: #e5a13e;
+}
+
+.attention-bar-fill.somnolent {
+    background: #f16e75;
+}
+
+.attention-bar-fill.indetermine {
+    background: #9299a8;
+}
+
+/* ==========================================
+   EMOTIONS ET ENGAGEMENT
+========================================== */
+
+.ia-categories-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.ia-category-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--ens-border);
+    font-size: 12.5px;
+}
+
+.ia-category-row:first-child {
+    padding-top: 0;
+}
+
+.ia-category-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.ia-category-row span {
+    color: var(--ens-muted);
+    overflow-wrap: anywhere;
+    text-transform: capitalize;
+}
+
+.ia-category-row strong {
+    color: var(--ens-text);
+    font-weight: 700;
+}
+
+/* ==========================================
+   HISTORIQUE CHRONOLOGIQUE
+========================================== */
+
+.historique-panel {
+    width: 100%;
+}
+
+.historique-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--ens-border);
+    border-radius: 11px;
+}
+
+.historique-table {
+    width: 100%;
+    min-width: 570px;
+    border-collapse: collapse;
+    color: var(--ens-text);
+    font-size: 12px;
+}
+
+.historique-table th {
+    padding: 13px 15px;
+    background: var(--ens-card-2);
+    color: var(--ens-muted);
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.historique-table td {
+    padding: 13px 15px;
+    border-top: 1px solid var(--ens-border);
+    color: var(--ens-text);
+}
+
+.historique-table tbody tr {
+    transition: background .15s;
+}
+
+.historique-table tbody tr:hover {
+    background: var(--ens-card-2);
+}
+
+/* ==========================================
+   BADGES ETATS IA
+========================================== */
+
+.etat-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.etat-badge.attentif {
+    background: rgba(37, 185, 149, .13);
+    color: #25b995;
+}
+
+.etat-badge.distrait {
+    background: rgba(229, 161, 62, .14);
+    color: #d9952f;
+}
+
+.etat-badge.somnolent {
+    background: rgba(241, 110, 117, .14);
+    color: #f16e75;
+}
+
+.etat-badge.indetermine {
+    background: rgba(146, 153, 168, .15);
+    color: var(--ens-muted);
+}
+
+/* ==========================================
+   INFORMATION SUR LES DONNEES
+========================================== */
+
+.fiche-info-limitation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 17px;
+    border: 1px solid var(--ens-border);
+    border-radius: 13px;
+    background: var(--ens-card-2);
+    color: var(--ens-muted);
+}
+
+.fiche-info-limitation svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--ens-accent);
+}
+
+.fiche-info-limitation p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+    .ia-resume-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fiche-statistiques-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .mes-classes-container {
+        gap: 17px;
+    }
+
+    .cls-top {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ens-search {
+        width: auto;
+    }
+
+    .cls-top h2 {
+        font-size: 20px;
+    }
+
+    .seances-grid,
+    .etudiants-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-seance-header {
+        align-items: flex-start;
+        padding: 16px;
+    }
+
+    .detail-seance-header h2 {
+        font-size: 17px;
+    }
+
+    .fiche-etudiant-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 19px;
+    }
+
+    .fiche-avatar {
+        width: 85px;
+        height: 85px;
+    }
+
+    .fiche-identite h2 {
+        font-size: 20px;
+    }
+
+    .ia-resume-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .ia-resume-card {
+        padding: 13px;
+    }
+
+    .ia-resume-card>strong {
+        font-size: 19px;
+    }
+
+    .fiche-panel {
+        padding: 15px;
+    }
+
+    .section-titre {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mes-classes-container,
+    .seance-card,
+    .etudiant-card,
+    .btn-retour,
+    .ia-resume-card {
+        animation: none;
+        transition: none;
+    }
+}
+
+
+
+/* ==========================================
+   POSTURES DETECTEES
+========================================== */
+
+.postures-panel {
+    width: 100%;
+}
+
+.postures-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.posture-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 20px 12px;
+    border: 1px solid var(--ens-border);
+    border-radius: 14px;
+    background: var(--ens-card-2);
+    text-align: center;
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.posture-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ens-accent);
+}
+
+.posture-card span {
+    color: var(--ens-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.posture-card strong {
+    color: var(--ens-accent);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.posture-card small {
+    color: var(--ens-muted);
+    font-size: 11px;
+}
+
+.postures-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+    padding: 13px 15px;
+    border: 1px solid var(--ens-border);
+    border-radius: 11px;
+    background: var(--ens-card-2);
+    color: var(--ens-muted);
+    font-size: 12.5px;
+}
+
+.postures-total strong {
+    color: var(--ens-text);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+@media (max-width: 600px) {
+    .postures-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .posture-card {
+        padding: 15px;
+    }
 }

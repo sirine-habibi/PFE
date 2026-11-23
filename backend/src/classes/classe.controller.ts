@@ -1,6 +1,19 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, ParseIntPipe, UseGuards } from '@nestjs/common';
+import {
+  Controller, Get, Post, Patch, Delete, Body, Param, ParseIntPipe, UseGuards, Req,
+  ForbiddenException,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ClasseService } from './classe.service';
+
+interface AuthRequest {
+  user: {
+    userId: number;
+    role: string;
+    institutId: number;
+    departementId: number;
+  };
+}
+
 
 @Controller('classes')
 export class ClasseController {
@@ -11,16 +24,47 @@ export class ClasseController {
     return this.classeService.create(body);
   }
 
-  @Get('institut/:institutId')
-  async findByInstitut(@Param('institutId', ParseIntPipe) institutId: number) {
-    return this.classeService.findByInstitut(institutId);
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  async findClasses(@Req() req: AuthRequest) {
+    const { userId, role, institutId, departementId } = req.user;
+
+    if (!['admin', 'responsable', 'enseignant'].includes(role)) {
+      throw new ForbiddenException('Accès refusé.');
+    }
+
+    if (!institutId) {
+      throw new ForbiddenException('Institut non autorisé.');
+    }
+
+    return this.classeService.findClassesPourUtilisateur(
+      userId,
+      institutId,
+      departementId,
+      role,
+    );
   }
 
   // Étudiants, enseignants et emploi du temps d'une classe (données personnelles : token requis)
   @Get(':id/details')
   @UseGuards(JwtAuthGuard)
-  async details(@Param('id', ParseIntPipe) id: number) {
-    return this.classeService.findDetails(id);
+  async details(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthRequest,
+  ) {
+    const { userId, role, institutId, departementId } = req.user;
+
+    if (!['admin', 'responsable', 'enseignant'].includes(role)) {
+      throw new ForbiddenException('Accès refusé.');
+    }
+
+    return this.classeService.findDetailsPourUtilisateur(
+      id,
+      userId,
+      institutId,
+      departementId,
+      role,
+    );
   }
 
   @Patch(':id')

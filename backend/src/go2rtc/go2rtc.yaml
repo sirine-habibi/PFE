@@ -10,3 +10,5 @@ webrtc:
 streams:
   camera_30:
     - ffmpeg:rtsp://unistudious:Unistudious=Cam@172.28.70.12:554/cam/realmonitor?channel=3&subtype=0#video=h264#audio=aac
+  camera_29:
+    - ffmpeg:rtsp://unistudious:Unistudious=Cam@172.28.70.10:554/Streaming/Channels/701#video=h264#audio=aac

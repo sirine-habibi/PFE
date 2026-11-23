@@ -35,6 +35,27 @@ export class EnseignantController {
     etudiants(@Req() req: any, @Param('id', ParseIntPipe) id: number) {
         return this.service.getEtudiants(this.enseignantId(req), id);
     }
+    @Get('classes/:classeId/etudiants/:etudiantId/seances/:emploiId/detections')
+    historiqueEtudiant(
+        @Req() req: any,
+        @Param('classeId', ParseIntPipe) classeId: number,
+        @Param('etudiantId', ParseIntPipe) etudiantId: number,
+        @Param('emploiId', ParseIntPipe) emploiId: number,
+    ) {
+        return this.service.getHistoriqueEtudiant(
+            this.enseignantId(req),
+            classeId,
+            etudiantId,
+            emploiId,
+        );
+    }
+
+    @Get('seance-active')
+    seanceActive(@Req() req: any) {
+        return this.service.getSeanceActive(
+            this.enseignantId(req),
+        );
+    }
 
     @Get('dashboard')
     dashboard(@Req() req: any) {

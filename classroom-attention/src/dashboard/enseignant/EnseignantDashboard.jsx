@@ -3,12 +3,15 @@ import axios from "axios";
 import {
     LayoutDashboard, CalendarDays, Users, History, MessageSquare,
     Bell, LogOut, Thermometer, Sun, Volume2, Clock,
-    GraduationCap, Activity, TrendingUp, CalendarX,
+    GraduationCap, Activity, TrendingUp, CalendarX, Send, X, Minus, Search, Circle, MessageCircle
 } from "lucide-react";
+import { useSocketContext } from "../../context/SocketContext";
+import { createPortal } from "react-dom";
 import "./EnseignantDashboard.css";
 import EmploiDuTemps from "./EmploiDuTemps";
 import MesClasses from "./MesClasses";
 import Historique from "./Historique";
+import GestionPresencesEnseignant from "./GestionPresencesEnseignant";
 
 const API = "http://localhost:3000";
 
@@ -18,6 +21,7 @@ const NAV = [
     { key: "classes", label: "Mes classes", icon: Users },
     { key: "historique", label: "Historique", icon: History },
     { key: "messages", label: "Messages", icon: MessageSquare },
+    { key: "presences", label: "Gestion des présences", icon: CalendarX },
 ];
 
 const JOURS_FR = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -62,28 +66,62 @@ const etatCours = (debut, fin, now) => {
 const pillClass = (etat) =>
     etat === "En cours" ? "live" : etat === "Terminé" ? "done" : "next";
 
+
 function Sparkline({ data }) {
-    const w = 480, h = 120, max = 100, min = 40;
+    const w = 480, h = 120, max = 100, min = 0;
+
+    if (!data || data.length === 0) return null;
+
     const pts = data
-        .map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / (max - min)) * h}`)
+        .filter(point => point.attention !== null)
+        .map((point, i, arr) => {
+            const x = arr.length > 1
+                ? (i / (arr.length - 1)) * w
+                : w / 2;
+
+            const y = h - (point.attention / 100) * h;
+
+            return `${x},${y}`;
+        })
         .join(" ");
+
     return (
-        <svg viewBox={`0 0 ${w} ${h}`} className="ens-spark" preserveAspectRatio="none" role="img"
-            aria-label="Évolution de l'attention pendant la séance">
-            <defs>
-                <linearGradient id="ensGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" style={{ stopColor: "var(--ens-accent)", stopOpacity: 0.35 }} />
-                    <stop offset="100%" style={{ stopColor: "var(--ens-accent)", stopOpacity: 0 }} />
-                </linearGradient>
-            </defs>
-            {[0.25, 0.5, 0.75].map((t) => (
-                <line key={t} x1="0" x2={w} y1={h * t} y2={h * t} className="ens-spark-grid" />
-            ))}
-            <polyline points={`0,${h} ${pts} ${w},${h}`} fill="url(#ensGrad)" stroke="none" />
-            <polyline points={pts} className="ens-spark-line" />
-        </svg>
+        <div className="ens-spark-wrap">
+            <svg
+                viewBox={`0 0 ${w} ${h}`}
+                className="ens-spark"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Évolution de l'attention pendant la séance"
+            >
+                {[25, 50, 75].map(value => {
+                    const y = h - (value / 100) * h;
+                    return (
+                        <line
+                            key={value}
+                            x1="0"
+                            x2={w}
+                            y1={y}
+                            y2={y}
+                            className="ens-spark-grid"
+                        />
+                    );
+                })}
+
+                <polyline
+                    points={pts}
+                    className="ens-spark-line"
+                />
+            </svg>
+
+            <div className="ens-spark-labels">
+                <span>{data[0]?.temps ?? "0s"}</span>
+                <span>{data[data.length - 1]?.temps ?? ""}</span>
+            </div>
+        </div>
     );
 }
+
 
 export default function EnseignantDashboard() {
     const [page, setPage] = useState("overview");
@@ -96,6 +134,21 @@ export default function EnseignantDashboard() {
     const prenom = localStorage.getItem("prenom") || "Enseignant";
     const institut = localStorage.getItem("institutNom") || "Mon institut";
 
+    const { socket, onlineUsers } = useSocketContext();
+
+    const userId = Number(localStorage.getItem("userId"));
+    const institutId = Number(localStorage.getItem("institutId"));
+
+    const token = localStorage.getItem("token");
+
+    const [personnel, setPersonnel] = useState([]);
+    const [chatOuvert, setChatOuvert] = useState(null);
+    const [messages, setMessages] = useState([]);
+    const [newMessage, setNewMessage] = useState("");
+    const [minimized, setMinimized] = useState(false);
+    const [searchFilter, setSearchFilter] = useState("");
+    const [unreadCounts, setUnreadCounts] = useState({});
+
     // Rafraîchit l'état des cours chaque minute
     useEffect(() => {
         const id = setInterval(() => setNow(new Date()), 60000);
@@ -103,8 +156,11 @@ export default function EnseignantDashboard() {
     }, []);
 
     // Chargement de l'emploi du temps, des classes et des données IA / IoT
+
     useEffect(() => {
-        const headers = { Authorization: `Bearer ${localStorage.getItem("token")}` };
+        const headers = {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+        };
 
         axios.get(`${API}/enseignant/emploi`, { headers })
             .then((r) =>
@@ -123,19 +179,28 @@ export default function EnseignantDashboard() {
             .then((r) => setClasses(Array.isArray(r.data) ? r.data : []))
             .catch(() => setClasses([]));
 
-        // Si l'endpoint est indisponible, dash reste null et les zones restent vides
-        axios.get(`${API}/enseignant/dashboard`, { headers })
-            .then((r) => setDash(r.data || null))
-            .catch(() => setDash(null));
+        const chargerDashboard = () => {
+            axios.get(`${API}/enseignant/dashboard`, { headers })
+                .then((r) => setDash(r.data || null))
+                .catch((err) => console.error("Erreur dashboard :", err));
+        };
+
+        chargerDashboard();
+
+        const intervalleDashboard = setInterval(chargerDashboard, 10000);
+
+        return () => clearInterval(intervalleDashboard);
     }, []);
+
 
     // Valeurs issues de la base (toutes optionnelles)
     const seance = dash?.derniereSeance ?? null;
     const attention = dash?.attention ?? null;
-    const repart = dash?.repartition ?? null;
+    const repart = seance?.repartition ?? null;
     const classesAtt = dash?.classes ?? [];
     const alertes = dash?.alertes ?? [];
     const capteurs = seance?.capteurs ?? {};
+    const conclusion = seance?.conclusionGlobale ?? null;
     const tendance = dash?.tendance ?? null;
 
     // La cloche affiche le nombre d'alertes
@@ -204,6 +269,147 @@ export default function EnseignantDashboard() {
     ];
 
     const pageActive = NAV.find((n) => n.key === page);
+
+    // Charger les administrateurs et les responsables
+    useEffect(() => {
+        const headers = { Authorization: `Bearer ${token}` };
+
+        Promise.all([
+            axios.get(`${API}/users/admins`, { headers }),
+            axios.get(`${API}/users/responsables?institutId=${institutId}`, { headers }),
+        ])
+            .then(([admins, responsables]) => {
+                const listeAdmins = (admins.data || []).map(u => ({
+                    ...u,
+                    roleChat: "Administrateur",
+                }));
+
+                const listeResponsables = (responsables.data || []).map(u => ({
+                    ...u,
+                    roleChat: "Responsable",
+                }));
+
+                setPersonnel(
+                    [...listeAdmins, ...listeResponsables]
+                        .filter(u => Number(u.id) !== userId)
+                );
+            })
+            .catch(err => console.error("Erreur chargement contacts :", err));
+    }, []);
+
+    // Déclarer l'enseignant en ligne
+    useEffect(() => {
+        if (!socket || !userId) return;
+
+        socket.emit("user_online", { userId, institutId });
+
+        const recevoirListe = ({ users }) => {
+            // La liste onlineUsers du contexte reste la source principale
+            console.log("Utilisateurs connectés :", users);
+        };
+
+        socket.on("online_list", recevoirListe);
+
+        return () => {
+            socket.off("online_list", recevoirListe);
+        };
+    }, [socket, userId, institutId]);
+
+    // Charger une conversation
+    const ouvrirChat = async (user) => {
+        setChatOuvert(user);
+        setMinimized(false);
+        setMessages([]);
+
+        setUnreadCounts(prev => ({
+            ...prev,
+            [user.id]: 0,
+        }));
+
+        try {
+            const res = await axios.get(
+                `${API}/messages/conversation/${userId}/${user.id}`,
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            setMessages(Array.isArray(res.data) ? res.data : []);
+
+            await axios.post(
+                `${API}/messages/read/${user.id}/${userId}`,
+                {},
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+        } catch (err) {
+            console.error("Erreur chargement conversation :", err);
+        }
+    };
+
+    // Envoyer un message
+    const envoyerMessage = () => {
+        if (!newMessage.trim() || !chatOuvert || !socket) return;
+
+        socket.emit("send_message", {
+            senderId: userId,
+            receiverId: Number(chatOuvert.id),
+            contenu: newMessage.trim(),
+        });
+
+        setNewMessage("");
+    };
+
+    // Réception des messages
+    useEffect(() => {
+        if (!socket) return;
+
+        const recevoirMessage = async (msg) => {
+            const senderId = Number(msg.senderId);
+            const receiverId = Number(msg.receiverId);
+
+            if (chatOuvert && senderId === Number(chatOuvert.id)) {
+                setMessages(prev => [...prev, msg]);
+
+                try {
+                    await axios.post(
+                        `${API}/messages/read/${senderId}/${userId}`,
+                        {},
+                        { headers: { Authorization: `Bearer ${token}` } }
+                    );
+                } catch (err) {
+                    console.error(err);
+                }
+            } else if (receiverId === userId) {
+                setUnreadCounts(prev => ({
+                    ...prev,
+                    [senderId]: (prev[senderId] || 0) + 1,
+                }));
+            }
+        };
+
+        const confirmerEnvoi = (msg) => {
+            setMessages(prev => {
+                if (prev.some(m => m.id === msg.id)) return prev;
+                return [...prev, msg];
+            });
+        };
+
+        socket.on("receive_message", recevoirMessage);
+        socket.on("message_sent", confirmerEnvoi);
+
+        return () => {
+            socket.off("receive_message", recevoirMessage);
+            socket.off("message_sent", confirmerEnvoi);
+        };
+    }, [socket, chatOuvert, userId, token]);
+
+    const contactsFiltres = personnel.filter(u => {
+        const nom = `${u.prenom || ""} ${u.nom || ""} ${u.email || ""}`.toLowerCase();
+        return nom.includes(searchFilter.toLowerCase());
+    });
+
+    const estEnLigne = (id) => {
+        if (Array.isArray(onlineUsers)) return onlineUsers.includes(Number(id));
+        return false;
+    };
 
     return (
         <div className="ens-layout">
@@ -283,7 +489,7 @@ export default function EnseignantDashboard() {
                                             </strong>
                                             <span>{seance.attention == null ? EN_ATTENTE_IA : "attention moyenne"}</span>
                                         </div>
-                                        {seance.courbe?.length > 1 && <Sparkline data={seance.courbe} />}
+                                        {seance.courbe?.length > 0 && <Sparkline data={seance.courbe} />}
                                     </div>
                                     <ul className="ens-sensors">
                                         {CAPTEURS_META.map(({ key, icon: Icon, label, unit }) => (
@@ -293,6 +499,27 @@ export default function EnseignantDashboard() {
                                                 <strong>{fmt(capteurs[key], unit)}</strong>
                                             </li>
                                         ))}
+                                        {conclusion && (
+                                            <div className={`ens-conclusion niveau-${conclusion.niveau.toLowerCase()}`}>
+                                                <h3>Conclusion globale de la classe</h3>
+
+                                                <strong>{conclusion.niveau}</strong>
+                                                <p>{conclusion.message}</p>
+
+                                                {conclusion.facteursPossibles?.length > 0 ? (
+                                                    <div>
+                                                        <span>Facteurs environnementaux possibles :</span>
+                                                        <ul>
+                                                            {conclusion.facteursPossibles.map((facteur, index) => (
+                                                                <li key={index}>{facteur}</li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                ) : (
+                                                    <p>Aucun facteur environnemental hors seuil détecté.</p>
+                                                )}
+                                            </div>
+                                        )}
                                     </ul>
                                 </article>
                             ) : (
@@ -308,15 +535,30 @@ export default function EnseignantDashboard() {
                                 {classesAtt.length === 0 && (
                                     <p className="ens-sub">{EN_ATTENTE_IA}</p>
                                 )}
-                                {classesAtt.map(({ nom, attention: val }) => (
-                                    <div className="ens-bar-row" key={nom}>
-                                        <span>{nom}</span>
-                                        <div className="ens-bar">
-                                            <i className={`lv-${level(val)}`} style={{ width: `${val}%` }} />
+
+                                {classesAtt.map(({ nom, attention: val }) => {
+                                    const disponible = val !== null && val !== undefined;
+
+                                    return (
+                                        <div className="ens-bar-row" key={nom}>
+                                            <span>{nom}</span>
+
+                                            <div className="ens-bar">
+                                                {disponible && (
+                                                    <i
+                                                        className={`lv-${level(val)}`}
+                                                        style={{
+                                                            width: `${Math.max(0, Math.min(100, val))}%`
+                                                        }}
+                                                    />
+                                                )}
+                                            </div>
+
+                                            <strong>{disponible ? `${val}%` : "N/D"}</strong>
                                         </div>
-                                        <strong>{val}%</strong>
-                                    </div>
-                                ))}
+                                    );
+                                })}
+
                                 <div className="ens-legend">
                                     <span><i className="lv-high" />≥ 75 %</span>
                                     <span><i className="lv-mid" />70–74 %</span>
@@ -332,21 +574,29 @@ export default function EnseignantDashboard() {
                                 {!repart ? (
                                     <p className="ens-sub">{EN_ATTENTE_IA}</p>
                                 ) : (
+
                                     <div className="ens-donut-wrap">
                                         <div
                                             className="ens-donut"
-                                            style={{ "--a": repart.attentif, "--b": repart.attentif + repart.distrait }}
+                                            style={{
+                                                "--a": repart.attentif,
+                                                "--b": repart.attentif + repart.distrait,
+                                                "--c": repart.attentif + repart.distrait + repart.somnolent
+                                            }}
                                             role="img"
-                                            aria-label={`Attentifs ${repart.attentif} %, distraits ${repart.distrait} %, somnolents ${repart.somnolent} %`}
+                                            aria-label={`Attentif ${repart.attentif} %, distrait ${repart.distrait} %, somnolent ${repart.somnolent} %, indéterminé ${repart.indetermine} %`}
                                         >
                                             <span>{repart.attentif}%</span>
                                         </div>
+
                                         <ul className="ens-donut-legend">
                                             <li><i className="d-ok" />Attentif <strong>{repart.attentif}%</strong></li>
                                             <li><i className="d-mid" />Distrait <strong>{repart.distrait}%</strong></li>
                                             <li><i className="d-low" />Somnolent <strong>{repart.somnolent}%</strong></li>
+                                            <li><i className="d-unknown" />Indéterminé <strong>{repart.indetermine}%</strong></li>
                                         </ul>
                                     </div>
+
                                 )}
                             </article>
 
@@ -411,13 +661,132 @@ export default function EnseignantDashboard() {
 
                 {page === "messages" && (
                     <main className="ens-main">
-                        <article className="ens-card ens-empty">
-                            <h2>{pageActive.label}</h2>
-                            <p>Cette page sera ajoutée ici.</p>
-                        </article>
+                        <section className="ens-card ens-chat-page">
+                            <div className="ens-chat-heading">
+                                <div>
+                                    <h2>Messagerie</h2>
+                                    <p>Contactez les administrateurs et les responsables.</p>
+                                </div>
+                                <MessageCircle size={25} />
+                            </div>
+
+                            <div className="ens-chat-search">
+                                <Search size={17} />
+                                <input
+                                    value={searchFilter}
+                                    onChange={e => setSearchFilter(e.target.value)}
+                                    placeholder="Rechercher un contact..."
+                                />
+                            </div>
+
+                            <div className="ens-chat-contacts">
+                                {contactsFiltres.map(user => (
+                                    <button
+                                        key={user.id}
+                                        className={`ens-contact ${chatOuvert?.id === user.id ? "selected" : ""}`}
+                                        onClick={() => ouvrirChat(user)}
+                                    >
+                                        <div className="ens-contact-avatar">
+                                            {(user.prenom || user.nom || "?").charAt(0).toUpperCase()}
+                                        </div>
+
+                                        <div className="ens-contact-info">
+                                            <strong>{user.prenom} {user.nom}</strong>
+                                            <span>{user.roleChat}</span>
+                                            <small>{user.email || user.emailPersonnel || ""}</small>
+                                        </div>
+
+                                        <span className={`ens-online-dot ${estEnLigne(user.id) ? "online" : ""}`} />
+
+                                        {unreadCounts[user.id] > 0 && (
+                                            <span className="ens-unread">
+                                                {unreadCounts[user.id]}
+                                            </span>
+                                        )}
+                                    </button>
+                                ))}
+
+                                {contactsFiltres.length === 0 && (
+                                    <p className="ens-sub">Aucun contact trouvé.</p>
+                                )}
+                            </div>
+                        </section>
+                    </main>
+                )}
+                {page === "presences" && (
+                    <main className="ens-main">
+                        <GestionPresencesEnseignant />
                     </main>
                 )}
             </div>
+            {chatOuvert && createPortal(
+                <div className={`ens-chat-window ${minimized ? "minimized" : ""}`}>
+                    <header className="ens-chat-window-header">
+                        <div>
+                            <strong>{chatOuvert.prenom} {chatOuvert.nom}</strong>
+                            <small>{chatOuvert.roleChat}</small>
+                        </div>
+
+                        <div>
+                            <button onClick={() => setMinimized(!minimized)}>
+                                <Minus size={17} />
+                            </button>
+                            <button onClick={() => setChatOuvert(null)}>
+                                <X size={17} />
+                            </button>
+                        </div>
+                    </header>
+
+                    {!minimized && (
+                        <>
+                            <div className="ens-chat-messages">
+                                {messages.map((msg, index) => {
+                                    const moi = Number(msg.senderId) === userId;
+
+                                    return (
+                                        <div
+                                            key={msg.id || index}
+                                            className={`ens-message ${moi ? "mine" : "theirs"}`}
+                                        >
+                                            <p>{msg.contenu}</p>
+                                            <small>
+                                                {msg.createdAt
+                                                    ? new Date(msg.createdAt).toLocaleTimeString("fr-FR", {
+                                                        hour: "2-digit",
+                                                        minute: "2-digit",
+                                                    })
+                                                    : ""}
+                                            </small>
+                                        </div>
+                                    );
+                                })}
+
+                                {messages.length === 0 && (
+                                    <p className="ens-chat-empty">Commencez votre conversation.</p>
+                                )}
+                            </div>
+
+                            <form
+                                className="ens-chat-input"
+                                onSubmit={e => {
+                                    e.preventDefault();
+                                    envoyerMessage();
+                                }}
+                            >
+                                <input
+                                    value={newMessage}
+                                    onChange={e => setNewMessage(e.target.value)}
+                                    placeholder="Écrire un message..."
+                                />
+                                <button type="submit" disabled={!newMessage.trim()}>
+                                    <Send size={18} />
+                                </button>
+                            </form>
+                        </>
+                    )}
+                </div>,
+                document.body
+            )}
         </div>
     );
 }

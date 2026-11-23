@@ -23,6 +23,9 @@ import { CapteursModule } from './capteurs/capteurs.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { EnseignantModule } from './enseignant/enseignant.module';
 import { join } from 'path';
+import { AiDeviceAuthModule } from './ai-device-auth/ai-device-auth.module';
+import { AnnotationsIAModule } from './annotations-ia/annotations-ia.module';
+import { PresencesModule } from './presences/presences.module';
 @Module({
   imports: [
     // Charge le fichier .env
@@ -82,6 +85,9 @@ import { join } from 'path';
     ReclamationsInternesModule,
     CapteursModule,
     EnseignantModule,
+    AiDeviceAuthModule,
+    AnnotationsIAModule,
+    PresencesModule,
   ],
 
   controllers: [AppController],

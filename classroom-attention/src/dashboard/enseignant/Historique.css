@@ -118,3 +118,77 @@
         flex: 1;
     }
 }
+
+/* ==========================================
+   REPARTITION IA PAR SEANCE
+========================================== */
+
+.his-ia-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.his-ia-details .his-ia {
+    margin-top: 0;
+}
+
+.his-repartition {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.his-etat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--ens-line);
+    border-radius: 12px;
+    background: var(--ens-card-2);
+}
+
+.his-etat span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ens-muted);
+    font-size: 12px;
+}
+
+.his-etat span i {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.his-etat strong {
+    color: var(--ens-text);
+    font-size: 24px;
+    font-weight: 750;
+}
+
+@media (max-width: 720px) {
+    .his-repartition {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Tableau historique avec défilement */
+.his-table-scroll {
+    max-height: 450px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+/* En-tête fixe pendant le scroll */
+.his-table-scroll .ens-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--ens-card, #1e293b);
+}

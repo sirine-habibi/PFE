@@ -8,6 +8,7 @@ import VueGlobaleResponsable from "./VueGlobaleResponsable";
 import GestionReclamationsResponsable from "./GestionReclamationsResponsable";
 import { SocketProvider, useSocketContext } from "../../context/SocketContext";
 import WelcomeScreen from "../../component/WelcomeScreen";
+import GestionPresencesResponsable from "./GestionPresencesResponsable";
 
 
 import {
@@ -24,7 +25,7 @@ import {
     FaCommentDots,
     FaInbox,
     FaSearch,
-    FaTimes, FaLock, FaCog, FaUser, FaChevronDown,
+    FaTimes, FaLock, FaCog, FaUser, FaChevronDown, FaClipboardCheck,
 } from "react-icons/fa";
 
 import "./ResponsableDashboard.css";
@@ -140,7 +141,7 @@ function ResponsableDashboardContent() {
         window.location.href = "/login";
     };
 
-    const menuKeys = ["overview", "salles", "classes", "enseignants", "etudiants", "emploi", "reclamations"];
+    const menuKeys = ["overview", "salles", "classes", "enseignants", "etudiants", "emploi", "presences", "reclamations"];
 
     const renderContent = () => {
         switch (activePage) {
@@ -150,6 +151,7 @@ function ResponsableDashboardContent() {
             case "enseignants": return <GestionEnseignantsResponsable />;
             case "etudiants": return <GestionEtudiantsResponsable />;
             case "emploi": return <GestionEmploiResponsable />;
+            case "presences": return <GestionPresencesResponsable />;
             case "reclamations": return <GestionReclamationsResponsable />;
 
             default: return <VueGlobaleResponsable setActivePage={setActivePage} />;
@@ -164,6 +166,7 @@ function ResponsableDashboardContent() {
         etudiants: "Étudiants",
         emploi: "Emploi du temps",
         reclamations: "Réclamations",
+        presences: "Gestion des présences",
 
     };
 
@@ -175,6 +178,7 @@ function ResponsableDashboardContent() {
         etudiants: "Suivez vos étudiants inscrits",
         emploi: "Planifiez les emplois du temps",
         reclamations: "Traitez les réclamations reçues",
+        presences: "Consultez les présences des étudiants de votre département",
 
     };
 
@@ -186,6 +190,7 @@ function ResponsableDashboardContent() {
         etudiants: <FaUserGraduate />,
         emploi: <FaCalendarAlt />,
         reclamations: <FaExclamationTriangle />,
+        presences: <FaClipboardCheck />,
 
     };
 

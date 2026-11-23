@@ -453,7 +453,8 @@
     place-items: center;
     background: conic-gradient(var(--ens-ok) 0 calc(var(--a) * 1%),
             var(--ens-accent) 0 calc(var(--b) * 1%),
-            var(--ens-warn) 0);
+            var(--ens-warn) 0 calc(var(--c) * 1%),
+            #64748b 0 100%);
 }
 
 .ens-donut::before {
@@ -508,6 +509,10 @@
 
 .d-low {
     background: var(--ens-warn);
+}
+
+.d-unknown {
+    background: #64748b;
 }
 
 /* ---------- Alertes ---------- */
@@ -609,6 +614,28 @@
     stroke-width: 1;
     stroke-dasharray: 3 4;
     vector-effect: non-scaling-stroke;
+}
+
+.ens-spark-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ens-spark-wrap .ens-spark {
+    display: block;
+    width: 100%;
+    height: 120px;
+}
+
+.ens-spark-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ens-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
 }
 
 .ens-sensors {
@@ -900,5 +927,302 @@
 
     .ens-dot {
         animation: none;
+    }
+}
+
+/* CONCLUSION GLOBALE IA + IOT */
+.ens-conclusion {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--ens-bg, #f8fafc);
+    border: 1px solid var(--ens-border, #e2e8f0);
+}
+
+.ens-conclusion h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ens-conclusion strong {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.ens-conclusion p {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ens-conclusion ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+}
+
+.niveau-bonne strong {
+    color: #16a34a;
+}
+
+.niveau-moyenne strong {
+    color: #d97706;
+}
+
+.niveau-faible strong {
+    color: #dc2626;
+}
+
+.niveau-indetermine strong {
+    color: #64748b;
+}
+
+
+/* ================= CHAT ENSEIGNANT ================= */
+
+.ens-chat-page {
+    min-height: 500px;
+}
+
+.ens-chat-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.ens-chat-heading h2 {
+    margin: 0 0 6px;
+}
+
+.ens-chat-heading p {
+    color: #7b8495;
+    margin: 0;
+}
+
+.ens-chat-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    background: #f5f7fb;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.ens-chat-search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+}
+
+.ens-chat-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.ens-contact {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: white;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ens-contact:hover,
+.ens-contact.selected {
+    background: #f2f6ff;
+    border-color: #b9cdfc;
+}
+
+.ens-contact-avatar {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e7edff;
+    color: #254c9b;
+    font-weight: 700;
+}
+
+.ens-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.ens-contact-info strong {
+    color: #202b40;
+}
+
+.ens-contact-info span,
+.ens-contact-info small {
+    color: #7c8799;
+    font-size: 12px;
+}
+
+.ens-online-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #b7bec9;
+}
+
+.ens-online-dot.online {
+    background: #22b573;
+}
+
+.ens-unread {
+    background: #e34e5b;
+    color: white;
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+/* Fenêtre flottante */
+
+.ens-chat-window {
+    position: fixed;
+    right: 25px;
+    bottom: 20px;
+    z-index: 9999;
+    width: 350px;
+    height: 460px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 35px #14213d30;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ens-chat-window.minimized {
+    height: auto;
+}
+
+.ens-chat-window-header {
+    background: #183b70;
+    color: white;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ens-chat-window-header div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ens-chat-window-header small {
+    opacity: .75;
+}
+
+.ens-chat-window-header button {
+    color: white;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.ens-chat-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f7f9fc;
+}
+
+.ens-message {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.ens-message p {
+    margin: 0 0 5px;
+}
+
+.ens-message small {
+    display: block;
+    font-size: 10px;
+    opacity: .7;
+    text-align: right;
+}
+
+.ens-message.mine {
+    align-self: flex-end;
+    color: white;
+    background: #2455a0;
+    border-bottom-right-radius: 3px;
+}
+
+.ens-message.theirs {
+    align-self: flex-start;
+    color: #263247;
+    background: white;
+    border: 1px solid #e7eaf0;
+    border-bottom-left-radius: 3px;
+}
+
+.ens-chat-empty {
+    text-align: center;
+    color: #8993a3;
+    margin: auto;
+}
+
+.ens-chat-input {
+    display: flex;
+    padding: 12px;
+    gap: 8px;
+    border-top: 1px solid #edf0f5;
+}
+
+.ens-chat-input input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #e0e5ed;
+    border-radius: 9px;
+    padding: 10px;
+    outline: none;
+}
+
+.ens-chat-input button {
+    width: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: #2455a0;
+    color: white;
+    cursor: pointer;
+}
+
+.ens-chat-input button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .ens-chat-window {
+        width: calc(100% - 20px);
+        right: 10px;
+        bottom: 10px;
     }
 }

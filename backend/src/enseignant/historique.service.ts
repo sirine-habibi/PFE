@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThanOrEqual, Repository } from 'typeorm';
+import { Between, In, MoreThanOrEqual, Repository } from 'typeorm';
 import { Emploi } from '../emploi/emploi.entity';
 import { LectureCapteur } from '../capteurs/entities/lecture-capteur.entity';
 import { AlerteCapteur } from '../capteurs/entities/alerte-capteur.entity';
 import { SeuilCapteur } from '../capteurs/entities/seuil-capteur.entity';
+import { AnnotationIA } from '../annotations-ia/annotation-ia.entity';
+
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const TYPES = ['cours', 'td', 'tp'];
@@ -32,7 +34,52 @@ function appliquerHeure(base: Date, heure: string): Date {
     d.setHours(h, m || 0, 0, 0);
     return d;
 }
+function genererConclusionGlobale(
+    attention: number | null,
+    capteurs: {
+        temperature: number | null;
+        luminosite: number | null;
+        bruit: number | null;
+        statuts: Record<string, string>;
+    },
+) {
+    if (attention === null) {
+        return {
+            niveau: 'INDETERMINE',
+            message: 'Données IA insuffisantes pour évaluer l’attention globale.',
+            facteursPossibles: [],
+        };
+    }
 
+    let niveau = 'BONNE';
+
+    if (attention < 40) {
+        niveau = 'FAIBLE';
+    } else if (attention < 70) {
+        niveau = 'MOYENNE';
+    }
+
+    const facteursPossibles: string[] = [];
+
+    if (capteurs.statuts.bruit === 'warn') {
+        facteursPossibles.push('Niveau sonore hors seuil configuré');
+    }
+    if (capteurs.statuts.temperature === 'warn') {
+        facteursPossibles.push('Température hors seuil configuré');
+    }
+    if (capteurs.statuts.luminosite === 'warn') {
+        facteursPossibles.push('Luminosité hors seuil configuré');
+    }
+
+    const message =
+        niveau === 'FAIBLE'
+            ? 'Attention globale faible dans la classe.'
+            : niveau === 'MOYENNE'
+                ? 'Attention globale moyenne dans la classe.'
+                : 'Attention globale bonne dans la classe.';
+
+    return { niveau, message, facteursPossibles };
+}
 @Injectable()
 export class HistoriqueService {
     constructor(
@@ -40,6 +87,8 @@ export class HistoriqueService {
         @InjectRepository(LectureCapteur) private readonly lectureRepo: Repository<LectureCapteur>,
         @InjectRepository(AlerteCapteur) private readonly alerteRepo: Repository<AlerteCapteur>,
         @InjectRepository(SeuilCapteur) private readonly seuilRepo: Repository<SeuilCapteur>,
+        @InjectRepository(AnnotationIA)
+        private readonly annotationRepo: Repository<AnnotationIA>,
     ) { }
 
     async getHistorique(enseignantId: number, jours = 30, classeId?: number) {
@@ -106,7 +155,38 @@ export class HistoriqueService {
                 const nbAlertes = alertes.filter(
                     (a) => a.salleId === salleId && a.createdAt >= debut && a.createdAt <= fin,
                 ).length;
+                // ---- Statistiques IA de la séance ----
+                const annotations = await this.annotationRepo.find({
+                    where: {
+                        emploiId: e.id,
+                        dateDetection: Between(debut, fin),
+                    },
+                });
 
+                const repartition = {
+                    ATTENTIF: 0,
+                    DISTRAIT: 0,
+                    SOMNOLENT: 0,
+                    INDETERMINE: 0,
+                };
+
+                annotations.forEach((a) => {
+                    repartition[a.etatAttention]++;
+                });
+
+                const totalConnu =
+                    repartition.ATTENTIF +
+                    repartition.DISTRAIT +
+                    repartition.SOMNOLENT;
+
+                const attention =
+                    totalConnu > 0
+                        ? arrondi((repartition.ATTENTIF / totalConnu) * 100)
+                        : null;
+                const conclusionGlobale = genererConclusionGlobale(
+                    attention,
+                    capteurs,
+                );
                 const type = (e.type ?? 'cours').toLowerCase();
                 return {
                     id: `${e.id}-${cleJour(fin)}`,
@@ -120,8 +200,9 @@ export class HistoriqueService {
                     type: TYPES.includes(type) ? type : 'cours',
                     capteurs,
                     nbAlertes,
-                    attention: null,   // à remplir avec les résultats IA
-                    repartition: null, // à remplir avec les résultats IA
+                    attention,
+                    repartition,
+                    conclusionGlobale,
                 };
             }),
         );

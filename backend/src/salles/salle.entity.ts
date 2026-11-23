@@ -76,4 +76,22 @@ export class Salle {
     luxMax?: number;
     audioMax?: number;
   } | null;
+
+
+
+  // ============================================================
+  // AUTHENTIFICATION DU SERVICE IA DE LA SALLE
+  // ============================================================
+
+  @Column({ type: 'varchar', unique: true, nullable: true })
+  aiDeviceId!: string | null;
+
+  @Column({ type: 'varchar', nullable: true, select: false })
+  aiDeviceSecretHash!: string | null;
+
+  @Column({ type: 'varchar', default: 'offline' })
+  aiDeviceStatus!: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  aiDeviceLastSeen!: Date | null;
 }

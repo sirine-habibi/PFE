@@ -1,6 +1,15 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { randomBytes, randomUUID } from 'crypto';
+import * as bcrypt from 'bcrypt';
+
 import { Salle } from './salle.entity';
 import { Camera } from '../cameras/camera.entity';
 import { SeuilsDto } from './dto/seuils.dto';
@@ -14,10 +23,14 @@ export class SallesService {
 
     @InjectRepository(Camera)
     private cameraRepo: Repository<Camera>,
+
     private readonly devices: DevicesService,
   ) { }
 
-  // Créer une salle avec liaison caméra automatique
+  // ============================================================
+  // CRÉATION D'UNE SALLE ET GÉNÉRATION DES IDENTIFIANTS IA
+  // ============================================================
+
   async createSalle(
     nom: string,
     capacite: number,
@@ -25,15 +38,22 @@ export class SallesService {
     camera_id: number | undefined,
     description: string | undefined,
     institutId: number,
-    deviceId?: string | null, // ★ NOUVEAU
+    deviceId?: string | null,
     seuils?: SeuilsDto | null,
   ) {
-    const existing = await this.salleRepo.findOne({ where: { nom } });
-    if (existing) throw new ConflictException('Cette salle existe déjà');
+    const existing = await this.salleRepo.findOne({
+      where: { nom },
+    });
 
-    // ★ NOUVEAU : vérifie qu'aucune autre salle n'utilise déjà ce deviceId
+    if (existing) {
+      throw new ConflictException('Cette salle existe déjà');
+    }
+
     if (deviceId) {
-      const deviceExisting = await this.salleRepo.findOne({ where: { deviceId } });
+      const deviceExisting = await this.salleRepo.findOne({
+        where: { deviceId },
+      });
+
       if (deviceExisting) {
         throw new ConflictException(
           `Ce Device ID est déjà associé à la salle "${deviceExisting.nom}"`,
@@ -47,27 +67,82 @@ export class SallesService {
       type,
       description,
       institutId,
-      deviceId: deviceId || null, // ★ NOUVEAU
-      seuils: seuils || null, // ★ NOUVEAU
+      deviceId: deviceId || null,
+      seuils: seuils || null,
     });
 
     if (camera_id) {
-      const camera = await this.cameraRepo.findOne({ where: { id: camera_id } });
+      const camera = await this.cameraRepo.findOne({
+        where: { id: camera_id },
+      });
+
       if (camera) {
         salle.camera = camera;
       }
     }
 
+    // Première sauvegarde pour obtenir l'identifiant de la salle
     await this.salleRepo.save(salle);
 
+    // Génération des identifiants IA indépendants de l'ESP8266
+    const aiDeviceId = `AI-${randomUUID()}`;
+    const aiDeviceSecret = randomBytes(32).toString('base64url');
+
+    // Le secret brut n'est jamais stocké en base
+    const aiDeviceSecretHash = await bcrypt.hash(
+      aiDeviceSecret,
+      12,
+    );
+
+    salle.aiDeviceId = aiDeviceId;
+    salle.aiDeviceSecretHash = aiDeviceSecretHash;
+    salle.aiDeviceStatus = 'offline';
+    salle.aiDeviceLastSeen = null;
+
+    await this.salleRepo.save(salle);
+
+    // Synchronisation ESP8266 existante
     if (deviceId) {
-      await this.devices.syncDeviceForSalle(salle.id, institutId, deviceId, null);
+      await this.devices.syncDeviceForSalle(
+        salle.id,
+        institutId,
+        deviceId,
+        null,
+      );
     }
 
-    return { message: 'Salle créée avec succès', salle };
+    // Relecture sans le hash (select: false)
+    const sallePublique = await this.salleRepo.findOne({
+      where: { id: salle.id },
+      relations: ['camera', 'institut'],
+    });
+
+    return {
+      message: 'Salle créée avec succès',
+      salle: sallePublique,
+
+      // À communiquer au service Python une seule fois
+      aiDeviceCredentials: {
+        aiDeviceId,
+        aiDeviceSecret,
+      },
+    };
   }
 
-  // Lister toutes les salles avec leurs caméras
+  // ============================================================
+  // NOMBRE TOTAL DE SALLES (SUPER ADMIN)
+  // ============================================================
+
+  async countSalles() {
+    const total = await this.salleRepo.count();
+
+    return { total };
+  }
+
+  // ============================================================
+  // LISTE DES SALLES
+  // ============================================================
+
   async getSalles() {
     return this.salleRepo.find({
       relations: ['camera'],
@@ -75,59 +150,6 @@ export class SallesService {
     });
   }
 
-  // Modifier une salle et mettre à jour la liaison
-  async updateSalle(
-    id: number,
-    nom: string,
-    capacite: number,
-    type: string | undefined,
-    camera_id: number | undefined,        // ← attention : pas `number | null`, le DTO donne `number | undefined`
-    description: string | undefined,
-    deviceId?: string | null,
-    seuils?: SeuilsDto | null,
-  ) {
-    const salle = await this.salleRepo.findOne({
-      where: { id },
-      relations: ['camera'],
-    });
-    if (!salle) throw new NotFoundException('Salle introuvable');
-
-    const previousDeviceId = salle.deviceId; // ★ capturé AVANT écrasement
-
-    if (deviceId) {
-      const deviceExisting = await this.salleRepo.findOne({ where: { deviceId } });
-      if (deviceExisting && deviceExisting.id !== id) {
-        throw new ConflictException(`Ce Device ID est déjà associé à la salle "${deviceExisting.nom}"`);
-      }
-    }
-    salle.nom = nom;
-    salle.capacite = capacite;
-    salle.type = type ?? null as any;        // ou garde le type existant si non fourni
-    salle.description = description ?? null as any;
-    salle.deviceId = deviceId || null;
-    salle.seuils = seuils || null;
-    if (camera_id) {
-      const nouvelleCamera = await this.cameraRepo.findOne({ where: { id: camera_id } });
-      if (nouvelleCamera) {
-        salle.camera = nouvelleCamera;
-      }
-    } else {
-      salle.camera = null;
-    }
-
-    await this.salleRepo.save(salle);
-    await this.devices.syncDeviceForSalle(salle.id, salle.institutId, deviceId || null, previousDeviceId);
-    return { message: 'Salle modifiée avec succès', salle };
-  }
-  async deleteSalle(id: number) {
-    const salle = await this.salleRepo.findOne({ where: { id } });
-    if (!salle) throw new NotFoundException('Salle introuvable');
-    if (salle.deviceId) {
-      await this.devices.syncDeviceForSalle(id, salle.institutId, null, salle.deviceId);
-    }
-    await this.salleRepo.delete(id);
-    return { message: 'Salle supprimée avec succès' };
-  }
   async findByInstitut(institutId: number) {
     return this.salleRepo.find({
       where: { institutId },
@@ -136,40 +158,319 @@ export class SallesService {
     });
   }
 
-  // ★ NOUVEAU : utilisé par CapteursService pour lier un message MQTT à une salle
-  async findByDeviceId(deviceId: string) {
-    return this.salleRepo.findOne({ where: { deviceId } });
+  async findOne(id: number) {
+    const salle = await this.salleRepo.findOne({
+      where: { id },
+      relations: ['camera'],
+    });
+
+    if (!salle) {
+      throw new NotFoundException('Salle introuvable');
+    }
+
+    return salle;
   }
 
-  // ★ NOUVEAU : liste des devices détectés côté MQTT mais non liés à une salle
-  // (utile si tu veux l'exploiter plus tard côté frontend)
+  // ============================================================
+  // VÉRIFICATION DE L'APPARTENANCE À UN INSTITUT
+  // ============================================================
+
+  async findOneForInstitut(id: number, institutId: number) {
+    const salle = await this.salleRepo.findOne({
+      where: { id, institutId },
+      relations: ['camera', 'institut'],
+    });
+
+    if (!salle) {
+      throw new NotFoundException(
+        'Salle introuvable dans votre institut',
+      );
+    }
+
+    return salle;
+  }
+
+
+
+  // Générer les identifiants IA pour une salle existante
+  async generateAiCredentialsForInstitut(
+    id: number,
+    institutId: number,
+  ) {
+    const salle = await this.salleRepo.findOne({
+      where: { id, institutId },
+    });
+
+    if (!salle) {
+      throw new NotFoundException(
+        'Salle introuvable dans votre institut',
+      );
+    }
+
+    // Ne pas remplacer des identifiants déjà configurés
+    if (salle.aiDeviceId) {
+      throw new ConflictException(
+        'Cette salle possède déjà des identifiants IA',
+      );
+    }
+
+    const aiDeviceId = `AI-${randomUUID()}`;
+    const aiDeviceSecret = randomBytes(32).toString('base64url');
+
+    const aiDeviceSecretHash = await bcrypt.hash(
+      aiDeviceSecret,
+      12,
+    );
+
+    salle.aiDeviceId = aiDeviceId;
+    salle.aiDeviceSecretHash = aiDeviceSecretHash;
+    salle.aiDeviceStatus = 'offline';
+    salle.aiDeviceLastSeen = null;
+
+    await this.salleRepo.save(salle);
+
+    return {
+      message: 'Identifiants IA générés avec succès',
+      salleId: salle.id,
+      aiDeviceCredentials: {
+        aiDeviceId,
+        aiDeviceSecret,
+      },
+    };
+  }
+
+
+  async regenerateAiCredentialsForInstitut(
+    id: number,
+    institutId: number,
+  ) {
+    const salle = await this.salleRepo.findOne({
+      where: { id, institutId },
+    });
+
+    if (!salle) {
+      throw new NotFoundException(
+        'Salle introuvable dans votre institut',
+      );
+    }
+
+    const aiDeviceId = `AI-${randomUUID()}`;
+    const aiDeviceSecret = randomBytes(32).toString('base64url');
+
+    const aiDeviceSecretHash = await bcrypt.hash(
+      aiDeviceSecret,
+      12,
+    );
+
+    salle.aiDeviceId = aiDeviceId;
+    salle.aiDeviceSecretHash = aiDeviceSecretHash;
+    salle.aiDeviceStatus = 'offline';
+    salle.aiDeviceLastSeen = null;
+
+    await this.salleRepo.save(salle);
+
+    return {
+      message: 'Identifiants IA renouvelés avec succès',
+      salleId: salle.id,
+      aiDeviceCredentials: {
+        aiDeviceId,
+        aiDeviceSecret,
+      },
+    };
+  }
+
+  // ============================================================
+  // MODIFICATION D'UNE SALLE
+  // ============================================================
+
+  async updateSalleForInstitut(
+    id: number,
+    institutId: number,
+    nom: string,
+    capacite: number,
+    type: string | undefined,
+    camera_id: number | undefined,
+    description: string | undefined,
+    deviceId?: string | null,
+    seuils?: SeuilsDto | null,
+  ) {
+    // Vérifier que la salle appartient à l'administrateur
+    await this.findOneForInstitut(id, institutId);
+
+    return this.updateSalle(
+      id,
+      nom,
+      capacite,
+      type,
+      camera_id,
+      description,
+      deviceId,
+      seuils,
+    );
+  }
+
+  async updateSalle(
+    id: number,
+    nom: string,
+    capacite: number,
+    type: string | undefined,
+    camera_id: number | undefined,
+    description: string | undefined,
+    deviceId?: string | null,
+    seuils?: SeuilsDto | null,
+  ) {
+    const salle = await this.salleRepo.findOne({
+      where: { id },
+      relations: ['camera'],
+    });
+
+    if (!salle) {
+      throw new NotFoundException('Salle introuvable');
+    }
+
+    const previousDeviceId = salle.deviceId;
+
+    if (deviceId) {
+      const deviceExisting = await this.salleRepo.findOne({
+        where: { deviceId },
+      });
+
+      if (deviceExisting && deviceExisting.id !== id) {
+        throw new ConflictException(
+          `Ce Device ID est déjà associé à la salle "${deviceExisting.nom}"`,
+        );
+      }
+    }
+
+    salle.nom = nom;
+    salle.capacite = capacite;
+
+    if (type !== undefined) {
+      salle.type = type as any;
+    }
+
+    if (description !== undefined) {
+      salle.description = description as any;
+    }
+
+    if (deviceId !== undefined) {
+      salle.deviceId = deviceId || null;
+    }
+
+    if (seuils !== undefined) {
+      salle.seuils = seuils || null;
+    }
+
+    if (camera_id !== undefined) {
+      if (camera_id) {
+        const nouvelleCamera = await this.cameraRepo.findOne({
+          where: { id: camera_id },
+        });
+
+        if (nouvelleCamera) {
+          salle.camera = nouvelleCamera;
+        }
+      } else {
+        salle.camera = null;
+      }
+    }
+
+    await this.salleRepo.save(salle);
+
+    // Synchronisation ESP8266 conservée
+    await this.devices.syncDeviceForSalle(
+      salle.id,
+      salle.institutId,
+      salle.deviceId || null,
+      previousDeviceId,
+    );
+
+    return {
+      message: 'Salle modifiée avec succès',
+      salle,
+    };
+  }
+
+  // ============================================================
+  // SUPPRESSION D'UNE SALLE
+  // ============================================================
+
+  async deleteSalleForInstitut(id: number, institutId: number) {
+    await this.findOneForInstitut(id, institutId);
+
+    return this.deleteSalle(id);
+  }
+
+  async deleteSalle(id: number) {
+    const salle = await this.salleRepo.findOne({
+      where: { id },
+    });
+
+    if (!salle) {
+      throw new NotFoundException('Salle introuvable');
+    }
+
+    if (salle.deviceId) {
+      await this.devices.syncDeviceForSalle(
+        id,
+        salle.institutId,
+        null,
+        salle.deviceId,
+      );
+    }
+
+    await this.salleRepo.delete(id);
+
+    return {
+      message: 'Salle supprimée avec succès',
+    };
+  }
+
+  // ============================================================
+  // GESTION DES ESP8266 EXISTANTE
+  // ============================================================
+
+  async findByDeviceId(deviceId: string) {
+    return this.salleRepo.findOne({
+      where: { deviceId },
+    });
+  }
+
   async updateDeviceStatus(deviceId: string, status: string) {
-    const salle = await this.salleRepo.findOne({ where: { deviceId } });
+    const salle = await this.salleRepo.findOne({
+      where: { deviceId },
+    });
+
     if (!salle) return null;
 
     salle.deviceStatus = status;
     salle.deviceLastSeen = new Date();
+
     await this.salleRepo.save(salle);
+
     return salle;
   }
 
-  // ★ NOUVEAU : met à jour les dernières valeurs de capteurs
-  async updateLastReadings(deviceId: string, capteur: string, valeur: number) {
-    const salle = await this.salleRepo.findOne({ where: { deviceId } });
+  async updateLastReadings(
+    deviceId: string,
+    capteur: string,
+    valeur: number,
+  ) {
+    const salle = await this.salleRepo.findOne({
+      where: { deviceId },
+    });
+
     if (!salle) return null;
 
     salle.lastReadings = {
       ...(salle.lastReadings || {}),
       [capteur]: valeur,
     };
-    salle.deviceLastSeen = new Date();
-    await this.salleRepo.save(salle);
-    return salle;
-  }
 
-  async findOne(id: number) {
-    const salle = await this.salleRepo.findOne({ where: { id }, relations: ['camera'] });
-    if (!salle) throw new NotFoundException('Salle introuvable');
+    salle.deviceLastSeen = new Date();
+
+    await this.salleRepo.save(salle);
+
     return salle;
   }
 }

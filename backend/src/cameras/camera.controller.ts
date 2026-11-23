@@ -24,6 +24,14 @@ export class CameraController {
     return this.cameraService.findByInstitut(institutId);
   }
 
+  // Recuperer la camera USB d'une salle
+  @Get('salle/:salleId')
+  findUsbBySalle(
+    @Param('salleId', ParseIntPipe) salleId: number,
+  ) {
+    return this.cameraService.findUsbBySalle(salleId);
+  }
+
 
   @Get(':id/test')
   testConnection(@Param('id', ParseIntPipe) id: number) {
@@ -38,5 +46,17 @@ export class CameraController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateData: Partial<Camera>) {
     return this.cameraService.update(+id, updateData);
+  }
+
+
+  @Post('usb/status')
+  updateUsbStatus(
+    @Body() data: {
+      cameraId: number;
+      index: number;
+      connected: boolean;
+    },
+  ) {
+    return this.cameraService.updateUsbStatus(data);
   }
 }

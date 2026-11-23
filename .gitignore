@@ -19,6 +19,24 @@
 **/.idea/
 
 ia/
-ia2/
+
 
 backend/uploads/
+# Python
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/venv/
+
+# TypeScript generated files
+**/*.tsbuildinfo
+
+# AI models and datasets
+**/*.pt
+**/*.pth
+**/*.onnx
+**/*.h5
+**/*.weights
+
+# IDE
+**/.vscode/

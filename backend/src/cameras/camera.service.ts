@@ -134,7 +134,11 @@ export class CameraService {
   /**
    * Vérifie une caméra spécifique et met à jour son état si besoin
    */
+
   private async checkSingleCamera(camera: Camera) {
+    if (camera.type.toUpperCase() === 'USB') {
+      return;
+    }
     const isAlive = await this.pingCamera(camera);
 
     if (!isAlive) {
@@ -247,5 +251,67 @@ export class CameraService {
 
       socket.connect(port, hostname);
     });
+  }
+
+
+  // Recuperer la camera USB associee a une salle
+  async findUsbBySalle(salleId: number) {
+
+    const camera = await this.cameraRepo.findOne({
+      where: {
+        salle: {
+          id: salleId,
+        },
+      },
+      relations: ['salle'],
+    });
+
+    if (!camera) {
+      throw new NotFoundException(
+        `Aucune camera associee a la salle ${salleId}.`,
+      );
+    }
+
+    if (camera.type.toUpperCase() !== 'USB') {
+      throw new ConflictException(
+        'La camera associee a cette salle n’est pas USB.',
+      );
+    }
+
+    return {
+      success: true,
+      salleId,
+      cameraId: camera.id,
+      nom: camera.nom,
+      type: camera.type,
+      etat: camera.etat,
+    };
+  }
+
+  async updateUsbStatus(data: {
+    cameraId: number;
+    index: number;
+    connected: boolean;
+  }) {
+    const camera = await this.findOne(data.cameraId);
+
+    if (camera.type.toUpperCase() !== 'USB') {
+      throw new ConflictException('Cette caméra n’est pas de type USB.');
+    }
+
+    camera.etat = data.connected
+      ? (camera.salle ? CameraEtat.SERVICE : CameraEtat.DISPONIBLE)
+      : CameraEtat.PANNE;
+
+    camera.derniereVerification = new Date();
+
+    await this.cameraRepo.save(camera);
+
+    return {
+      success: true,
+      cameraId: camera.id,
+      indexActif: data.connected ? data.index : null,
+      etat: camera.etat,
+    };
   }
 }

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, MoreThanOrEqual, Repository } from 'typeorm';
+import { Between, In, MoreThanOrEqual, Repository } from 'typeorm';
 import { Emploi } from '../emploi/emploi.entity';
 import { LectureCapteur } from '../capteurs/entities/lecture-capteur.entity';
 import { AlerteCapteur } from '../capteurs/entities/alerte-capteur.entity';
 import { SeuilCapteur } from '../capteurs/entities/seuil-capteur.entity';
+import { AnnotationIA } from '../annotations-ia/annotation-ia.entity';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 
@@ -32,6 +33,116 @@ function appliquerHeure(base: Date, heure: string): Date {
     d.setHours(h, m || 0, 0, 0);
     return d;
 }
+function calculerStatistiquesIA(annotations: AnnotationIA[]) {
+    const total = annotations.length;
+
+    const compte = {
+        ATTENTIF: 0,
+        DISTRAIT: 0,
+        SOMNOLENT: 0,
+        INDETERMINE: 0,
+    };
+
+    for (const annotation of annotations) {
+        compte[annotation.etatAttention]++;
+    }
+
+    const determinate = total - compte.INDETERMINE;
+
+    return {
+        attention: determinate > 0
+            ? arrondi((compte.ATTENTIF / determinate) * 100)
+            : null,
+
+        repartition: {
+            attentif: total ? arrondi(compte.ATTENTIF / total * 100) : 0,
+            distrait: total ? arrondi(compte.DISTRAIT / total * 100) : 0,
+            somnolent: total ? arrondi(compte.SOMNOLENT / total * 100) : 0,
+            indetermine: total ? arrondi(compte.INDETERMINE / total * 100) : 0,
+        },
+
+        totalAnnotations: total,
+    };
+}
+
+function calculerCourbeAttention(annotations: AnnotationIA[]) {
+    if (annotations.length === 0) return [];
+
+    const premiereDate = Math.min(
+        ...annotations.map(a => new Date(a.dateDetection).getTime())
+    );
+
+    const groupes = new Map<number, AnnotationIA[]>();
+
+    for (const annotation of annotations) {
+        const date = new Date(annotation.dateDetection).getTime();
+        const intervalle = Math.floor((date - premiereDate) / 10000);
+
+        const groupe = groupes.get(intervalle) ?? [];
+        groupe.push(annotation);
+        groupes.set(intervalle, groupe);
+    }
+
+    return [...groupes.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([intervalle, groupe]) => ({
+            temps: `${intervalle * 10}s`,
+            attention: calculerStatistiquesIA(groupe).attention,
+        }));
+}
+
+function genererConclusionGlobale(
+    attention: number | null,
+    capteurs: {
+        temperature: number | null;
+        luminosite: number | null;
+        bruit: number | null;
+        statuts: Record<string, string>;
+    },
+) {
+    if (attention === null) {
+        return {
+            niveau: 'INDETERMINE',
+            message: 'Données IA insuffisantes pour évaluer l’attention globale.',
+            facteursPossibles: [],
+        };
+    }
+
+    let niveau = 'BONNE';
+
+    if (attention < 40) {
+        niveau = 'FAIBLE';
+    } else if (attention < 70) {
+        niveau = 'MOYENNE';
+    }
+
+    const facteursPossibles: string[] = [];
+
+    if (capteurs.statuts.bruit === 'warn') {
+        facteursPossibles.push('Niveau sonore hors seuil configuré');
+    }
+
+    if (capteurs.statuts.temperature === 'warn') {
+        facteursPossibles.push('Température hors seuil configuré');
+    }
+
+    if (capteurs.statuts.luminosite === 'warn') {
+        facteursPossibles.push('Luminosité hors seuil configuré');
+    }
+
+    const message =
+        niveau === 'FAIBLE'
+            ? 'Attention globale faible dans la classe.'
+            : niveau === 'MOYENNE'
+                ? 'Attention globale moyenne dans la classe.'
+                : 'Attention globale bonne dans la classe.';
+
+    return {
+        niveau,
+        message,
+        facteursPossibles,
+    };
+}
 
 @Injectable()
 export class DashboardService {
@@ -40,6 +151,7 @@ export class DashboardService {
         @InjectRepository(LectureCapteur) private readonly lectureRepo: Repository<LectureCapteur>,
         @InjectRepository(AlerteCapteur) private readonly alerteRepo: Repository<AlerteCapteur>,
         @InjectRepository(SeuilCapteur) private readonly seuilRepo: Repository<SeuilCapteur>,
+        @InjectRepository(AnnotationIA) private readonly annotationRepo: Repository<AnnotationIA>,
     ) { }
 
     async getDashboard(enseignantId: number) {
@@ -48,6 +160,7 @@ export class DashboardService {
         // Créneaux réels de l'enseignant (pauses et lignes sans matière ignorées)
         const liste = await this.emploiRepo.find({
             where: { enseignant: { id: enseignantId } },
+            relations: ['classe', 'salle'],
         });
         const emplois = liste.filter(
             (e) => !!e.matiere && (e.type ?? '').toLowerCase() !== 'pause',
@@ -70,7 +183,20 @@ export class DashboardService {
 
             if (!dernier || fin > dernier.fin) dernier = { e, debut, fin };
         }
+        // ---- Annotations IA de la dernière séance terminée ----
+        let annotationsDerniereSeance: AnnotationIA[] = [];
 
+        if (dernier) {
+            annotationsDerniereSeance = await this.annotationRepo.find({
+                where: {
+                    emploiId: dernier.e.id,
+                    dateDetection: Between(dernier.debut, dernier.fin),
+                },
+                order: {
+                    dateDetection: 'ASC',
+                },
+            });
+        }
         // ---- Dernière séance + mesures IoT de sa salle ----
         let derniereSeance: any = null;
         if (dernier) {
@@ -79,14 +205,24 @@ export class DashboardService {
                 ? await this.moyennesCapteurs(salleId, dernier.debut, dernier.fin)
                 : { temperature: null, luminosite: null, bruit: null, statuts: {} };
 
+            const statistiquesIA = calculerStatistiquesIA(
+                annotationsDerniereSeance,
+            );
+            const conclusionGlobale = genererConclusionGlobale(
+                statistiquesIA.attention,
+                capteurs,
+            );
             derniereSeance = {
                 matiere: dernier.e.matiere,
                 classe: dernier.e.classe?.nom ?? null,
                 salle: dernier.e.salle?.nom ?? null,
                 date: dernier.fin.toLocaleDateString('fr-FR'),
-                attention: null, // à remplir avec les résultats IA
-                courbe: [],      // à remplir avec les résultats IA
+                attention: statistiquesIA.attention,
+                repartition: statistiquesIA.repartition,
+                totalAnnotations: statistiquesIA.totalAnnotations,
+                courbe: calculerCourbeAttention(annotationsDerniereSeance),
                 capteurs,
+                conclusionGlobale,
             };
         }
 
@@ -116,11 +252,83 @@ export class DashboardService {
             }));
         }
 
+        // ---- Annotations IA des 7 derniers jours ----
+        const depuisIA = new Date(now);
+        depuisIA.setDate(now.getDate() - 7);
+
+        const emploiIds = emplois.map((e) => e.id);
+
+        let annotationsRecentes: AnnotationIA[] = [];
+
+        if (emploiIds.length > 0) {
+            annotationsRecentes = await this.annotationRepo.find({
+                where: {
+                    emploiId: In(emploiIds),
+                    dateDetection: MoreThanOrEqual(depuisIA),
+                },
+                order: {
+                    dateDetection: 'ASC',
+                },
+            });
+        }
+        // ---- Statistiques globales IA ----
+        const statistiquesGlobalesIA = calculerStatistiquesIA(
+            annotationsRecentes,
+        );
+        console.log(
+            'Dashboard enseignant :',
+            JSON.stringify({
+                totalAnnotations: annotationsRecentes.length,
+                derniereAnnotation: annotationsRecentes.at(-1)?.dateDetection ?? null,
+            }, null, 2)
+        );
+
+
+        // ---- Regroupement des annotations IA par classe ----
+        const annotationsParClasse = new Map<number, AnnotationIA[]>();
+
+        // Initialiser toutes les classes, même sans annotations
+        for (const emploi of emplois) {
+            const classeId = emploi.classeId;
+
+            if (classeId == null) continue;
+
+            if (!annotationsParClasse.has(classeId)) {
+                annotationsParClasse.set(classeId, []);
+            }
+        }
+
+        // Ajouter les annotations des 7 derniers jours
+        for (const annotation of annotationsRecentes) {
+            const emploi = emplois.find(e => e.id === annotation.emploiId);
+            const classeId = emploi?.classeId;
+
+            if (classeId == null) continue;
+
+            annotationsParClasse.get(classeId)!.push(annotation);
+        }
+
+        // ---- Calcul de l'attention par classe ----
+        const statistiquesParClasse = [...annotationsParClasse.entries()].map(
+            ([classeId, annotations]) => {
+                const emploi = emplois.find(e => e.classeId === classeId);
+                const statistiques = calculerStatistiquesIA(annotations);
+
+                return {
+                    id: classeId,
+                    nom: emploi?.classe?.nom ?? `Classe ${classeId}`,
+                    attention: statistiques.attention,
+                    totalAnnotations: statistiques.totalAnnotations,
+                };
+            },
+        );
+
         return {
-            attention: null,   // IA
-            tendance: null,    // IA
-            repartition: null, // IA
-            classes: [],       // IA
+            attention: statistiquesGlobalesIA.attention,
+            tendance: null,
+            repartition: statistiquesGlobalesIA.repartition,
+            totalAnnotations: statistiquesGlobalesIA.totalAnnotations,
+            classes: statistiquesParClasse,
             alertes,
             derniereSeance,
         };

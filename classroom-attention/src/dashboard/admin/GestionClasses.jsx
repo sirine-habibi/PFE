@@ -51,26 +51,47 @@ function GestionClasses() {
 
   const fetchData = useCallback(async () => {
     setTableLoading(true);
+
     try {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      };
+
       const [resClasses, resDepts] = await Promise.all([
-        fetch(`${API}/classes/institut/${institutId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+        fetch(`${API}/classes`, { headers }),
+
         fetch(`${API}/departements/institut/${institutId}`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers,
         }),
       ]);
+
+      if (!resClasses.ok) {
+        throw new Error(`Erreur classes : ${resClasses.status}`);
+      }
+
+      if (!resDepts.ok) {
+        throw new Error(`Erreur départements : ${resDepts.status}`);
+      }
+
       const dataClasses = await resClasses.json();
       const dataDepts = await resDepts.json();
+
       setClasses(Array.isArray(dataClasses) ? dataClasses : []);
       setDepartements(Array.isArray(dataDepts) ? dataDepts : []);
+
+      setCurrentPage(1);
+
     } catch (err) {
-      console.error("Erreur chargement:", err);
+      console.error("Erreur chargement :", err);
+
       Swal.fire({
-        icon: "error", title: "Erreur de connexion",
-        text: "Impossible de charger les classes.",
-        ...SWAL_DARK, confirmButtonColor: PRIMARY,
+        icon: "error",
+        title: "Erreur de chargement",
+        text: err.message || "Impossible de charger les classes.",
+        ...SWAL_DARK,
+        confirmButtonColor: PRIMARY,
       });
+
     } finally {
       setTableLoading(false);
     }

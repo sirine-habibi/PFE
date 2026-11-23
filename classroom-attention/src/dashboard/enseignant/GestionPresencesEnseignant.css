@@ -1,0 +1,404 @@
+/* =====================================================
+   CHAT ENSEIGNANT — DARK THEME SMARTCLASS
+===================================================== */
+
+.ens-chat-page {
+    min-height: 500px;
+}
+
+.ens-chat-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.ens-chat-heading h2 {
+    margin: 0 0 7px;
+    color: var(--ens-text);
+    font-size: 18px;
+}
+
+.ens-chat-heading p {
+    color: var(--ens-muted);
+    margin: 0;
+    font-size: 13px;
+}
+
+.ens-chat-heading>svg {
+    color: var(--ens-accent);
+    background: var(--ens-accent-soft);
+    padding: 10px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+}
+
+/* Recherche */
+
+.ens-chat-search {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 15px;
+    background: var(--ens-card-2);
+    border: 1px solid var(--ens-line);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    color: var(--ens-muted);
+    transition: .2s;
+}
+
+.ens-chat-search:focus-within {
+    border-color: var(--ens-accent);
+    box-shadow: 0 0 0 3px var(--ens-accent-soft);
+}
+
+.ens-chat-search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ens-text);
+    width: 100%;
+    font: inherit;
+    font-size: 13px;
+}
+
+.ens-chat-search input::placeholder {
+    color: var(--ens-muted);
+}
+
+/* Liste des contacts */
+
+.ens-chat-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ens-contact {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--ens-line);
+    border-radius: 12px;
+    background: var(--ens-card-2);
+    color: var(--ens-text);
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ens-contact:hover,
+.ens-contact.selected {
+    background: var(--ens-accent-soft);
+    border-color: rgba(124, 147, 255, .5);
+    transform: translateX(2px);
+}
+
+.ens-contact-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c93ff, #b38cff);
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.ens-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ens-contact-info strong {
+    color: var(--ens-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ens-contact-info span {
+    color: var(--ens-accent);
+    font-size: 11px;
+}
+
+.ens-contact-info small {
+    color: var(--ens-muted);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ens-online-dot {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #64748b;
+}
+
+.ens-online-dot.online {
+    background: var(--ens-ok);
+    box-shadow: 0 0 9px rgba(52, 211, 176, .5);
+}
+
+.ens-unread {
+    background: #ff6b6b;
+    color: white;
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Fenêtre flottante */
+
+/* Fenêtre flottante */
+
+.ens-chat-window {
+    /* Variables du thème : nécessaires avec createPortal */
+    --ens-bg: #0a0e1a;
+    --ens-card: #111726;
+    --ens-card-2: #182033;
+    --ens-line: #222c42;
+    --ens-text: #e8ecf5;
+    --ens-muted: #8b96b0;
+    --ens-accent: #7c93ff;
+    --ens-accent-soft: rgba(124, 147, 255, .14);
+    --ens-ok: #34d3b0;
+
+    position: fixed;
+    right: 25px;
+    bottom: 20px;
+    z-index: 99999;
+
+    width: 370px;
+    height: 490px;
+
+    background: #111726;
+    color: #e8ecf5;
+
+    border: 1px solid #222c42;
+    border-radius: 15px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .5);
+
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    font-family: "Inter", sans-serif;
+}
+
+.ens-chat-window.minimized {
+    height: auto;
+}
+
+.ens-chat-window.minimized {
+    height: auto;
+}
+
+/* En-tête conversation */
+
+.ens-chat-window-header {
+    background:
+        linear-gradient(120deg, rgba(124, 147, 255, .18), transparent),
+        var(--ens-card-2);
+    border-bottom: 1px solid var(--ens-line);
+    color: var(--ens-text);
+    padding: 15px 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ens-chat-window-header div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.ens-chat-window-header strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ens-chat-window-header small {
+    color: var(--ens-accent);
+    font-size: 11px;
+}
+
+.ens-chat-window-header button {
+    width: 30px;
+    height: 30px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--ens-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ens-chat-window-header button:hover {
+    color: var(--ens-text);
+    background: var(--ens-accent-soft);
+    border-color: var(--ens-line);
+}
+
+/* Messages */
+
+.ens-chat-messages {
+    flex: 1;
+    min-height: 0;
+    padding: 17px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    background:
+        radial-gradient(500px 250px at 90% 0%, rgba(124, 147, 255, .05), transparent),
+        var(--ens-bg);
+}
+
+.ens-message {
+    max-width: 82%;
+    padding: 11px 13px;
+    border-radius: 13px;
+    overflow-wrap: anywhere;
+    animation: ens-message-in .18s ease-out;
+}
+
+@keyframes ens-message-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.ens-message p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ens-message small {
+    display: block;
+    font-size: 10px;
+    opacity: .7;
+    text-align: right;
+}
+
+.ens-message.mine {
+    align-self: flex-end;
+    color: white;
+    background: linear-gradient(135deg, #596fe8, #7c93ff);
+    border-bottom-right-radius: 3px;
+}
+
+.ens-message.theirs {
+    align-self: flex-start;
+    color: var(--ens-text);
+    background: var(--ens-card-2);
+    border: 1px solid var(--ens-line);
+    border-bottom-left-radius: 3px;
+}
+
+.ens-chat-empty {
+    text-align: center;
+    color: var(--ens-muted);
+    font-size: 12px;
+    margin: auto;
+}
+
+/* Zone de saisie */
+
+.ens-chat-input {
+    display: flex;
+    padding: 13px;
+    gap: 9px;
+    background: var(--ens-card);
+    border-top: 1px solid var(--ens-line);
+}
+
+.ens-chat-input input {
+    flex: 1;
+    min-width: 0;
+    color: var(--ens-text);
+    background: var(--ens-card-2);
+    border: 1px solid var(--ens-line);
+    border-radius: 9px;
+    padding: 11px 12px;
+    outline: none;
+    font: inherit;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.ens-chat-input input::placeholder {
+    color: var(--ens-muted);
+}
+
+.ens-chat-input input:focus {
+    border-color: var(--ens-accent);
+    box-shadow: 0 0 0 3px var(--ens-accent-soft);
+}
+
+.ens-chat-input button {
+    width: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #596fe8, #7c93ff);
+    color: white;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ens-chat-input button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(124, 147, 255, .3);
+}
+
+.ens-chat-input button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* Scrollbar */
+
+.ens-chat-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.ens-chat-messages::-webkit-scrollbar-thumb {
+    background: var(--ens-line);
+    border-radius: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .ens-chat-window {
+        width: calc(100% - 20px);
+        height: min(490px, 75vh);
+        right: 10px;
+        bottom: 10px;
+    }
+}

@@ -55,6 +55,9 @@ export default function Historique() {
     const totalAlertes = seances.reduce((s, x) => s + (x.nbAlertes || 0), 0);
     const detail = seances.find((s) => s.id === choisie) ?? null;
 
+    console.log("SÉANCE SÉLECTIONNÉE :", detail);
+    console.log("CONCLUSION :", detail?.conclusionGlobale);
+
     return (
         <>
             <div className="his-top">
@@ -100,7 +103,7 @@ export default function Historique() {
                 ) : seances.length === 0 ? (
                     <p className="ens-sub">Aucune séance terminée sur cette période.</p>
                 ) : (
-                    <div className="ens-table-wrap">
+                    <div className="ens-table-wrap his-table-scroll">
                         <table className="ens-table">
                             <thead>
                                 <tr>
@@ -172,13 +175,58 @@ export default function Historique() {
                             </li>
                         ))}
                     </ul>
+                    {detail.conclusionGlobale && (
+                        <div className={`ens-conclusion niveau-${detail.conclusionGlobale.niveau.toLowerCase()}`}>
+                            <h3>Conclusion globale de la classe</h3>
 
-                    <div className="his-ia">
-                        <Brain size={18} />
-                        {detail.attention == null ? (
-                            <span>Indicateurs d'attention : en attente du module IA</span>
-                        ) : (
-                            <span>Attention moyenne de la séance : <strong>{detail.attention} %</strong></span>
+                            <strong>{detail.conclusionGlobale.niveau}</strong>
+
+                            <p>{detail.conclusionGlobale.message}</p>
+
+                            {detail.conclusionGlobale.facteursPossibles?.length > 0 ? (
+                                <div>
+                                    <span>Facteurs environnementaux possibles :</span>
+                                    <ul>
+                                        {detail.conclusionGlobale.facteursPossibles.map((facteur, index) => (
+                                            <li key={index}>{facteur}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            ) : (
+                                <p>Aucun facteur environnemental hors seuil détecté.</p>
+                            )}
+                        </div>
+                    )}
+                    <div className="his-ia-details">
+                        <div className="his-ia">
+                            <Brain size={18} />
+                            {detail.attention == null ? (
+                                <span>Pas encore de données IA pour cette séance.</span>
+                            ) : (
+                                <span>
+                                    Attention moyenne de la séance :
+                                    <strong>{detail.attention} %</strong>
+                                </span>
+                            )}
+                        </div>
+
+                        {detail.repartition && (
+                            <div className="his-repartition">
+                                {[
+                                    { key: "ATTENTIF", label: "Attentif", color: "#16a34a" },
+                                    { key: "DISTRAIT", label: "Distrait", color: "#f59e0b" },
+                                    { key: "SOMNOLENT", label: "Somnolent", color: "#ef4444" },
+                                    { key: "INDETERMINE", label: "Indéterminé", color: "#64748b" },
+                                ].map((etat) => (
+                                    <div className="his-etat" key={etat.key}>
+                                        <span>
+                                            <i style={{ background: etat.color }} />
+                                            {etat.label}
+                                        </span>
+                                        <strong>{detail.repartition[etat.key] ?? 0}</strong>
+                                    </div>
+                                ))}
+                            </div>
                         )}
                     </div>
                 </article>
