@@ -1,696 +1,828 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
 /* ============================================
-   Login.css — Page de connexion SmartClass
-   Thème : Deep Navy — dark blue, glassmorphism,
-   signature "radar d'attention" (scan animé)
+   login.css — Page de connexion SmartClass
+   Thème : Ink & Signal · sombre
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
 
-/* --- Palette --- */
+/* --- Tokens (définis sur la racine de la page) --- */
 .login-page {
-  --sc-bg: #060c18;
-  --sc-panel: #0a1830;
-  --sc-glass: rgba(255, 255, 255, 0.045);
-  --sc-glass-hover: rgba(255, 255, 255, 0.07);
-  --sc-border: rgba(148, 178, 255, 0.14);
-  --sc-accent: #3d7fff;
-  --sc-accent-deep: #1e4fd6;
-  --sc-cyan: #22d3ee;
-  --sc-text: #f1f5ff;
-  --sc-text-dim: rgba(223, 231, 255, 0.55);
-  --sc-text-faint: rgba(223, 231, 255, 0.32);
-  --sc-danger: #ff6b6b;
-  --sc-danger-bg: rgba(255, 107, 107, 0.12);
-  --sc-success: #34e0a1;
-  --sc-success-bg: rgba(52, 224, 161, 0.1);
+  --lg-base: #0E1116;
+  --lg-chrome: #12161C;
+  --lg-surface: #151A21;
+  --lg-raised: #1B212A;
+  --lg-line: #262D38;
+  --lg-line-strong: #303947;
+  --lg-ink-100: #E8EBF0;
+  --lg-ink-300: #A3ACBA;
+  --lg-ink-500: #8590A0;
+  --lg-blue: #3B66E0;
+  --lg-blue-hi: #8AA8FF;
+  --lg-blue-wash: #1A2747;
+  --lg-blue-line: #2C4A9A;
+  --lg-green: #3DBE85;
+  --lg-green-wash: #12291F;
+  --lg-red: #F26B63;
+  --lg-red-wash: #331716;
+  --lg-radius-ctl: 8px;
+  --lg-radius-card: 12px;
+  --lg-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --lg-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-/* --- Animation d'entrée --- */
-@keyframes loginSlideIn {
-  0% {
-    transform: translateY(40px);
+
+/* --- Base de la page --- */
+.login-page {
+  display: flex;
+  min-height: 100vh;
+  font-family: var(--lg-sans);
+  background: var(--lg-base);
+  color: var(--lg-ink-100);
+  overflow-x: hidden;
+}
+
+.login-page *,
+.login-page *::before,
+.login-page *::after {
+  box-sizing: border-box;
+}
+
+
+/* --- Animations --- */
+/* Entrée sur l'opacité seulement : un transform permanent créerait un
+   bloc englobant et casserait le positionnement fixe de la modale. */
+@keyframes lgFade {
+  from {
     opacity: 0;
   }
 
-  100% {
-    transform: translateY(0);
+  to {
     opacity: 1;
   }
 }
 
-.login-enter {
-  animation: loginSlideIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes lgRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* --- Page entière : Split screen --- */
-.login-page {
-  display: flex;
-  min-height: 100vh;
-  font-family: 'DM Sans', sans-serif;
-  background: var(--sc-bg);
-  overflow: hidden;
+@keyframes lgModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* ============================================
-   PANNEAU GAUCHE — identité + signature "radar"
-   ============================================ */
-.login-left {
-  position: relative;
-  width: 44%;
-  background:
-    radial-gradient(circle at 30% 20%, rgba(61, 127, 255, 0.16), transparent 55%),
-    radial-gradient(circle at 75% 80%, rgba(34, 211, 238, 0.10), transparent 50%),
-    linear-gradient(160deg, #050b16 0%, #0a1830 55%, #081226 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-right: 1px solid var(--sc-border);
-}
-
-/* trame de points, discrète, texture "capteurs" */
-.login-left::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(148, 178, 255, 0.16) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(circle at 50% 45%, black 0%, transparent 72%);
-  z-index: 1;
-}
-
-.login-left-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, rgba(5, 11, 22, 0.55) 0%, rgba(5, 11, 22, 0.15) 60%, rgba(5, 11, 22, 0.7) 100%);
-  z-index: 1;
-}
-
-/* --- Élément signature : radar d'attention --- */
-.scan-radar {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 480px;
-  height: 480px;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.scan-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(61, 127, 255, 0.18);
-}
-
-.scan-ring.ring-2 {
-  inset: 68px;
-  border-color: rgba(34, 211, 238, 0.14);
-}
-
-.scan-ring.ring-3 {
-  inset: 148px;
-  border-color: rgba(61, 127, 255, 0.22);
-}
-
-.scan-sweep {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(61, 127, 255, 0) 0deg, rgba(61, 127, 255, 0) 300deg, rgba(34, 211, 238, 0.45) 355deg, rgba(61, 127, 255, 0) 360deg);
-  animation: radarSpin 5.5s linear infinite;
-}
-
-@keyframes radarSpin {
+@keyframes lgSpin {
   to {
     transform: rotate(360deg);
   }
 }
 
-.scan-dot {
+@keyframes lgSweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lgPulse {
+
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.lg-enter {
+  animation: lgFade 0.5s ease both;
+}
+
+
+/* ============================================
+   PANNEAU GAUCHE — présentation + radar
+   ============================================ */
+.lg-left {
+  position: relative;
+  width: 44%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 44px 48px;
+  background: var(--lg-chrome);
+  border-right: 1px solid var(--lg-line);
+  overflow: hidden;
+}
+
+/* Trame de points, très discrète */
+.lg-left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--lg-line-strong) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.6;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 90%);
+}
+
+.lg-left>* {
+  position: relative;
+  z-index: 1;
+}
+
+.lg-left-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lg-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--lg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lg-ink-300);
+}
+
+.lg-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lg-blue-hi);
+}
+
+.lg-brand-title {
+  margin: 18px 0 10px;
+  font-size: 2.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lg-ink-100);
+}
+
+.lg-brand-tagline {
+  max-width: 360px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--lg-ink-300);
+}
+
+
+/* --- Radar : signature d'attention --- */
+.lg-radar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 340px;
+}
+
+.lg-radar {
+  position: relative;
+  width: min(420px, 100%);
+  aspect-ratio: 1 / 1;
+}
+
+/* Axes de référence */
+.lg-radar::before,
+.lg-radar::after {
+  content: '';
+  position: absolute;
+  background: var(--lg-line);
+}
+
+.lg-radar::before {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.lg-radar::after {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.lg-radar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--lg-line-strong);
+}
+
+.lg-radar-ring.ring-2 {
+  inset: 14%;
+  border-color: rgba(59, 102, 224, 0.28);
+}
+
+.lg-radar-ring.ring-3 {
+  inset: 31%;
+  border-color: var(--lg-blue-line);
+}
+
+.lg-radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+      rgba(59, 102, 224, 0) 0deg,
+      rgba(59, 102, 224, 0) 300deg,
+      rgba(138, 168, 255, 0.32) 355deg,
+      rgba(59, 102, 224, 0) 360deg);
+  animation: lgSweep 6s linear infinite;
+}
+
+.lg-radar-dot {
   position: absolute;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--sc-cyan);
-  box-shadow: 0 0 10px 2px rgba(34, 211, 238, 0.7);
-  animation: dotPulse 2.6s ease-in-out infinite;
+  background: var(--lg-blue-hi);
+  animation: lgPulse 2.6s ease-in-out infinite;
 }
 
-.scan-dot.d1 {
+.lg-radar-dot.d1 {
   top: 28%;
   left: 62%;
   animation-delay: 0s;
 }
 
-.scan-dot.d2 {
+.lg-radar-dot.d2 {
   top: 64%;
   left: 32%;
   animation-delay: 0.7s;
 }
 
-.scan-dot.d3 {
+.lg-radar-dot.d3 {
   top: 40%;
   left: 22%;
   animation-delay: 1.4s;
 }
 
-.scan-dot.d4 {
+.lg-radar-dot.d4 {
   top: 74%;
   left: 68%;
   animation-delay: 2.1s;
 }
 
-@keyframes dotPulse {
 
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.8);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
+/* --- Liste des fonctionnalités --- */
+.lg-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
-.login-left-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  color: white;
-  padding: 40px;
+.lg-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-line);
+  border-radius: var(--lg-radius-ctl);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--lg-ink-100);
 }
 
-.login-brand-mark {
+.lg-feature-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--lg-blue-wash);
+  color: var(--lg-blue-hi);
+  font-size: 0.8rem;
 }
 
-.login-brand-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--sc-cyan);
-  box-shadow: 0 0 12px 3px rgba(34, 211, 238, 0.65);
-}
-
-.login-brand-eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--sc-text-dim);
-  font-weight: 500;
-}
-
-.login-brand-title {
-  font-family: 'Syne', sans-serif;
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin: 0 0 12px;
-  letter-spacing: 1px;
-  color: white;
-}
-
-.login-brand-tagline {
-  font-size: 0.92rem;
-  color: var(--sc-text-dim);
-  max-width: 320px;
-  margin: 0 auto 36px;
-  line-height: 1.6;
-}
-
-/* --- Badges décoratifs flottants --- */
-.badge-floating {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: absolute;
-  padding: 9px 16px;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-  border-radius: 50px;
-  border: 1px solid var(--sc-border);
-  color: var(--sc-text);
-  font-size: 0.78rem;
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-.badge-1 {
-  top: 8%;
-  left: 6%;
-  animation: floatBadge 4.5s ease-in-out infinite;
-}
-
-.badge-2 {
-  top: 8%;
-  right: 6%;
-  animation: floatBadge 4.5s ease-in-out infinite 1.3s;
-}
-
-.badge-3 {
-  bottom: 8%;
-  left: 6%;
-  animation: floatBadge 4.5s ease-in-out infinite 2.5s;
-}
-
-.badge-4 {
-  bottom: 8%;
-  right: 6%;
-  animation: floatBadge 4.5s ease-in-out infinite 0.7s;
-}
-
-@keyframes floatBadge {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-}
 
 /* ============================================
    PANNEAU DROIT — formulaire
    ============================================ */
-.login-right {
+.lg-right {
+  position: relative;
   width: 56%;
-  background: var(--sc-panel);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
-  position: relative;
+  background: var(--lg-base);
 }
 
-.login-right::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 85% 10%, rgba(61, 127, 255, 0.08), transparent 45%);
-  pointer-events: none;
-}
-
-.login-form-wrapper {
-  position: relative;
-  z-index: 1;
+.lg-right-inner {
   width: 100%;
-  max-width: 420px;
-  background: var(--sc-glass);
-  border: 1px solid var(--sc-border);
-  border-radius: 20px;
-  padding: 40px 36px;
-  backdrop-filter: blur(20px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-}
-
-/* --- En-tête formulaire --- */
-.login-header {
-  margin-bottom: 30px;
-}
-
-.login-title {
-  font-family: 'Syne', sans-serif;
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--sc-text);
-  margin: 0 0 8px;
-  letter-spacing: 0.5px;
-}
-
-.login-subtitle {
-  font-size: 0.92rem;
-  color: var(--sc-text-dim);
-  margin: 0;
-}
-
-/* --- Champs de formulaire --- */
-.login-form {
+  max-width: 400px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
-.input-group {
+.lg-card {
+  padding: 36px 32px;
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-line);
+  border-radius: var(--lg-radius-card);
+  animation: lgRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lg-header {
+  margin-bottom: 26px;
+}
+
+.lg-title {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--lg-ink-100);
+}
+
+.lg-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--lg-ink-300);
+}
+
+
+/* --- Champs --- */
+.lg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lg-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.input-label {
+.lg-label {
   font-size: 0.78rem;
-  color: var(--sc-text-dim);
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--lg-ink-500);
 }
 
-.input-wrapper {
+.lg-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.input-icon {
+.lg-input-icon {
   position: absolute;
   left: 14px;
-  color: var(--sc-text-faint);
-  display: flex;
-  align-items: center;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--lg-ink-500);
   pointer-events: none;
+  transition: color 0.18s ease;
 }
 
-.input-icon svg {
-  width: 17px;
-  height: 17px;
+.lg-input-wrap:focus-within .lg-input-icon {
+  color: var(--lg-blue-hi);
 }
 
-.login-input {
+.lg-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid var(--sc-border);
-  border-radius: 10px;
-  padding: 13px 44px 13px 46px !important;
-  color: var(--sc-text);
+  height: 44px;
+  padding: 0 14px 0 42px;
+  background: var(--lg-base);
+  border: 1px solid var(--lg-line-strong);
+  border-radius: var(--lg-radius-ctl);
+  font-family: var(--lg-sans);
   font-size: 0.95rem;
-  font-family: 'DM Sans', sans-serif;
-  transition: all 0.25s ease;
-  box-sizing: border-box;
+  color: var(--lg-ink-100);
   outline: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.login-input::placeholder {
-  color: var(--sc-text-faint);
+.lg-input::placeholder {
+  color: var(--lg-ink-500);
+  opacity: 0.8;
 }
 
-.login-input:focus {
-  border-color: var(--sc-accent);
-  background: rgba(61, 127, 255, 0.07);
-  box-shadow: 0 0 0 3px rgba(61, 127, 255, 0.16);
+.lg-input:focus {
+  border-color: var(--lg-blue-hi);
+  background: var(--lg-raised);
 }
 
-/* Bouton afficher/masquer mot de passe */
-.toggle-password {
+.lg-input--toggle {
+  padding-right: 46px;
+}
+
+.lg-input--code {
+  padding: 0 16px;
+  font-family: var(--lg-mono);
+  font-size: 1.4rem;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.lg-toggle {
   position: absolute;
-  right: 14px;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   background: none;
   border: none;
-  color: var(--sc-text-faint);
+  border-radius: 6px;
+  font-size: 15px;
+  color: var(--lg-ink-500);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0;
-  transition: color 0.2s;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
-.toggle-password:hover {
-  color: var(--sc-text-dim);
+.lg-toggle:hover {
+  color: var(--lg-ink-100);
+  background: var(--lg-raised);
 }
 
-.toggle-password svg {
-  width: 18px;
-  height: 18px;
-}
 
-/* --- Mot de passe oublié --- */
-.forgot-wrapper {
+/* --- Liens --- */
+.lg-forgot-row {
   display: flex;
   justify-content: flex-end;
-  margin-top: -8px;
+  margin-top: -6px;
 }
 
-.forgot-link {
+.lg-link-btn {
+  padding: 0;
   background: none;
   border: none;
-  padding: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--lg-sans);
   font-size: 0.82rem;
-  color: var(--sc-cyan);
+  color: var(--lg-blue-hi);
   cursor: pointer;
-  transition: color 0.2s;
+  transition: opacity 0.18s ease;
 }
 
-.forgot-link:hover {
-  color: #7fe6fb;
+.lg-link-btn:hover:not(:disabled) {
   text-decoration: underline;
 }
 
+.lg-link-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.lg-resend {
+  align-self: flex-start;
+  margin-top: -6px;
+}
+
+.lg-back {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--lg-sans);
+  font-size: 0.85rem;
+  color: var(--lg-ink-300);
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.lg-back svg {
+  font-size: 12px;
+}
+
+.lg-back:hover {
+  color: var(--lg-ink-100);
+  background: var(--lg-raised);
+}
+
+
 /* --- Messages --- */
-.error-message,
-.success-message {
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 0.86rem;
+.lg-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
   border: 1px solid;
+  border-radius: var(--lg-radius-ctl);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--lg-ink-100);
 }
 
-.error-message {
-  background: var(--sc-danger-bg);
-  border-color: rgba(255, 107, 107, 0.35);
-  color: var(--sc-danger);
+.lg-alert svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 14px;
 }
 
-.success-message {
-  background: var(--sc-success-bg);
-  border-color: rgba(52, 224, 161, 0.35);
-  color: var(--sc-success);
+.lg-alert--error {
+  background: var(--lg-red-wash);
+  border-color: rgba(242, 107, 99, 0.35);
 }
 
-/* --- Bouton Se connecter --- */
-.login-submit-btn {
+.lg-alert--error svg {
+  color: var(--lg-red);
+}
+
+.lg-alert--success {
+  background: var(--lg-green-wash);
+  border-color: rgba(61, 190, 133, 0.35);
+}
+
+.lg-alert--success svg {
+  color: var(--lg-green);
+}
+
+.lg-inline-icon {
+  display: inline-block;
+  vertical-align: -2px;
+  color: var(--lg-blue-hi);
+  font-size: 13px;
+}
+
+
+/* --- Bouton principal --- */
+.lg-submit {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
-  padding: 14px;
-  background: linear-gradient(135deg, var(--sc-accent) 0%, var(--sc-accent-deep) 100%);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: 'DM Sans', sans-serif;
-  cursor: pointer;
-  transition: all 0.25s ease;
+  height: 46px;
   margin-top: 6px;
-  box-shadow: 0 8px 24px rgba(61, 127, 255, 0.32);
-  letter-spacing: 0.3px;
+  background: var(--lg-blue);
+  border: 1px solid var(--lg-blue);
+  border-radius: var(--lg-radius-ctl);
+  font-family: var(--lg-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.login-submit-btn svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.3s ease;
+.lg-submit-arrow {
+  font-size: 13px;
+  transition: transform 0.2s ease;
 }
 
-.login-submit-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5a92ff 0%, var(--sc-accent) 100%);
-  box-shadow: 0 10px 30px rgba(61, 127, 255, 0.45);
-  transform: translateY(-1px);
+.lg-submit:hover:not(:disabled) {
+  background: var(--lg-blue-hi);
+  border-color: var(--lg-blue-hi);
+  color: var(--lg-base);
 }
 
-.login-submit-btn:hover svg {
-  transform: translateX(4px);
+.lg-submit:hover:not(:disabled) .lg-submit-arrow {
+  transform: translateX(3px);
 }
 
-.login-submit-btn:disabled {
-  opacity: 0.65;
+.lg-submit:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-/* --- Spinner de chargement --- */
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+.lg-spinner {
   display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: lgSpin 0.7s linear infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 
-/* --- Footer --- */
-.login-footer {
+/* --- Pied de page --- */
+.lg-footer {
+  margin: 8px 0 0;
   text-align: center;
-  margin-top: 32px;
-  font-size: 0.74rem;
-  color: var(--sc-text-faint);
+  font-family: var(--lg-mono);
+  font-size: 0.72rem;
+  color: var(--lg-ink-500);
 }
 
-.back-home {
-  text-align: center;
-  margin-top: 22px;
-  font-size: 0.85rem;
-  color: var(--sc-text-dim);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.back-home:hover {
-  color: var(--sc-text);
-}
 
 /* ============================================
    MODALE — Mot de passe oublié
    ============================================ */
-.forgot-modal-overlay {
+.lg-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(3, 7, 15, 0.72);
-  backdrop-filter: blur(6px);
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
-  animation: fadeIn 0.2s ease;
+  padding: 20px;
+  background: rgba(7, 9, 12, 0.72);
+  animation: lgFade 0.2s ease both;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.forgot-modal {
+.lg-modal {
   width: 100%;
   max-width: 400px;
-  margin: 20px;
-  background: var(--sc-panel);
-  border: 1px solid var(--sc-border);
-  border-radius: 18px;
-  padding: 32px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
-  animation: modalPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 28px;
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-line);
+  border-radius: var(--lg-radius-card);
+  animation: lgModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes modalPop {
-  from {
-    transform: translateY(12px) scale(0.98);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+.lg-modal-title {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--lg-ink-100);
 }
 
-.forgot-modal-title {
-  font-family: 'Syne', sans-serif;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--sc-text);
-  margin: 0 0 8px;
-}
-
-.forgot-modal-subtitle {
+.lg-modal-subtitle {
+  margin: 0 0 20px;
   font-size: 0.88rem;
-  color: var(--sc-text-dim);
-  line-height: 1.5;
-  margin: 0 0 24px;
+  line-height: 1.55;
+  color: var(--lg-ink-300);
 }
 
-.forgot-modal-actions {
+.lg-modal-subtitle strong {
+  font-weight: 500;
+  color: var(--lg-ink-100);
+}
+
+.lg-modal-actions {
   display: flex;
   gap: 10px;
   margin-top: 22px;
 }
 
-.forgot-modal-cancel {
+.lg-btn-ghost,
+.lg-btn-primary {
   flex: 1;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--sc-border);
-  border-radius: 10px;
-  color: var(--sc-text-dim);
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.92rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.forgot-modal-cancel:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--sc-text);
-}
-
-.forgot-modal-submit {
-  flex: 1.4;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  background: linear-gradient(135deg, var(--sc-accent) 0%, var(--sc-accent-deep) 100%);
-  border: none;
-  border-radius: 10px;
-  color: white;
-  font-family: 'DM Sans', sans-serif;
+  height: 42px;
+  border-radius: var(--lg-radius-ctl);
+  font-family: var(--lg-sans);
   font-size: 0.92rem;
-  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.forgot-modal-submit:hover:not(:disabled) {
-  box-shadow: 0 8px 22px rgba(61, 127, 255, 0.4);
+.lg-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--lg-line-strong);
+  color: var(--lg-ink-300);
+  font-weight: 500;
 }
 
-.forgot-modal-submit:disabled {
-  opacity: 0.6;
+.lg-btn-ghost:hover {
+  background: var(--lg-raised);
+  color: var(--lg-ink-100);
+}
+
+.lg-btn-primary {
+  flex: 1.4;
+  background: var(--lg-blue);
+  border: 1px solid var(--lg-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.lg-btn-primary:hover:not(:disabled) {
+  background: var(--lg-blue-hi);
+  border-color: var(--lg-blue-hi);
+  color: var(--lg-base);
+}
+
+.lg-btn-primary:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-/* --- Responsive mobile --- */
-@media (max-width: 768px) {
+.lg-btn-full {
+  flex: none;
+  width: 100%;
+}
+
+
+/* ============================================
+   FOCUS CLAVIER
+   ============================================ */
+.login-page button:focus-visible,
+.login-page a:focus-visible {
+  outline: 2px solid var(--lg-blue-hi);
+  outline-offset: 2px;
+}
+
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 900px) {
   .login-page {
     flex-direction: column;
   }
 
-  .login-left {
+  .lg-left {
     width: 100%;
-    min-height: 200px;
+    gap: 24px;
+    padding: 28px 24px;
     border-right: none;
-    border-bottom: 1px solid var(--sc-border);
+    border-bottom: 1px solid var(--lg-line);
   }
 
-  .scan-radar {
-    width: 320px;
-    height: 320px;
+  .lg-radar-wrap {
+    min-height: 220px;
   }
 
-  .login-right {
+  .lg-radar {
+    width: min(240px, 100%);
+  }
+
+  .lg-brand-title {
+    font-size: 2.1rem;
+  }
+
+  .lg-right {
     width: 100%;
-    padding: 30px 20px;
+    padding: 28px 20px;
   }
+}
 
-  .login-form-wrapper {
-    padding: 30px 24px;
-  }
-
-  .badge-floating {
+@media (max-width: 560px) {
+  .lg-radar-wrap {
     display: none;
+  }
+
+  .lg-left {
+    gap: 18px;
+  }
+
+  .lg-features {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-card {
+    padding: 28px 22px;
+  }
+
+  .lg-title {
+    font-size: 1.5rem;
+  }
+}
+
+
+/* ============================================
+   MOUVEMENT RÉDUIT
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+
+  .login-page *,
+  .login-page *::before,
+  .login-page *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

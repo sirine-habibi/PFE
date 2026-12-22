@@ -10,7 +10,6 @@ import { SocketProvider, useSocketContext } from "../../context/SocketContext";
 import WelcomeScreen from "../../component/WelcomeScreen";
 import GestionPresencesResponsable from "./GestionPresencesResponsable";
 
-
 import {
     FaChartPie,
     FaDoorOpen,
@@ -26,9 +25,17 @@ import {
     FaInbox,
     FaSearch,
     FaTimes, FaLock, FaCog, FaUser, FaChevronDown, FaClipboardCheck,
+    FaAngleDoubleLeft, FaAngleDoubleRight,
 } from "react-icons/fa";
 
 import "./ResponsableDashboard.css";
+
+/* Regroupement d'affichage uniquement (la navigation reste basée sur activePage) */
+const navGroups = [
+    { label: "Pilotage", keys: ["overview"] },
+    { label: "Gestion", keys: ["salles", "classes", "enseignants", "etudiants", "emploi"] },
+    { label: "Suivi", keys: ["presences", "reclamations"] },
+];
 
 function ResponsableDashboardContent() {
     const [activePage, setActivePage] = useState("overview");
@@ -36,6 +43,7 @@ function ResponsableDashboardContent() {
     const { notifications, unreadCount, markAllRead } = useSocketContext();
     const [showNotifs, setShowNotifs] = useState(false);
     const [searchFocused, setSearchFocused] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
     const institutNom = localStorage.getItem("institutNom") || "Mon Institut";
     const departementNom = localStorage.getItem("departementNom") || "Mon Département";
@@ -71,8 +79,6 @@ function ResponsableDashboardContent() {
     });
     const [infoMessage, setInfoMessage] = useState("");
 
-
-
     const API_URL = "http://localhost:3000";
 
     const handleInfoChange = (e) => setInfos({ ...infos, [e.target.name]: e.target.value });
@@ -104,6 +110,7 @@ function ResponsableDashboardContent() {
             setInfoMessage("Impossible de contacter le serveur.");
         }
     };
+
     useEffect(() => {
         const close = (e) => {
             if (!e.target.closest(".rc-notif-wrapper")) setShowNotifs(false);
@@ -111,6 +118,7 @@ function ResponsableDashboardContent() {
         document.addEventListener("click", close);
         return () => document.removeEventListener("click", close);
     }, []);
+
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
@@ -123,6 +131,7 @@ function ResponsableDashboardContent() {
         document.addEventListener("click", close);
         return () => document.removeEventListener("click", close);
     }, []);
+
     useEffect(() => {
         if (!showProfile) return;
         const onKey = (e) => {
@@ -136,12 +145,11 @@ function ResponsableDashboardContent() {
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
     }, [showProfile]);
+
     const handleLogout = () => {
         localStorage.clear();
         window.location.href = "/login";
     };
-
-    const menuKeys = ["overview", "salles", "classes", "enseignants", "etudiants", "emploi", "presences", "reclamations"];
 
     const renderContent = () => {
         switch (activePage) {
@@ -167,7 +175,6 @@ function ResponsableDashboardContent() {
         emploi: "Emploi du temps",
         reclamations: "Réclamations",
         presences: "Gestion des présences",
-
     };
 
     const subtitles = {
@@ -179,7 +186,6 @@ function ResponsableDashboardContent() {
         emploi: "Planifiez les emplois du temps",
         reclamations: "Traitez les réclamations reçues",
         presences: "Consultez les présences des étudiants de votre département",
-
     };
 
     const icons = {
@@ -191,7 +197,6 @@ function ResponsableDashboardContent() {
         emploi: <FaCalendarAlt />,
         reclamations: <FaExclamationTriangle />,
         presences: <FaClipboardCheck />,
-
     };
 
     const formattedTime = currentTime.toLocaleTimeString("fr-FR", {
@@ -224,6 +229,7 @@ function ResponsableDashboardContent() {
             })
             .catch((err) => console.error("Erreur chargement profil", err));
     }, [showProfile]);
+
     if (showWelcome) {
         return (
             <WelcomeScreen
@@ -271,92 +277,110 @@ function ResponsableDashboardContent() {
             setPwdMessage("Impossible de contacter le serveur.");
         }
     };
+
     const closeProfile = () => {
         setShowProfile(false);
         setPwdMessage("");
         setInfoMessage("");
-        setOpenSection(null)
+        setOpenSection(null);
     };
+
+    const fullName = `${infos.prenom} ${infos.nom}`.trim();
+
     return (
         <div className="rc-layout">
-            {/* Décor d'arrière-plan */}
-            <div className="rc-bg-orb rc-bg-orb-1"></div>
-            <div className="rc-bg-orb rc-bg-orb-2"></div>
-            <div className="rc-bg-orb rc-bg-orb-3"></div>
             <div className="rc-bg-grid"></div>
 
-            {/* ============ SIDEBAR FLOTTANTE ============ */}
-            <aside className="rc-sidebar">
-                {/* Logo */}
-                <div className="rc-sidebar-logo">
-                    <div className="rc-logo-mark">
+            {/* ============ SIDEBAR ============ */}
+            <aside className={`rc-sidebar ${sidebarCollapsed ? "collapsed" : ""}`}>
+                {/* Bouton réduire / agrandir */}
+                <button
+                    type="button"
+                    className="rc-sidebar-toggle"
+                    onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                    title={sidebarCollapsed ? "Agrandir le menu" : "Réduire le menu"}
+                >
+                    {sidebarCollapsed ? <FaAngleDoubleRight /> : <FaAngleDoubleLeft />}
+                </button>
+                <div className="rc-brand">
+                    <div className="rc-brand-mark">
                         {institutLogo && !sidebarLogoError ? (
                             <img
                                 src={institutLogo}
                                 alt={institutNom}
-                                className="rc-institut-logo"
                                 onError={() => setSidebarLogoError(true)}
                             />
                         ) : (
                             <FaUniversity />
                         )}
-
-                        <span className="rc-logo-pulse"></span>
+                    </div>
+                    <div className="rc-brand-text">
+                        <span className="rc-brand-eyebrow">SmartClass</span>
+                        <strong className="rc-brand-name">{institutNom}</strong>
                     </div>
                 </div>
 
-                {/* Menu principal */}
                 <nav className="rc-nav">
-                    {menuKeys.map((key) => (
-                        <button
-                            key={key}
-                            className={`rc-nav-item ${activePage === key ? "active" : ""}`}
-                            onClick={() => setActivePage(key)}
-                            title={titles[key]}
-                        >
-                            <span className="rc-nav-icon">{icons[key]}</span>
-                            <span className="rc-nav-tooltip">{titles[key]}</span>
-                            {key === "reclamations" && unreadCount > 0 && (
-                                <span className="rc-nav-dot"></span>
-                            )}
-                        </button>
+                    {navGroups.map((group) => (
+                        <div className="rc-nav-group" key={group.label}>
+                            <span className="rc-nav-group-label">{group.label}</span>
+                            {group.keys.map((key) => (
+                                <button
+                                    key={key}
+                                    className={`rc-nav-item ${activePage === key ? "active" : ""}`}
+                                    onClick={() => setActivePage(key)}
+                                    title={titles[key]}
+                                >
+                                    <span className="rc-nav-icon">{icons[key]}</span>
+                                    <span className="rc-nav-label">{titles[key]}</span>
+                                    {key === "reclamations" && unreadCount > 0 && (
+                                        <span className="rc-nav-dot"></span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
                     ))}
                 </nav>
 
-                {/* Bas de sidebar */}
                 <div className="rc-sidebar-bottom">
                     <button
-                        className="rc-nav-item rc-nav-logout"
-                        onClick={handleLogout}
-                        title="Déconnexion"
-                    >
-                        <span className="rc-nav-icon"><FaSignOutAlt /></span>
-                        <span className="rc-nav-tooltip">Déconnexion</span>
-                    </button>
-
-                    <button
-                        className="rc-avatar-btn"
+                        className="rc-avatar-card"
                         onClick={() => setShowProfile(true)}
                         title="Mon compte"
                     >
                         <span className="rc-avatar-initial">{userInitial}</span>
-                        <span className="rc-avatar-status"></span>
+                        <span className="rc-avatar-text">
+                            <strong>{fullName || "Mon compte"}</strong>
+                            <small>{role || "Responsable"}</small>
+                        </span>
+                    </button>
+
+                    <button
+                        className="rc-logout-btn"
+                        onClick={handleLogout}
+                        title="Déconnexion"
+                    >
+                        <FaSignOutAlt />
+                        <span>Déconnexion</span>
                     </button>
                 </div>
             </aside>
 
             {/* ============ MAIN ============ */}
             <main className="rc-main">
-                {/* ============ HEADER FLOTTANT ============ */}
-                <header className="rc-header">
-                    <div className="rc-header-left">
-                        <div className="rc-page-info">
-                            <h1 className="rc-page-title">{titles[activePage]}</h1>
-                            <p className="rc-page-subtitle">{subtitles[activePage]}</p>
+                {/* ============ TOPBAR ============ */}
+                <header className="rc-topbar">
+                    <div className="rc-topbar-left">
+                        <div className="rc-crumbs">
+                            <span>{departementNom}</span>
+                            <span className="rc-crumb-sep">/</span>
+                            <span className="rc-crumb-current">{titles[activePage]}</span>
                         </div>
+                        <h1 className="rc-page-title">{titles[activePage]}</h1>
+                        <p className="rc-page-subtitle">{subtitles[activePage]}</p>
                     </div>
 
-                    <div className="rc-header-center">
+                    <div className="rc-topbar-right">
                         <div className={`rc-search ${searchFocused ? "focused" : ""}`}>
                             <FaSearch className="rc-search-icon" />
                             <input
@@ -367,9 +391,7 @@ function ResponsableDashboardContent() {
                             />
                             <kbd className="rc-search-kbd">⌘K</kbd>
                         </div>
-                    </div>
 
-                    <div className="rc-header-right">
                         <div className="rc-time-pill">
                             <span className="rc-time-dot"></span>
                             <span className="rc-time-text">{formattedTime}</span>
@@ -392,7 +414,6 @@ function ResponsableDashboardContent() {
                                         {unreadCount > 9 ? "9+" : unreadCount}
                                     </span>
                                 )}
-                                {unreadCount > 0 && <span className="rc-notif-ring"></span>}
                             </button>
 
                             {showNotifs && (
@@ -402,7 +423,6 @@ function ResponsableDashboardContent() {
                                             <h3>Notifications</h3>
                                             <p>{notifications.length} au total</p>
                                         </div>
-                                        <span className="rc-notif-header-dot"></span>
                                     </div>
 
                                     {notifications.length === 0 ? (
@@ -445,6 +465,7 @@ function ResponsableDashboardContent() {
                 </section>
             </main>
 
+            {/* ============ MODAL PROFIL ============ */}
             {showProfile && (
                 <div className="rc-modal-overlay" onClick={closeProfile}>
                     <div className="rc-modal" onClick={(e) => e.stopPropagation()}>
@@ -452,10 +473,8 @@ function ResponsableDashboardContent() {
                             <FaTimes />
                         </button>
 
-                        {/* ===== COLONNE GAUCHE : PROFIL ===== */}
+                        {/* ----- Colonne gauche : profil ----- */}
                         <div className="rc-modal-left">
-
-                            {/* Institut : logo + nom sur la même ligne */}
                             <div className="rc-institut-header">
                                 {institutLogo && !modalLogoError ? (
                                     <img
@@ -469,65 +488,52 @@ function ResponsableDashboardContent() {
                                         <FaUniversity />
                                     </div>
                                 )}
-
                                 <div className="rc-institut-info">
-
-                                    <h2 className="rc-modal-institut">
-                                        {institutNom}
-                                    </h2>
+                                    <span className="rc-eyebrow">Institut</span>
+                                    <h2 className="rc-modal-institut">{institutNom}</h2>
                                 </div>
                             </div>
 
-                            {/* Utilisateur */}
-                            <div className="rc-modal-user-avatar">
-                                {userInitial}
+                            <div className="rc-modal-id">
+                                <div className="rc-modal-user-avatar">{userInitial}</div>
+                                <h3 className="rc-modal-username">
+                                    {infos.prenom} {infos.nom}
+                                </h3>
+                                {infos.username && (
+                                    <p className="rc-modal-login">@{infos.username}</p>
+                                )}
+                                <span className="rc-modal-role">
+                                    {role || "Responsable"}
+                                </span>
                             </div>
 
-                            <h3 className="rc-modal-username">
-                                {infos.prenom} {infos.nom}
-                            </h3>
-
-                            {infos.username && (
-                                <p className="rc-modal-login">
-                                    @{infos.username}
-                                </p>
-                            )}
-
-                            <span className="rc-modal-role">
-                                {role || "Responsable"}
-                            </span>
-
-                            {/* Informations */}
                             <div className="rc-modal-infos">
-
                                 <div className="rc-profile-row">
                                     <span>Département</span>
                                     <strong>{departementNom}</strong>
                                 </div>
-
                                 <div className="rc-profile-row">
                                     <span>Institut</span>
                                     <strong>{institutNom}</strong>
                                 </div>
-
                                 {infos.email && (
                                     <div className="rc-profile-row">
                                         <span>Email</span>
                                         <strong>{infos.email}</strong>
                                     </div>
                                 )}
-
                             </div>
-
                         </div>
 
-                        {/* ===== COLONNE DROITE : PARAMÈTRES ===== */}
+                        {/* ----- Colonne droite : paramètres ----- */}
                         <div className="rc-modal-right">
-                            <h2 className="rc-modal-title"><FaCog /> Paramètres</h2>
+                            <div className="rc-modal-head">
+                                <span className="rc-eyebrow">Compte</span>
+                                <h2 className="rc-modal-title"><FaCog /> Paramètres</h2>
+                            </div>
 
                             <div className="rc-acc-list">
-
-                                {/* ---- Informations personnelles ---- */}
+                                {/* Informations personnelles */}
                                 <div className={`rc-acc ${openSection === "infos" ? "open" : ""}`}>
                                     <button type="button" className="rc-acc-head" onClick={() => toggleSection("infos")}>
                                         <span className="rc-acc-icon"><FaUser /></span>
@@ -553,7 +559,7 @@ function ResponsableDashboardContent() {
                                     )}
                                 </div>
 
-                                {/* ---- Mot de passe ---- */}
+                                {/* Mot de passe */}
                                 <div className={`rc-acc ${openSection === "password" ? "open" : ""}`}>
                                     <button type="button" className="rc-acc-head" onClick={() => toggleSection("password")}>
                                         <span className="rc-acc-icon"><FaLock /></span>
@@ -564,7 +570,7 @@ function ResponsableDashboardContent() {
                                         <FaChevronDown className="rc-acc-chevron" />
                                     </button>
                                     {openSection === "password" && (
-                                        <form className="rc-acc-body" onSubmit={handleChangePassword}>
+                                        <form className="rc-acc-body rc-settings-form" onSubmit={handleChangePassword}>
                                             <input type="password" name="ancien" placeholder="Ancien mot de passe"
                                                 value={pwd.ancien} onChange={handlePwdChange} required />
                                             <input type="password" name="nouveau" placeholder="Nouveau mot de passe"
@@ -577,7 +583,7 @@ function ResponsableDashboardContent() {
                                     )}
                                 </div>
 
-                                {/* ---- Notifications ---- */}
+                                {/* Notifications */}
                                 <div className={`rc-acc ${openSection === "notifs" ? "open" : ""}`}>
                                     <button type="button" className="rc-acc-head" onClick={() => toggleSection("notifs")}>
                                         <span className="rc-acc-icon"><FaBell /></span>
@@ -613,8 +619,7 @@ function ResponsableDashboardContent() {
                 </div>
             )}
         </div>
-
-    )
+    );
 }
 
 function ResponsableDashboard() {

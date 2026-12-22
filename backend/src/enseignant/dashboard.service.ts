@@ -54,6 +54,9 @@ function calculerStatistiquesIA(annotations: AnnotationIA[]) {
             ? arrondi((compte.ATTENTIF / determinate) * 100)
             : null,
 
+        // Part des échantillons où l'état a pu être déterminé (fiabilité du score)
+        couverture: total ? arrondi((determinate / total) * 100) : 0,
+
         repartition: {
             attentif: total ? arrondi(compte.ATTENTIF / total * 100) : 0,
             distrait: total ? arrondi(compte.DISTRAIT / total * 100) : 0,

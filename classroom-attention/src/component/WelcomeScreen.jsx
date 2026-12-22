@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
+import {
+    FaShieldAlt,
+    FaUserShield,
+    FaUserTie,
+    FaChalkboardTeacher,
+} from "react-icons/fa";
 import "./WelcomeScreen.css";
+
 
 /**
  * Écran de bienvenue affiché une seule fois, juste après le login,
@@ -8,13 +15,14 @@ import "./WelcomeScreen.css";
  *
  * Props :
  * - nom, prenom      : identité de l'utilisateur connecté
- * - institutNom       : nom de l'institut (optionnel)
- * - institutLogo       : nom du fichier logo (optionnel, servi via /uploads/logos/)
- * - role              : "admin" | "responsable" | "enseignant" | "super_admin"
- * - onFinish          : callback appelé une fois l'animation terminée
+ * - institutNom      : nom de l'institut (optionnel)
+ * - institutLogo     : nom du fichier logo (optionnel, servi via /uploads/logos/)
+ * - role             : "admin" | "responsable" | "enseignant" | "super_admin"
+ * - onFinish         : callback appelé une fois l'animation terminée
  */
 function WelcomeScreen({ nom, prenom, institutNom, institutLogo, role, onFinish }) {
     const [phase, setPhase] = useState("enter"); // enter -> hold -> exit
+
 
     useEffect(() => {
         const t1 = setTimeout(() => setPhase("hold"), 150);
@@ -28,6 +36,7 @@ function WelcomeScreen({ nom, prenom, institutNom, institutLogo, role, onFinish 
         // eslint-disable-next-line
     }, []);
 
+
     const roleLabel = {
         super_admin: "Super Administrateur",
         admin: "Administrateur",
@@ -35,39 +44,54 @@ function WelcomeScreen({ nom, prenom, institutNom, institutLogo, role, onFinish 
         enseignant: "Espace Enseignant",
     }[role] || "";
 
+
+    const roleIcon = {
+        super_admin: <FaShieldAlt />,
+        admin: <FaUserShield />,
+        responsable: <FaUserTie />,
+        enseignant: <FaChalkboardTeacher />,
+    }[role] || null;
+
+
     return (
-        <div className={`ws-overlay ws-${phase}`}>
-            <div className="ws-bg-grid" />
-            <div className="ws-glow" />
+        <div className={`ws-overlay ws-${phase}`} role="status" aria-live="polite">
+            <div className="ws-bg-grid" aria-hidden="true" />
+
 
             <div className="ws-content">
                 <div className="ws-logo-ring">
-                    <div className="ws-logo-ring-pulse" />
+                    <span className="ws-logo-ring-pulse" aria-hidden="true" />
                     {institutLogo ? (
                         <img
                             src={`http://localhost:3000/uploads/logos/${institutLogo}`}
-                            alt="logo"
+                            alt={institutNom ? `Logo ${institutNom}` : "logo"}
                             className="ws-logo-img"
                         />
                     ) : (
-                        <div className="ws-logo-fallback">SC</div>
+                        <div className="ws-logo-fallback" aria-hidden="true">SC</div>
                     )}
                 </div>
 
+
                 <div className="ws-text-block">
-                    <p className="ws-eyebrow">{roleLabel}</p>
+                    <p className="ws-eyebrow">
+                        {roleIcon && <span className="ws-eyebrow-icon" aria-hidden="true">{roleIcon}</span>}
+                        {roleLabel}
+                    </p>
                     <h1 className="ws-welcome">
                         Bienvenue, <span className="ws-name">{prenom} {nom}</span>
                     </h1>
                     {institutNom && <p className="ws-institut">{institutNom}</p>}
                 </div>
 
-                <div className="ws-progress-track">
+
+                <div className="ws-progress-track" aria-hidden="true">
                     <div className="ws-progress-fill" />
                 </div>
             </div>
         </div>
     );
 }
+
 
 export default WelcomeScreen;

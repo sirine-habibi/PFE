@@ -35,10 +35,10 @@ const GestionInstituts = ({ searchTerm = "" }) => {
   const [showArchived, setShowArchived] = useState(false);
 
   const swalConfig = {
-    background: "#0d0e12",
-    color: "#eef0f3",
-    confirmButtonColor: "#d99a5b",
-    cancelButtonColor: "#14161b",
+    background: "#0E1116",
+    color: "#E8EBF0",
+    confirmButtonColor: "#3B66E0",
+    cancelButtonColor: "#1B212A",
   };
 
   const fetchStatsDynamiques = async (instituts) => {
@@ -105,7 +105,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
     padding: "10px 16px",
     background: "transparent",
     border: "none",
-    color: "#eef0f3",
+    color: "#E8EBF0",
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
@@ -123,7 +123,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
       showCancelButton: true,
       confirmButtonText: "Oui, archiver",
       cancelButtonText: "Annuler",
-      confirmButtonColor: "#d99a5b",
+      confirmButtonColor: "#3B66E0",
     });
 
     if (!result.isConfirmed) return;
@@ -215,7 +215,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
               style={{
                 background: "rgba(255,255,255,0.03)",
                 border: "1px solid rgba(255,255,255,0.1)",
-                color: "#868c96",
+                color: "#A3ACBA",
                 padding: "8px 16px",
                 borderRadius: "8px",
                 cursor: "pointer",
@@ -225,11 +225,11 @@ const GestionInstituts = ({ searchTerm = "" }) => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = "rgba(255,255,255,0.07)";
-                e.currentTarget.style.color = "#eef0f3";
+                e.currentTarget.style.color = "#E8EBF0";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.background = "rgba(255,255,255,0.03)";
-                e.currentTarget.style.color = "#868c96";
+                e.currentTarget.style.color = "#A3ACBA";
               }}
             >
               ← Voir tous les instituts
@@ -243,12 +243,12 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                 onClick={toggleArchivedView}
                 style={{
                   background: showArchived
-                    ? "rgba(181,114,60,0.12)"
+                    ? "rgba(59,102,224,0.12)"
                     : "rgba(255,255,255,0.04)",
                   border: showArchived
-                    ? "1px solid rgba(181,114,60,0.4)"
+                    ? "1px solid rgba(59,102,224,0.4)"
                     : "1px solid rgba(255,255,255,0.08)",
-                  color: showArchived ? "#d99a5b" : "#64748b",
+                  color: showArchived ? "#3B66E0" : "#8590A0",
                   padding: "10px 16px",
                   borderRadius: "10px",
                   cursor: "pointer",
@@ -264,13 +264,13 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                 onMouseEnter={(e) => {
                   if (!showArchived) {
                     e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                    e.currentTarget.style.color = "#eef0f3";
+                    e.currentTarget.style.color = "#E8EBF0";
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!showArchived) {
                     e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-                    e.currentTarget.style.color = "#64748b";
+                    e.currentTarget.style.color = "#8590A0";
                   }
                 }}
               >
@@ -285,7 +285,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                   style={{
                     background: "rgba(255,255,255,0.04)",
                     border: "1px solid rgba(255,255,255,0.08)",
-                    color: "#64748b",
+                    color: "#8590A0",
                     padding: "10px 14px",
                     borderRadius: "10px",
                     cursor: "pointer",
@@ -298,11 +298,11 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.background = "rgba(255,255,255,0.08)";
-                    e.currentTarget.style.color = "#eef0f3";
+                    e.currentTarget.style.color = "#E8EBF0";
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.background = "rgba(255,255,255,0.04)";
-                    e.currentTarget.style.color = "#64748b";
+                    e.currentTarget.style.color = "#8590A0";
                   }}
                 >
                   <Download size={16} />
@@ -315,7 +315,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                       position: "absolute",
                       top: "110%",
                       right: 0,
-                      background: "#0d0e12",
+                      background: "#0E1116",
                       border: "1px solid rgba(255,255,255,0.08)",
                       borderRadius: "10px",
                       overflow: "hidden",
@@ -337,7 +337,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                         (e.currentTarget.style.background = "transparent")
                       }
                     >
-                      <FileText size={15} color="#dc2626" /> PDF
+                      <FileText size={15} color="#F26B63" /> PDF
                     </button>
                     <button
                       onClick={() => {
@@ -352,7 +352,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                         (e.currentTarget.style.background = "transparent")
                       }
                     >
-                      <FileSpreadsheet size={15} color="#22c55e" /> Excel
+                      <FileSpreadsheet size={15} color="#3DBE85" /> Excel
                     </button>
                   </div>
                 )}
@@ -443,7 +443,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                   <button
                     className="btn-manage"
                     onClick={() => handleUnarchive(inst.id)}
-                    style={{ background: "#d99a5b", color: "#0b0c0f" }}
+                    style={{ background: "#3B66E0", color: "#0E1116" }}
                   >
                     Réactiver
                   </button>
@@ -460,22 +460,22 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                       onClick={() => openEditModal(inst)}
                       title="Modifier"
                       style={{
-                        background: "rgba(181,114,60,0.1)",
-                        border: "1px solid rgba(181,114,60,0.3)",
+                        background: "rgba(59,102,224,0.1)",
+                        border: "1px solid rgba(59,102,224,0.3)",
                       }}
                     >
-                      <Edit3 size={16} color="#d99a5b" />
+                      <Edit3 size={16} color="#3B66E0" />
                     </button>
                     <button
                       className="btn-delete-icon"
                       onClick={() => handleArchive(inst.id, inst.nom)}
                       title="Archiver"
                       style={{
-                        background: "rgba(181,114,60,0.08)",
-                        border: "1px solid rgba(181,114,60,0.25)",
+                        background: "rgba(59,102,224,0.08)",
+                        border: "1px solid rgba(59,102,224,0.25)",
                       }}
                     >
-                      <Archive size={16} color="#d99a5b" />
+                      <Archive size={16} color="#3B66E0" />
                     </button>
                   </>
                 )}
@@ -537,7 +537,7 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                   <button
                     className="btn-manage"
                     onClick={() => handleUnarchive(inst.id)}
-                    style={{ background: "#d99a5b", color: "#0b0c0f" }}
+                    style={{ background: "#3B66E0", color: "#0E1116" }}
                   >
                     Réactiver
                   </button>
@@ -554,22 +554,22 @@ const GestionInstituts = ({ searchTerm = "" }) => {
                       onClick={() => openEditModal(inst)}
                       title="Modifier"
                       style={{
-                        background: "rgba(181,114,60,0.1)",
-                        border: "1px solid rgba(181,114,60,0.3)",
+                        background: "rgba(59,102,224,0.1)",
+                        border: "1px solid rgba(59,102,224,0.3)",
                       }}
                     >
-                      <Edit3 size={16} color="#d99a5b" />
+                      <Edit3 size={16} color="#3B66E0" />
                     </button>
                     <button
                       className="btn-delete-icon"
                       onClick={() => handleArchive(inst.id, inst.nom)}
                       title="Archiver"
                       style={{
-                        background: "rgba(181,114,60,0.08)",
-                        border: "1px solid rgba(181,114,60,0.25)",
+                        background: "rgba(59,102,224,0.08)",
+                        border: "1px solid rgba(59,102,224,0.25)",
                       }}
                     >
-                      <Archive size={16} color="#d99a5b" />
+                      <Archive size={16} color="#3B66E0" />
                     </button>
                   </>
                 )}
@@ -650,8 +650,8 @@ const AddModal = ({ onClose, onRefresh }) => {
     } catch (err) {
       console.error("Erreur création institut", err.response?.data);
       Swal.fire({
-        background: "#0d0e12",
-        color: "#eef0f3",
+        background: "#0E1116",
+        color: "#E8EBF0",
         title: "Erreur",
         text: err.response?.data?.message || "Impossible de créer l'institut.",
         icon: "error",
@@ -677,12 +677,12 @@ const AddModal = ({ onClose, onRefresh }) => {
         style={{
           width: "100%",
           maxWidth: "520px",
-          background: "#0d0e12",
-          border: "1px solid rgba(181,114,60,0.15)",
+          background: "#0E1116",
+          border: "1px solid rgba(59,102,224,0.15)",
           borderRadius: "24px",
           overflow: "hidden",
           boxShadow:
-            "0 60px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(181,114,60,0.05)",
+            "0 60px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(59,102,224,0.05)",
           animation: "modalPop 0.4s cubic-bezier(0.16,1,0.3,1)",
         }}
       >
@@ -694,7 +694,7 @@ const AddModal = ({ onClose, onRefresh }) => {
             alignItems: "flex-start",
             justifyContent: "space-between",
             borderBottom: "1px solid rgba(255,255,255,0.04)",
-            background: "linear-gradient(90deg, rgba(181,114,60,0.05), transparent)",
+            background: "linear-gradient(90deg, rgba(59,102,224,0.05), transparent)",
           }}
         >
           <div>
@@ -704,15 +704,15 @@ const AddModal = ({ onClose, onRefresh }) => {
                   width: "6px",
                   height: "6px",
                   borderRadius: "50%",
-                  background: "#d99a5b",
-                  boxShadow: "0 0 8px rgba(217,154,91,0.8)",
+                  background: "#3B66E0",
+                  boxShadow: "0 0 8px rgba(59,102,224,0.8)",
                 }}
               />
               <span
                 style={{
                   fontSize: "11px",
                   fontWeight: 700,
-                  color: "#d99a5b",
+                  color: "#3B66E0",
                   textTransform: "uppercase",
                   letterSpacing: "1.5px",
                   fontFamily: "'IBM Plex Mono', monospace",
@@ -726,14 +726,14 @@ const AddModal = ({ onClose, onRefresh }) => {
                 margin: "8px 0 0",
                 fontSize: "22px",
                 fontWeight: 800,
-                color: "#eef0f3",
+                color: "#E8EBF0",
                 letterSpacing: "-0.5px",
                 lineHeight: 1,
               }}
             >
               Informations générales
             </h2>
-            <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#4d525c" }}>
+            <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#8590A0" }}>
               Identifiez votre établissement
             </p>
           </div>
@@ -742,15 +742,15 @@ const AddModal = ({ onClose, onRefresh }) => {
             style={{
               background: "transparent",
               border: "none",
-              color: "#4d525c",
+              color: "#8590A0",
               cursor: "pointer",
               fontSize: "20px",
               lineHeight: 1,
               padding: "4px",
               transition: "color 0.2s",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#868c96")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#4d525c")}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#A3ACBA")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#8590A0")}
           >
             ✕
           </button>
@@ -766,18 +766,18 @@ const AddModal = ({ onClose, onRefresh }) => {
               gap: "16px",
               padding: "16px",
               marginBottom: "20px",
-              background: "#14161b",
+              background: "#1B212A",
               border: "1px solid rgba(255,255,255,0.05)",
               borderRadius: "14px",
               cursor: "pointer",
               transition: "all 0.2s",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#1a1c22";
-              e.currentTarget.style.borderColor = "rgba(181,114,60,0.2)";
+              e.currentTarget.style.background = "#262D38";
+              e.currentTarget.style.borderColor = "rgba(59,102,224,0.2)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#14161b";
+              e.currentTarget.style.background = "#1B212A";
               e.currentTarget.style.borderColor = "rgba(255,255,255,0.05)";
             }}
           >
@@ -786,7 +786,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                 width: "52px",
                 height: "52px",
                 borderRadius: "14px",
-                background: "#0d0e12",
+                background: "#0E1116",
                 border: "1px solid rgba(255,255,255,0.07)",
                 display: "flex",
                 alignItems: "center",
@@ -802,14 +802,14 @@ const AddModal = ({ onClose, onRefresh }) => {
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : (
-                <School size={20} color="#4d525c" />
+                <School size={20} color="#8590A0" />
               )}
             </div>
             <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: logo ? "#eef0f3" : "#868c96" }}>
+              <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: logo ? "#E8EBF0" : "#A3ACBA" }}>
                 {logo ? logo.name : "Logo de l'établissement"}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#4d525c" }}>
+              <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#8590A0" }}>
                 PNG · JPG · SVG — max 2 Mo
               </p>
             </div>
@@ -818,7 +818,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                 fontSize: "11px",
                 fontWeight: 700,
                 letterSpacing: "0.5px",
-                color: "#868c96",
+                color: "#A3ACBA",
                 padding: "6px 14px",
                 background: "rgba(255,255,255,0.04)",
                 border: "1px solid rgba(255,255,255,0.06)",
@@ -844,14 +844,14 @@ const AddModal = ({ onClose, onRefresh }) => {
               required
               style={inputStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                e.target.style.boxShadow = "0 0 10px rgba(181,114,60,0.12)";
-                e.target.style.background = "#14161b";
+                e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                e.target.style.boxShadow = "0 0 10px rgba(59,102,224,0.12)";
+                e.target.style.background = "#1B212A";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = "rgba(255,255,255,0.06)";
                 e.target.style.boxShadow = "none";
-                e.target.style.background = "#0d0e12";
+                e.target.style.background = "#0E1116";
               }}
               onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
             />
@@ -866,12 +866,12 @@ const AddModal = ({ onClose, onRefresh }) => {
               required
               style={inputStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                e.target.style.background = "#14161b";
+                e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                e.target.style.background = "#1B212A";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                e.target.style.background = "#0d0e12";
+                e.target.style.background = "#0E1116";
                 geocodeAddress(e.target.value, formData.ville);
               }}
               onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
@@ -887,12 +887,12 @@ const AddModal = ({ onClose, onRefresh }) => {
               required
               style={inputStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                e.target.style.background = "#14161b";
+                e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                e.target.style.background = "#1B212A";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                e.target.style.background = "#0d0e12";
+                e.target.style.background = "#0E1116";
                 geocodeAddress(formData.adresse, e.target.value);
               }}
               onChange={(e) => setFormData({ ...formData, ville: e.target.value })}
@@ -906,7 +906,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                color: "#868c96",
+                color: "#A3ACBA",
                 fontSize: "12px",
                 margin: "12px 0",
               }}
@@ -916,7 +916,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                   width: "10px",
                   height: "10px",
                   borderRadius: "50%",
-                  border: "2px solid #d99a5b",
+                  border: "2px solid #3B66E0",
                   borderTopColor: "transparent",
                   animation: "spin 0.8s linear infinite",
                 }}
@@ -931,7 +931,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                color: "#22c55e",
+                color: "#3DBE85",
                 fontSize: "12px",
                 margin: "12px 0",
                 background: "rgba(34,197,94,0.04)",
@@ -954,7 +954,7 @@ const AddModal = ({ onClose, onRefresh }) => {
                 height: "46px",
                 background: "transparent",
                 border: "1px solid rgba(255,255,255,0.07)",
-                color: "#868c96",
+                color: "#A3ACBA",
                 borderRadius: "12px",
                 fontWeight: 600,
                 fontSize: "13px",
@@ -963,11 +963,11 @@ const AddModal = ({ onClose, onRefresh }) => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
-                e.currentTarget.style.color = "#eef0f3";
+                e.currentTarget.style.color = "#E8EBF0";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)";
-                e.currentTarget.style.color = "#868c96";
+                e.currentTarget.style.color = "#A3ACBA";
               }}
             >
               Annuler
@@ -978,7 +978,7 @@ const AddModal = ({ onClose, onRefresh }) => {
               style={{
                 flex: 1,
                 height: "46px",
-                background: "linear-gradient(135deg, #b5723c, #d99a5b)",
+                background: "linear-gradient(135deg, #3B66E0, #527BEE)",
                 border: "none",
                 color: "#ffffff",
                 borderRadius: "12px",
@@ -989,7 +989,7 @@ const AddModal = ({ onClose, onRefresh }) => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(181,114,60,0.35)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(59,102,224,0.35)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
@@ -1024,7 +1024,7 @@ const labelStyle = {
   display: "block",
   fontSize: "12px",
   fontWeight: 600,
-  color: "#868c96",
+  color: "#A3ACBA",
   textTransform: "uppercase",
   letterSpacing: "0.5px",
   marginBottom: "6px",
@@ -1033,11 +1033,11 @@ const labelStyle = {
 const inputStyle = {
   width: "100%",
   height: "42px",
-  background: "#0d0e12",
+  background: "#0E1116",
   border: "1px solid rgba(255,255,255,0.06)",
   padding: "0px 14px",
   borderRadius: "10px",
-  color: "#eef0f3",
+  color: "#E8EBF0",
   fontSize: "13px",
   outline: "none",
   transition: "all 0.2s",
@@ -1048,10 +1048,10 @@ const inputStyle = {
    EDIT MODAL
 ══════════════════════════════════════════ */
 const swalConfig = {
-  background: "#0d0e12",
-  color: "#eef0f3",
-  confirmButtonColor: "#d99a5b",
-  cancelButtonColor: "#14161b",
+  background: "#0E1116",
+  color: "#E8EBF0",
+  confirmButtonColor: "#3B66E0",
+  cancelButtonColor: "#1B212A",
 };
 
 const EditModal = ({ inst, onClose, onRefresh }) => {
@@ -1157,11 +1157,11 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
         style={{
           width: "100%",
           maxWidth: "520px",
-          background: "#0d0e12",
-          border: "1px solid rgba(181,114,60,0.15)",
+          background: "#0E1116",
+          border: "1px solid rgba(59,102,224,0.15)",
           borderRadius: "24px",
           overflow: "hidden",
-          boxShadow: "0 60px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(181,114,60,0.05)",
+          boxShadow: "0 60px 120px rgba(0,0,0,0.9), 0 0 0 1px rgba(59,102,224,0.05)",
           animation: "modalPop 0.4s cubic-bezier(0.16,1,0.3,1)",
           maxHeight: "90vh",
           overflowY: "auto",
@@ -1175,7 +1175,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
             alignItems: "flex-start",
             justifyContent: "space-between",
             borderBottom: "1px solid rgba(255,255,255,0.04)",
-            background: "linear-gradient(90deg, rgba(181,114,60,0.05), transparent)",
+            background: "linear-gradient(90deg, rgba(59,102,224,0.05), transparent)",
           }}
         >
           <div>
@@ -1185,15 +1185,15 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                   width: "6px",
                   height: "6px",
                   borderRadius: "50%",
-                  background: "#d99a5b",
-                  boxShadow: "0 0 8px rgba(217,154,91,0.8)",
+                  background: "#3B66E0",
+                  boxShadow: "0 0 8px rgba(59,102,224,0.8)",
                 }}
               />
               <span
                 style={{
                   fontSize: "11px",
                   fontWeight: 700,
-                  color: "#d99a5b",
+                  color: "#3B66E0",
                   textTransform: "uppercase",
                   letterSpacing: "1.5px",
                   fontFamily: "'IBM Plex Mono', monospace",
@@ -1207,14 +1207,14 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 margin: 0,
                 fontSize: "22px",
                 fontWeight: 800,
-                color: "#eef0f3",
+                color: "#E8EBF0",
                 letterSpacing: "-0.5px",
                 lineHeight: 1,
               }}
             >
               {inst.nom}
             </h2>
-            <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#4d525c" }}>
+            <p style={{ margin: "6px 0 0", fontSize: "13px", color: "#8590A0" }}>
               Modifiez les informations de l'établissement
             </p>
           </div>
@@ -1223,15 +1223,15 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
             style={{
               background: "transparent",
               border: "none",
-              color: "#4d525c",
+              color: "#8590A0",
               cursor: "pointer",
               fontSize: "20px",
               lineHeight: 1,
               padding: "4px",
               transition: "color 0.2s",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "#868c96")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "#4d525c")}
+            onMouseEnter={(e) => (e.currentTarget.style.color = "#A3ACBA")}
+            onMouseLeave={(e) => (e.currentTarget.style.color = "#8590A0")}
           >
             ✕
           </button>
@@ -1247,18 +1247,18 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               gap: "16px",
               padding: "16px",
               marginBottom: "20px",
-              background: "#14161b",
+              background: "#1B212A",
               border: "1px solid rgba(255,255,255,0.05)",
               borderRadius: "14px",
               cursor: "pointer",
               transition: "all 0.2s",
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#1a1c22";
-              e.currentTarget.style.borderColor = "rgba(181,114,60,0.2)";
+              e.currentTarget.style.background = "#262D38";
+              e.currentTarget.style.borderColor = "rgba(59,102,224,0.2)";
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#14161b";
+              e.currentTarget.style.background = "#1B212A";
               e.currentTarget.style.borderColor = "rgba(255,255,255,0.05)";
             }}
           >
@@ -1267,7 +1267,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 width: "52px",
                 height: "52px",
                 borderRadius: "14px",
-                background: "#0d0e12",
+                background: "#0E1116",
                 border: "1px solid rgba(255,255,255,0.07)",
                 display: "flex",
                 alignItems: "center",
@@ -1289,14 +1289,14 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : (
-                <School size={20} color="#4d525c" />
+                <School size={20} color="#8590A0" />
               )}
             </div>
             <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: logo ? "#eef0f3" : "#868c96" }}>
+              <p style={{ margin: 0, fontSize: "13px", fontWeight: 600, color: logo ? "#E8EBF0" : "#A3ACBA" }}>
                 {logo ? logo.name : "Changer le logo"}
               </p>
-              <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#4d525c" }}>
+              <p style={{ margin: "3px 0 0", fontSize: "11px", color: "#8590A0" }}>
                 PNG · JPG · SVG — max 2 Mo
               </p>
             </div>
@@ -1305,7 +1305,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 fontSize: "11px",
                 fontWeight: 700,
                 letterSpacing: "0.5px",
-                color: "#868c96",
+                color: "#A3ACBA",
                 padding: "6px 14px",
                 background: "rgba(255,255,255,0.04)",
                 border: "1px solid rgba(255,255,255,0.06)",
@@ -1331,12 +1331,12 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               required
               style={inputStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                e.target.style.background = "#14161b";
+                e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                e.target.style.background = "#1B212A";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                e.target.style.background = "#0d0e12";
+                e.target.style.background = "#0E1116";
               }}
               onChange={(e) => setFormData({ ...formData, nom: e.target.value })}
             />
@@ -1350,12 +1350,12 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               required
               style={inputStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                e.target.style.background = "#14161b";
+                e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                e.target.style.background = "#1B212A";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                e.target.style.background = "#0d0e12";
+                e.target.style.background = "#0E1116";
                 geocodeAddress(e.target.value, formData.ville);
               }}
               onChange={(e) => setFormData({ ...formData, adresse: e.target.value })}
@@ -1378,12 +1378,12 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 required
                 style={inputStyle}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                  e.target.style.background = "#14161b";
+                  e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                  e.target.style.background = "#1B212A";
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                  e.target.style.background = "#0d0e12";
+                  e.target.style.background = "#0E1116";
                   geocodeAddress(formData.adresse, e.target.value);
                 }}
                 onChange={(e) => setFormData({ ...formData, ville: e.target.value })}
@@ -1397,12 +1397,12 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 required
                 style={inputStyle}
                 onFocus={(e) => {
-                  e.target.style.borderColor = "rgba(181,114,60,0.4)";
-                  e.target.style.background = "#14161b";
+                  e.target.style.borderColor = "rgba(59,102,224,0.4)";
+                  e.target.style.background = "#1B212A";
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = "rgba(255,255,255,0.06)";
-                  e.target.style.background = "#0d0e12";
+                  e.target.style.background = "#0E1116";
                 }}
                 onChange={(e) => setFormData({ ...formData, effectif: e.target.value })}
               />
@@ -1416,7 +1416,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                color: "#868c96",
+                color: "#A3ACBA",
                 fontSize: "12px",
                 marginBottom: "16px",
               }}
@@ -1426,7 +1426,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                   width: "10px",
                   height: "10px",
                   borderRadius: "50%",
-                  border: "2px solid #d99a5b",
+                  border: "2px solid #3B66E0",
                   borderTopColor: "transparent",
                   animation: "spin 0.8s linear infinite",
                 }}
@@ -1445,7 +1445,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
                 height: "46px",
                 background: "transparent",
                 border: "1px solid rgba(255,255,255,0.07)",
-                color: "#868c96",
+                color: "#A3ACBA",
                 borderRadius: "12px",
                 fontWeight: 600,
                 fontSize: "13px",
@@ -1454,11 +1454,11 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
-                e.currentTarget.style.color = "#eef0f3";
+                e.currentTarget.style.color = "#E8EBF0";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)";
-                e.currentTarget.style.color = "#868c96";
+                e.currentTarget.style.color = "#A3ACBA";
               }}
             >
               Annuler
@@ -1468,7 +1468,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               style={{
                 flex: 1,
                 height: "46px",
-                background: "linear-gradient(135deg, #b5723c, #d99a5b)",
+                background: "linear-gradient(135deg, #3B66E0, #527BEE)",
                 border: "none",
                 color: "#ffffff",
                 borderRadius: "12px",
@@ -1479,7 +1479,7 @@ const EditModal = ({ inst, onClose, onRefresh }) => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(181,114,60,0.35)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(59,102,224,0.35)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";

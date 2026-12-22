@@ -11,8 +11,12 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-const SWAL_DARK = { background: "#161921", color: "#f1f5f9" };
-const PRIMARY = "#0d9488";
+const SWAL_DARK = {
+  background: "#151A21",
+  color: "#E8EBF0"
+};
+
+const PRIMARY = "#6F9BFF";
 const API = "http://localhost:3000";
 
 const initiales = (prenom, nom) =>

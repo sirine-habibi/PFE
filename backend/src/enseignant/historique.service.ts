@@ -183,6 +183,12 @@ export class HistoriqueService {
                     totalConnu > 0
                         ? arrondi((repartition.ATTENTIF / totalConnu) * 100)
                         : null;
+
+                // Part des échantillons où l'état a pu être déterminé
+                const couverture =
+                    annotations.length > 0
+                        ? arrondi((totalConnu / annotations.length) * 100)
+                        : 0;
                 const conclusionGlobale = genererConclusionGlobale(
                     attention,
                     capteurs,
@@ -201,6 +207,7 @@ export class HistoriqueService {
                     capteurs,
                     nbAlertes,
                     attention,
+                    couverture,
                     repartition,
                     conclusionGlobale,
                 };

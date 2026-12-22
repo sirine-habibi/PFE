@@ -1,30 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 /* ==========================================================================
-   VARIABLES — scopées sous .theme-super-admin (Bronze / Graphite)
+   SMARTCLASS — RECLAMATIONS SUPER ADMIN
+   Design : COMMAND CENTER
+   Palette : Ink & Signal — Dark
    ========================================================================== */
-.theme-super-admin {
-  --recl-bg-card: #14161b;
-  --recl-border: rgba(255, 255, 255, 0.06);
-  --recl-border-hover: rgba(217, 154, 91, 0.35);
-  --recl-bronze: #d99a5b;
-  --recl-bronze-dim: rgba(217, 154, 91, 0.12);
-  --recl-steel: #6b7280;
-  --recl-text: #eef0f3;
-  --recl-text-muted: #868c96;
-  --recl-text-dim: #4d525c;
-}
+
+/* ── PAGE PRINCIPALE ── */
 
 .theme-super-admin .sa-reclamations-page {
-  padding: 0;
-  animation: sa-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  --rec-bg: #0E1116;
+  --rec-panel: #151A21;
+  --rec-panel-hover: #1B222C;
+  --rec-line: #29313D;
+  --rec-line-soft: #222A35;
+  --rec-text: #E8EBF0;
+  --rec-muted: #929DAD;
+  --rec-blue: #3B66E0;
+  --rec-blue-light: #9DB5FF;
+  --rec-orange: #F0A04B;
+  --rec-green: #3DBE85;
+  --rec-red: #F26B63;
+
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  grid-template-areas:
+    "heading heading"
+    "stats stats"
+    "filters list";
+
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+  color: var(--rec-text);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  animation: rec-appear .4s cubic-bezier(.16, 1, .3, 1);
 }
 
-@keyframes sa-rise {
+@keyframes rec-appear {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
 
   to {
@@ -33,260 +47,416 @@
   }
 }
 
-.theme-super-admin .sa-reclamations-page h1 {
-  color: var(--recl-text);
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.6px;
-  margin-bottom: 24px;
+/* ── TITRE ── */
+
+.theme-super-admin .sa-reclamations-page>h1 {
+  grid-area: heading;
+  position: relative;
+  margin: 0;
+  padding: 0 0 15px;
+  color: var(--rec-text);
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+  border-bottom: 1px solid var(--rec-line);
 }
 
-/* ========================
-   STATS ROW
-======================== */
+.theme-super-admin .sa-reclamations-page>h1::after {
+  content: "CENTRE DE SUPERVISION";
+  display: block;
+  margin-top: 7px;
+  color: var(--rec-muted);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .15em;
+}
+
+/* ── INDICATEURS ── */
+
 .theme-super-admin .sa-stats-row {
+  grid-area: stats;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
 }
 
 .theme-super-admin .sa-stat-card {
-  background: var(--recl-bg-card);
-  border: 1px solid var(--recl-border);
-  border-radius: 14px;
-  padding: 18px;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 100px;
+  padding: 15px 16px;
   overflow: hidden;
-  transition: all 0.25s ease;
-}
-
-.theme-super-admin .sa-stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(217, 154, 91, 0.4), transparent);
-  opacity: 0;
-  transition: opacity 0.25s;
+  background: linear-gradient(145deg, #171E28, #141920);
+  border: 1px solid var(--rec-line);
+  border-radius: 10px;
+  transition: border-color .18s ease, transform .18s ease;
 }
 
 .theme-super-admin .sa-stat-card:hover {
-  border-color: var(--recl-border-hover);
+  border-color: #46546A;
   transform: translateY(-2px);
 }
 
-.theme-super-admin .sa-stat-card:hover::before {
-  opacity: 1;
+.theme-super-admin .sa-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15px;
+  width: 28px;
+  height: 2px;
+  background: #566174;
 }
 
 .theme-super-admin .sa-stat-card span {
-  color: var(--recl-text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
   display: block;
-  margin-bottom: 8px;
+  color: var(--rec-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .085em;
+  text-transform: uppercase;
 }
 
 .theme-super-admin .sa-stat-card strong {
-  color: var(--recl-text);
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+  display: block;
+  margin-top: 12px;
+  color: var(--rec-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 27px;
+  font-weight: 550;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.theme-super-admin .sa-stat-card.orange::before {
+  background: var(--rec-orange);
 }
 
 .theme-super-admin .sa-stat-card.orange strong {
-  color: #eab308;
+  color: var(--rec-orange);
+}
+
+.theme-super-admin .sa-stat-card.blue::before {
+  background: var(--rec-blue);
 }
 
 .theme-super-admin .sa-stat-card.blue strong {
-  color: var(--recl-steel);
+  color: var(--rec-blue-light);
+}
+
+.theme-super-admin .sa-stat-card.green::before {
+  background: var(--rec-green);
 }
 
 .theme-super-admin .sa-stat-card.green strong {
-  color: #22c55e;
+  color: var(--rec-green);
+}
+
+.theme-super-admin .sa-stat-card.red::before {
+  background: var(--rec-red);
 }
 
 .theme-super-admin .sa-stat-card.red strong {
-  color: #f43f5e;
+  color: var(--rec-red);
 }
 
-/* ========================
-   FILTERS
-======================== */
+/* ── FILTRES : NAVIGATION LATÉRALE ── */
+
 .theme-super-admin .sa-filters {
+  grid-area: filters;
+  position: sticky;
+  top: 20px;
   display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 13px 10px;
+  background: var(--rec-panel);
+  border: 1px solid var(--rec-line);
+  border-radius: 11px;
+}
+
+.theme-super-admin .sa-filters::before {
+  content: "FILTRER PAR STATUT";
+  display: block;
+  padding: 5px 9px 12px;
+  color: #778397;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
 }
 
 .theme-super-admin .sa-filters button {
-  background: var(--recl-bg-card);
-  border: 1px solid var(--recl-border);
-  color: var(--recl-text-muted);
-  padding: 8px 18px;
-  border-radius: 20px;
-  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 39px;
+  padding: 0 11px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #A3ACBA;
+  font-family: inherit;
   font-size: 12.5px;
-  font-weight: 600;
-  transition: all 0.2s ease;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease,
+    border-color .15s ease;
+}
+
+.theme-super-admin .sa-filters button::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #687487;
+}
+
+.theme-super-admin .sa-filters button:nth-child(2)::before {
+  background: var(--rec-orange);
+}
+
+.theme-super-admin .sa-filters button:nth-child(3)::before {
+  background: var(--rec-blue-light);
+}
+
+.theme-super-admin .sa-filters button:nth-child(4)::before {
+  background: var(--rec-green);
+}
+
+.theme-super-admin .sa-filters button:nth-child(5)::before {
+  background: var(--rec-red);
 }
 
 .theme-super-admin .sa-filters button:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  color: var(--recl-text);
+  background: #1C2531;
+  color: var(--rec-text);
 }
 
 .theme-super-admin .sa-filters button.active {
-  background: linear-gradient(135deg, #b5723c, #d99a5b);
-  border-color: transparent;
-  color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 4px 15px rgba(181, 114, 60, 0.35);
+  background: #1A2747;
+  border-color: rgba(59, 102, 224, .32);
+  color: #C4D2FF;
+  font-weight: 650;
 }
 
-/* ========================
-   EMPTY STATE
-======================== */
-.theme-super-admin .sa-empty-state {
-  color: var(--recl-text-muted);
-  text-align: center;
-  padding: 60px 20px;
-  background: var(--recl-bg-card);
-  border: 1px dashed var(--recl-border);
-  border-radius: 14px;
-  font-size: 14px;
+.theme-super-admin .sa-filters button.active::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--rec-blue);
 }
 
-/* ========================
-   RECLAMATIONS LIST
-======================== */
+/* ── LISTE DES RÉCLAMATIONS ── */
+
 .theme-super-admin .sa-reclamations-table {
+  grid-area: list;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
+  min-width: 0;
 }
 
+/* ── CARTE RÉCLAMATION ── */
+
 .theme-super-admin .sa-reclamation-row {
-  background: var(--recl-bg-card);
-  border: 1px solid var(--recl-border);
-  border-radius: 12px;
-  padding: 16px 20px;
+  position: relative;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 17px 18px 17px 21px;
+  overflow: hidden;
+  background: var(--rec-panel);
+  border: 1px solid var(--rec-line);
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background .17s ease, border-color .17s ease,
+    transform .17s ease, box-shadow .17s ease;
+}
+
+.theme-super-admin .sa-reclamation-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: #566174;
+  transition: background .15s ease;
+}
+
+.theme-super-admin .sa-reclamation-row:has(.p-urgente)::before {
+  background: var(--rec-red);
+}
+
+.theme-super-admin .sa-reclamation-row:has(.p-haute)::before {
+  background: var(--rec-orange);
+}
+
+.theme-super-admin .sa-reclamation-row:has(.p-moyenne)::before {
+  background: var(--rec-blue-light);
+}
+
+.theme-super-admin .sa-reclamation-row:has(.p-basse)::before {
+  background: var(--rec-green);
 }
 
 .theme-super-admin .sa-reclamation-row:hover {
-  border-color: var(--recl-border-hover);
-  background: #1a1c22;
-  transform: translateX(3px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  background: var(--rec-panel-hover);
+  border-color: #46546A;
+  transform: translateX(2px);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .13);
 }
+
+/* ── CONTENU PRINCIPAL DE LA CARTE ── */
 
 .theme-super-admin .sa-row-main {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 15px;
+  min-width: 0;
+  flex: 1;
 }
+
+/* ── PRIORITÉ ── */
 
 .theme-super-admin .sa-priorite-dot {
   width: 9px;
   height: 9px;
+  flex: 0 0 9px;
   border-radius: 50%;
-  flex-shrink: 0;
 }
 
 .theme-super-admin .p-urgente {
-  background: #f43f5e;
-  box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+  background: var(--rec-red);
+  box-shadow: 0 0 9px rgba(242, 107, 99, .45);
 }
 
 .theme-super-admin .p-haute {
-  background: #eab308;
-  box-shadow: 0 0 8px rgba(234, 179, 8, 0.5);
+  background: var(--rec-orange);
+  box-shadow: 0 0 8px rgba(240, 160, 75, .35);
 }
 
 .theme-super-admin .p-moyenne {
-  background: var(--recl-steel);
-  box-shadow: 0 0 8px rgba(107, 114, 128, 0.5);
+  background: var(--rec-blue-light);
+  box-shadow: 0 0 7px rgba(157, 181, 255, .3);
 }
 
 .theme-super-admin .p-basse {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+  background: var(--rec-green);
+  box-shadow: 0 0 7px rgba(61, 190, 133, .3);
+}
+
+/* ── TITRE ET INFORMATIONS ── */
+
+.theme-super-admin .sa-row-main>div {
+  min-width: 0;
 }
 
 .theme-super-admin .sa-row-main h4 {
-  color: var(--recl-text);
   margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
+  color: var(--rec-text);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .theme-super-admin .sa-row-main p {
-  color: var(--recl-text-dim);
-  margin: 3px 0 0;
-  font-size: 12px;
+  margin: 5px 0 0;
+  color: var(--rec-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
+/* ── BADGES DE STATUT ── */
+
 .theme-super-admin .sa-statut-tag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 5px 14px;
-  border-radius: 20px;
-  text-transform: capitalize;
-  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 25px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 650;
   white-space: nowrap;
 }
 
 .theme-super-admin .s-ouverte {
-  background: rgba(234, 179, 8, 0.12);
-  color: #eab308;
-  border: 1px solid rgba(234, 179, 8, 0.25);
+  background: rgba(240, 160, 75, .10);
+  color: var(--rec-orange);
+  border-color: rgba(240, 160, 75, .22);
 }
 
 .theme-super-admin .s-en_cours {
-  background: rgba(107, 114, 128, 0.15);
-  color: var(--recl-steel);
-  border: 1px solid rgba(107, 114, 128, 0.3);
+  background: rgba(59, 102, 224, .13);
+  color: var(--rec-blue-light);
+  border-color: rgba(59, 102, 224, .28);
 }
 
 .theme-super-admin .s-resolue {
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.25);
+  background: rgba(61, 190, 133, .10);
+  color: var(--rec-green);
+  border-color: rgba(61, 190, 133, .22);
 }
 
 .theme-super-admin .s-rejetee {
-  background: rgba(244, 63, 94, 0.12);
-  color: #f43f5e;
-  border: 1px solid rgba(244, 63, 94, 0.25);
+  background: rgba(242, 107, 99, .10);
+  color: var(--rec-red);
+  border-color: rgba(242, 107, 99, .22);
 }
 
-/* ========================
-   MODAL
-======================== */
-.theme-super-admin .sa-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(10px);
+/* ── ÉTAT VIDE ── */
+
+.theme-super-admin .sa-empty-state {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  animation: sa-fade-in 0.2s ease;
+  min-height: 230px;
+  padding: 30px;
+  color: var(--rec-muted);
+  background: var(--rec-panel);
+  border: 1px dashed #394454;
+  border-radius: 11px;
+  font-size: 13px;
+  text-align: center;
 }
 
-@keyframes sa-fade-in {
+/* ==========================================================================
+   MODALE — TRAITEMENT DE RÉCLAMATION
+   ========================================================================== */
+
+.theme-super-admin .sa-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 8, 13, .78);
+  backdrop-filter: blur(9px);
+  animation: rec-fade .2s ease;
+}
+
+@keyframes rec-fade {
   from {
     opacity: 0;
   }
@@ -297,155 +467,365 @@
 }
 
 .theme-super-admin .sa-modal {
-  background: #14161b;
-  border: 1px solid rgba(181, 114, 60, 0.18);
-  border-radius: 18px;
-  padding: 30px;
-  width: 500px;
-  max-width: 90vw;
-  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
-  animation: sa-modal-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  width: 540px;
+  max-width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 27px;
+  background: #171E28;
+  border: 1px solid #394657;
+  border-radius: 13px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+  animation: rec-modal-in .25s cubic-bezier(.16, 1, .3, 1);
 }
 
-@keyframes sa-modal-pop {
+@keyframes rec-modal-in {
   from {
     opacity: 0;
-    transform: scale(0.94) translateY(16px);
+    transform: translateY(12px) scale(.98);
   }
 
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
+/* ── TITRE MODALE ── */
+
 .theme-super-admin .sa-modal h2 {
-  color: var(--recl-text);
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
+  margin: 0 0 12px;
+  padding-right: 12px;
+  color: var(--rec-text);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
 }
+
+/* ── MÉTADONNÉES ── */
 
 .theme-super-admin .sa-modal-meta {
-  color: var(--recl-text-muted);
-  font-size: 12px;
-  margin-bottom: 14px;
-  text-transform: capitalize;
-  font-weight: 500;
+  margin: 0 0 19px;
+  padding-bottom: 17px;
+  color: var(--rec-muted);
+  border-bottom: 1px solid var(--rec-line);
+  font-size: 11.5px;
+  line-height: 1.7;
 }
+
+/* ── DESCRIPTION ── */
 
 .theme-super-admin .sa-modal-desc {
-  color: #c7c6c4;
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 20px;
-  padding: 14px;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  margin: 0 0 22px;
+  padding: 16px;
+  color: #D5DBE5;
+  background: #111720;
+  border: 1px solid #293442;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+
+/* ── LABEL RÉPONSE ── */
 
 .theme-super-admin .sa-modal label {
-  color: var(--recl-text-muted);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
+  color: #A9B6C9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
 }
 
+/* ── ZONE DE RÉPONSE ── */
+
 .theme-super-admin .sa-modal textarea {
-  width: 100%;
-  background: #0b0c0f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 12px 14px;
-  color: var(--recl-text);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13.5px;
+  display: block;
   box-sizing: border-box;
+  width: 100%;
+  min-height: 115px;
+  padding: 13px 14px;
   resize: vertical;
-  transition: border-color 0.2s;
+  color: var(--rec-text);
+  background: #0E131B;
+  border: 1px solid #354152;
+  border-radius: 8px;
   outline: none;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.theme-super-admin .sa-modal textarea::placeholder {
+  color: #667285;
 }
 
 .theme-super-admin .sa-modal textarea:focus {
-  border-color: rgba(217, 154, 91, 0.4);
-  box-shadow: 0 0 0 3px rgba(181, 114, 60, 0.1);
+  border-color: var(--rec-blue);
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, .15);
 }
 
+/* ── ACTIONS MODALE ── */
+
 .theme-super-admin .sa-modal-actions {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
   margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--rec-line);
 }
 
 .theme-super-admin .sa-modal-actions button {
-  flex: 1;
-  padding: 11px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 39px;
+  padding: 0 10px;
   border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
   cursor: pointer;
-  font-weight: 700;
-  font-size: 13px;
-  transition: all 0.2s ease;
+  transition: background .15s ease, border-color .15s ease,
+    filter .15s ease, transform .15s ease;
 }
 
+.theme-super-admin .sa-modal-actions button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.theme-super-admin .sa-modal-actions button:active {
+  transform: translateY(0);
+}
+
+/* En cours */
+
 .theme-super-admin .btn-en-cours {
-  background: rgba(107, 114, 128, 0.15);
-  color: var(--recl-steel);
-  border-color: rgba(107, 114, 128, 0.3);
+  background: #1A2747;
+  color: #AFC2FF;
+  border-color: rgba(59, 102, 224, .4);
 }
 
 .theme-super-admin .btn-en-cours:hover {
-  background: rgba(107, 114, 128, 0.25);
-  transform: translateY(-1px);
+  background: #23365F;
 }
 
+/* Résoudre */
+
 .theme-super-admin .btn-resolue {
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  border-color: rgba(34, 197, 94, 0.25);
+  background: #142C22;
+  color: var(--rec-green);
+  border-color: rgba(61, 190, 133, .3);
 }
 
 .theme-super-admin .btn-resolue:hover {
-  background: rgba(34, 197, 94, 0.2);
-  transform: translateY(-1px);
+  background: #1B3A2D;
 }
 
+/* Rejeter */
+
 .theme-super-admin .btn-rejetee {
-  background: rgba(244, 63, 94, 0.12);
-  color: #f43f5e;
-  border-color: rgba(244, 63, 94, 0.25);
+  background: #321C1D;
+  color: var(--rec-red);
+  border-color: rgba(242, 107, 99, .3);
 }
 
 .theme-super-admin .btn-rejetee:hover {
-  background: rgba(244, 63, 94, 0.2);
-  transform: translateY(-1px);
+  background: #482425;
 }
 
-.sa-admin-reponse-block {
-  background: rgba(129, 140, 248, 0.08);
-  border: 1px solid rgba(129, 140, 248, 0.25);
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  margin-bottom: 1rem;
+/* ── BLOC RÉPONSE ADMIN (SI UTILISÉ) ── */
+
+.theme-super-admin .sa-admin-reponse-block {
+  margin-bottom: 17px;
+  padding: 13px 15px;
+  background: #182644;
+  border: 1px solid rgba(59, 102, 224, .28);
+  border-radius: 8px;
 }
 
-.sa-admin-reponse-block label {
+.theme-super-admin .sa-admin-reponse-block label {
   display: block;
-  font-size: 0.7rem;
+  margin-bottom: 7px;
+  color: var(--rec-blue-light);
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: .09em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #a5b4fc;
-  margin-bottom: 0.4rem;
 }
 
-.sa-admin-reponse-text {
-  font-size: 0.85rem;
-  color: #e2e8f0;
-  line-height: 1.5;
+.theme-super-admin .sa-admin-reponse-text {
+  color: #DCE4F5;
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* ── BOUTON FERMER (SI UTILISÉ) ── */
+
+.theme-super-admin .sa-modal-close {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  color: #A3ACBA;
+  background: #202936;
+  border: 1px solid #394657;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+
+.theme-super-admin .sa-modal-close:hover {
+  background: #303D4F;
+  color: #FFFFFF;
+}
+
+/* ── SCROLLBAR ── */
+
+.theme-super-admin .sa-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.theme-super-admin .sa-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-super-admin .sa-modal::-webkit-scrollbar-thumb {
+  background: #394657;
+  border-radius: 8px;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .theme-super-admin .sa-reclamations-page {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .theme-super-admin .sa-stats-row {
+    gap: 8px;
+  }
+
+  .theme-super-admin .sa-stat-card {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 850px) {
+  .theme-super-admin .sa-reclamations-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "heading"
+      "stats"
+      "filters"
+      "list";
+  }
+
+  .theme-super-admin .sa-stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .theme-super-admin .sa-filters {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .theme-super-admin .sa-filters::before {
+    width: 100%;
+    padding: 3px 5px 7px;
+  }
+
+  .theme-super-admin .sa-filters button {
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .theme-super-admin .sa-filters button.active::after {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: -1px;
+    width: auto;
+    height: 2px;
+  }
+}
+
+@media (max-width: 560px) {
+  .theme-super-admin .sa-reclamations-page {
+    gap: 13px;
+  }
+
+  .theme-super-admin .sa-reclamations-page>h1 {
+    font-size: 22px;
+  }
+
+  .theme-super-admin .sa-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .theme-super-admin .sa-stat-card {
+    min-height: 85px;
+  }
+
+  .theme-super-admin .sa-stat-card strong {
+    font-size: 23px;
+  }
+
+  .theme-super-admin .sa-reclamation-row {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px 14px 17px;
+  }
+
+  .theme-super-admin .sa-row-main {
+    gap: 10px;
+  }
+
+  .theme-super-admin .sa-row-main h4 {
+    font-size: 12.5px;
+  }
+
+  .theme-super-admin .sa-row-main p {
+    font-size: 10.5px;
+  }
+
+  .theme-super-admin .sa-statut-tag {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+
+  .theme-super-admin .sa-modal {
+    padding: 21px 17px;
+  }
+
+  .theme-super-admin .sa-modal-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-super-admin .sa-modal-actions button {
+    min-height: 40px;
+  }
 }

@@ -1,6 +1,9 @@
 from pathlib import Path
 import sys
 import cv2
+import itertools
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import math
 import requests
@@ -35,8 +38,13 @@ from gestionnaire_camera import GestionnaireCamera
 MODELS = BASE / "models"
 
 EMOTION_CHECKPOINT = MODELS / "emotions_mobilenet_v3_best_drive.pth"
-DROWSY_CHECKPOINT = MODELS / "smartclass_drowsiness_v2_best.pth"
-ENGAGEMENT_CHECKPOINT = MODELS / "smartclass_engagement_best.pth"
+DROWSY_CHECKPOINT = MODELS / "smartclass_drowsiness_retrained_v1.pth"
+
+# retrained_v1 ne contient que les poids (state_dict) : classes et taille d'image
+# ne sont pas stockees dans le fichier, on les fixe ici (ordre verifie sur le
+# dataset d'entrainement : drowsy = 0, notdrowsy = 1 ; images 160 x 160).
+DROWSY_CLASSES = ["drowsy", "notdrowsy"]
+ENGAGEMENT_CHECKPOINT = MODELS / "smartclass_engagement_retrained.pth"
 POSTURE_CHECKPOINT = MODELS / "smartclass_posture_best.pt"
 
 FACE_MODEL = BASE / "face_landmarker.task"
@@ -71,6 +79,26 @@ PRESENCE_DUREE_CONFIRMATION = 1.0
 EAR_THRESHOLD = 0.20
 
 DURATION_SOMNOLENCE = 1.5
+
+# Période d'échantillonnage des annotations envoyées au backend (secondes)
+INTERVALLE_ANNOTATION = 3.0
+
+# Un etudiant reconnu mais non vu depuis ce delai (secondes) est signale
+# INDETERMINE (non detecte) au lieu de disparaitre des statistiques.
+TOLERANCE_ABSENCE = 3.0
+
+# Seuil de decision du modele de somnolence (probabilite de la classe "drowsy").
+# 0.58 = seuil qui maximise le F1 macro sur la validation (sujet 005) pour
+# smartclass_drowsiness_retrained_v1.pth, le modele charge ici. Il n'est valable
+# que pour ce modele : a recalculer si le checkpoint change.
+# Resultat sur le test (sujet 006) : accuracy 68.19 %, F1 macro 66.92 %.
+SEUIL_DROWSY = 0.58
+
+# Criteres de fiabilite de l'EAR (identiques a l'analyse hors ligne)
+ORIENTATION_MAX_EAR = 45.0  # ecart max de la tete (yaw et pitch), en degres
+EAR_MAX_VALIDE = 0.45  # EAR admissible pour chaque oeil
+RATIO_EAR_MIN = 0.5  # coherence gauche/droite : EAR_gauche / EAR_droit
+RATIO_EAR_MAX = 2.0
 DURATION_DISTRACTION = 1.0
 
 INTERVALLE_PREDICTION = 0.2
@@ -104,17 +132,34 @@ IMAGENET_STD = [0.229, 0.224, 0.225]
 # ============================================================
 
 
-def charger_modele(checkpoint_path):
+def charger_modele(checkpoint_path, classes_par_defaut=None):
 
     data = torch.load(checkpoint_path, map_location=DEVICE, weights_only=False)
 
-    classes = data["classes"]
+    if "model_state_dict" in data:
+
+        # checkpoint complet (poids + metadonnees)
+        etat_poids = data["model_state_dict"]
+        classes = data["classes"]
+
+    else:
+
+        # fichier de poids seul (state_dict) : les classes viennent de l'appelant
+        if classes_par_defaut is None:
+            raise ValueError(
+                f"{checkpoint_path} ne contient que les poids : "
+                "classes_par_defaut est obligatoire."
+            )
+
+        etat_poids = data
+        classes = list(classes_par_defaut)
+        data = {}
 
     model = models.mobilenet_v3_small(weights=None)
 
     model.classifier[3] = nn.Linear(model.classifier[3].in_features, len(classes))
 
-    model.load_state_dict(data["model_state_dict"])
+    model.load_state_dict(etat_poids)
 
     model.to(DEVICE)
     model.eval()
@@ -143,7 +188,7 @@ print("Classes emotions :", emotion_classes)
 
 
 drowsy_model, drowsy_classes, drowsy_transform, drowsy_data = charger_modele(
-    DROWSY_CHECKPOINT
+    DROWSY_CHECKPOINT, DROWSY_CLASSES
 )
 
 print("Modele somnolence charge.")
@@ -403,6 +448,7 @@ def calculer_orientation(face, width, height):
             "angle_x": float(angles[0]),
             "angle_y": float(angles[1]),
             "angle_z": float(angles[2]),
+            "rotation": rotation,
             "erreur_reprojection": float(erreur),
         }
 
@@ -413,6 +459,41 @@ def calculer_orientation(face, width, height):
 # ============================================================
 # DEROULEMENT ANGLE X
 # ============================================================
+
+
+def rotation_moyenne(rotations):
+    """Rotation moyenne (moyenne chordale projetee sur SO(3))."""
+
+    moyenne = np.mean(np.array(rotations, dtype=np.float64), axis=0)
+
+    u, _, vt = np.linalg.svd(moyenne)
+
+    resultat = u @ vt
+
+    if np.linalg.det(resultat) < 0:
+        u[:, -1] *= -1
+        resultat = u @ vt
+
+    return resultat
+
+
+def ecart_rotation(rotation_ref, rotation_courante):
+    """Ecart entre deux orientations de la tete, sans effet de bascule d'Euler.
+
+    Retourne (ecart_global, ecart_pitch, ecart_yaw, ecart_roll) en degres.
+    ecart_global est l'angle de la rotation relative (geodesique) : il ne peut
+    pas sauter de 180 degres quand la decomposition en angles d'Euler bascule.
+    """
+
+    relative = rotation_courante @ rotation_ref.T
+
+    cosinus = np.clip((np.trace(relative) - 1.0) / 2.0, -1.0, 1.0)
+
+    ecart_global = float(np.degrees(np.arccos(cosinus)))
+
+    angles = cv2.RQDecomp3x3(relative)[0]
+
+    return ecart_global, float(angles[0]), float(angles[1]), float(angles[2])
 
 
 def derouler_angle_x(angle_x, state):
@@ -854,10 +935,6 @@ def envoyer_annotation(
         response = requests.post(url, json=payload, headers=headers, timeout=5)
 
         if response.status_code in (200, 201):
-            print(
-                f"Annotation enregistrée : étudiant {etudiant_id} "
-                f"| salle {salle_id} -> {etat_attention}"
-            )
             return True
 
         print("Erreur sauvegarde annotation :", response.status_code)
@@ -867,6 +944,28 @@ def envoyer_annotation(
     except requests.exceptions.RequestException as exc:
         print("Erreur envoi annotation :", exc)
         return False
+
+
+# Les annotations sont envoyees en arriere-plan : un backend lent ou arrete ne
+# doit jamais bloquer la boucle video (timeout reseau de 5 s par envoi).
+_pool_annotations = ThreadPoolExecutor(max_workers=2, thread_name_prefix="annotation")
+_annotations_en_attente = threading.BoundedSemaphore(30)
+
+
+def envoyer_annotation_async(*args, **kwargs):
+    """Envoie une annotation sans attendre la reponse. Si trop d'envois sont deja
+    en attente (backend injoignable), l'annotation est abandonnee."""
+
+    if not _annotations_en_attente.acquire(blocking=False):
+        return
+
+    def tache():
+        try:
+            envoyer_annotation(*args, **kwargs)
+        finally:
+            _annotations_en_attente.release()
+
+    _pool_annotations.submit(tache)
 
 
 def envoyer_detection_posture(
@@ -1016,6 +1115,7 @@ def nouveau_etat():
         "attention_candidate_since": None,
         "last_inference": 0.0,
         "last_seen": 0.0,
+        "bbox": None,
         "last_debug": 0.0,
         "emotion": "En attente",
         "emotion_conf": 0.0,
@@ -1046,6 +1146,7 @@ def nouveau_etat():
         "pose_valide": False,
         "calibration_start": None,
         "calibration_angles": [],
+        "calibration_rotations": [],
         "reference_neutre": None,
         "calibration_terminee": False,
         "presence_candidate_id": None,
@@ -1055,6 +1156,88 @@ def nouveau_etat():
     }
 
 
+# ------------------------------------------------------------
+# RATTACHEMENT D'UN VISAGE A SON ETAT
+# ------------------------------------------------------------
+# MediaPipe ne garantit pas l'ordre des visages d'une image a l'autre : l'index
+# du visage ne peut donc pas servir de cle. L'etat (calibration, chronometres,
+# lissage...) est range par etudiant reconnu ("etu_<id>"), ou, tant que le
+# visage n'est pas reconnu, par suivi de position ("suivi_<n>").
+
+SEUIL_IOU_SUIVI = 0.30  # recouvrement minimal entre deux images consecutives
+DELAI_SUIVI_MAX = 2.0  # un visage non vu depuis ce delai n'est plus suivi (s)
+DELAI_PURGE_SUIVI = 30.0  # suppression des suivis anonymes anciens (s)
+
+_compteur_suivi = itertools.count(1)
+
+
+def resoudre_cle_etat(face_states, bbox, etudiant_id, cles_utilisees, now):
+    """Retourne la cle de l'etat correspondant a ce visage (cree si besoin)."""
+
+    # Nettoyage des suivis anonymes anciens
+    for cle in [
+        c
+        for c, st in face_states.items()
+        if c.startswith("suivi_") and now - st["last_seen"] > DELAI_PURGE_SUIVI
+    ]:
+        del face_states[cle]
+
+    # 1. Candidat par suivi de position (meme visage qu'a l'image precedente)
+    cle_suivi = None
+    meilleur_iou = 0.0
+
+    for cle, st in face_states.items():
+
+        if cle in cles_utilisees or st.get("bbox") is None:
+            continue
+
+        if now - st["last_seen"] > DELAI_SUIVI_MAX:
+            continue
+
+        iou = calculer_iou(bbox, st["bbox"])
+
+        if iou >= SEUIL_IOU_SUIVI and iou > meilleur_iou:
+            meilleur_iou = iou
+            cle_suivi = cle
+
+    # 2. Visage reconnu : l'identite prime sur la position
+    if etudiant_id is not None:
+
+        cle_etu = f"etu_{etudiant_id}"
+
+        if cle_etu not in cles_utilisees:
+
+            if cle_etu in face_states:
+
+                # Le suivi anonyme du meme visage devient inutile
+                if (
+                    cle_suivi is not None
+                    and cle_suivi != cle_etu
+                    and cle_suivi.startswith("suivi_")
+                ):
+                    del face_states[cle_suivi]
+
+                return cle_etu
+
+            if cle_suivi is not None and cle_suivi.startswith("suivi_"):
+
+                # L'etat construit pendant que le visage etait inconnu
+                # (calibration en cours...) est conserve et rattache a l'etudiant
+                face_states[cle_etu] = face_states.pop(cle_suivi)
+                return cle_etu
+
+            face_states[cle_etu] = nouveau_etat()
+            return cle_etu
+
+    # 3. Visage non reconnu (ou identite deja prise par un autre visage)
+    if cle_suivi is not None:
+        return cle_suivi
+
+    cle = f"suivi_{next(_compteur_suivi)}"
+    face_states[cle] = nouveau_etat()
+    return cle
+
+
 face_states = {}
 
 dernier_etat_envoye = {}
@@ -1062,6 +1245,38 @@ dernier_essai_envoi = {}
 # ============================================================
 # FUSION DES SIGNAUX
 # ============================================================
+
+
+def ear_est_fiable(state):
+    """Meme regle de validite que l'analyse hors ligne (ear_valide_analyse).
+
+    L'EAR n'est exploitable que si la pose est calculee et calibree, si la
+    tete reste a moins de 45 degres du neutre (yaw et pitch), si les deux yeux
+    sont coherents entre eux et si chaque valeur est dans l'intervalle admis.
+    """
+
+    ear_g = state["ear_left"]
+    ear_d = state["ear_right"]
+
+    if ear_g is None or ear_d is None or ear_d <= 0:
+        return False
+
+    if not state["pose_valide"] or not state["calibration_terminee"]:
+        return False
+
+    ecart_pitch = state.get("ecart_pitch")
+    ecart_yaw = state.get("ecart_yaw")
+
+    if ecart_pitch is None or ecart_yaw is None:
+        return False
+
+    if abs(ecart_pitch) > ORIENTATION_MAX_EAR or abs(ecart_yaw) > ORIENTATION_MAX_EAR:
+        return False
+
+    if not (0.0 <= ear_g <= EAR_MAX_VALIDE and 0.0 <= ear_d <= EAR_MAX_VALIDE):
+        return False
+
+    return RATIO_EAR_MIN <= ear_g / ear_d <= RATIO_EAR_MAX
 
 
 def calculer_etat_attention(state, now):
@@ -1324,6 +1539,7 @@ def initialiser_contextes_ia(gestionnaires_cameras):
             "derniere_prediction_posture": 0.0,
             "dernier_etat_envoye": {},
             "dernier_essai_envoi": {},
+            "etudiants_suivis": {},
             "derniere_posture_envoyee": {},
             "presences_enregistrees": set(),
         }
@@ -1453,6 +1669,8 @@ try:
 
             dernier_essai_envoi = runtime["dernier_essai_envoi"]
 
+            etudiants_suivis = runtime["etudiants_suivis"]
+
             derniere_posture_envoyee = runtime["derniere_posture_envoyee"]
 
             # --------------------------------------------
@@ -1572,14 +1790,9 @@ try:
 
             if result.face_landmarks:
 
+                cles_utilisees = set()
+
                 for face_id, face in enumerate(result.face_landmarks):
-
-                    if face_id not in face_states:
-                        face_states[face_id] = nouveau_etat()
-
-                    state = face_states[face_id]
-
-                    state["last_seen"] = now
 
                     # ------------------------------------
                     # BOUNDING BOX VISAGE
@@ -1606,9 +1819,33 @@ try:
                         (x1, y1, x2, y2), detections_identite
                     )
 
-                    state["etudiant_id"] = etudiant_id
-                    state["nom_etudiant"] = nom_etudiant
-                    state["score_reconnaissance"] = score_identite
+                    # ------------------------------------
+                    # ETAT RATTACHE A L'ETUDIANT (et non a l'index du visage)
+                    # ------------------------------------
+                    cle_etat = resoudre_cle_etat(
+                        face_states,
+                        (x1, y1, x2, y2),
+                        etudiant_id,
+                        cles_utilisees,
+                        now,
+                    )
+
+                    cles_utilisees.add(cle_etat)
+
+                    state = face_states[cle_etat]
+
+                    state["last_seen"] = now
+                    state["bbox"] = (x1, y1, x2, y2)
+
+                    # Identite : mise a jour si le visage est reconnu ; sinon on
+                    # conserve celle deja etablie pour ce visage suivi
+                    # (jamais d'ecrasement si deux visages recoivent le meme identifiant)
+                    if etudiant_id is not None and (
+                        state["etudiant_id"] is None or cle_etat == f"etu_{etudiant_id}"
+                    ):
+                        state["etudiant_id"] = etudiant_id
+                        state["nom_etudiant"] = nom_etudiant
+                        state["score_reconnaissance"] = score_identite
 
                     # Confirmation de présence : compter uniquement les nouvelles reconnaissances
                     if nouvelle_reconnaissance:
@@ -1694,11 +1931,20 @@ try:
                                 drowsy_model(drowsy_tensor), dim=1
                             )
 
-                            drowsy_conf, drowsy_idx = drowsy_probs.max(dim=1)
+                            # Decision par seuil sur P(drowsy), pas par argmax
+                            p_drowsy = drowsy_probs[
+                                0, drowsy_classes.index("drowsy")
+                            ].item()
+                            p_notdrowsy = drowsy_probs[
+                                0, drowsy_classes.index("notdrowsy")
+                            ].item()
 
-                            state["drowsiness"] = drowsy_classes[drowsy_idx.item()]
-
-                            state["drowsiness_conf"] = drowsy_conf.item() * 100
+                            if p_drowsy >= SEUIL_DROWSY:
+                                state["drowsiness"] = "drowsy"
+                                state["drowsiness_conf"] = p_drowsy * 100
+                            else:
+                                state["drowsiness"] = "notdrowsy"
+                                state["drowsiness_conf"] = p_notdrowsy * 100
 
                             engagement_probs = torch.softmax(
                                 engagement_model(engagement_tensor), dim=1
@@ -1733,30 +1979,6 @@ try:
                         ear = None
 
                     state["ear"] = ear
-
-                    # ------------------------------------
-                    # SOMNOLENCE
-                    # ------------------------------------
-
-                    if ear is not None:
-
-                        if ear < EAR_THRESHOLD:
-
-                            if state["eye_closed_since"] is None:
-                                state["eye_closed_since"] = now
-
-                            if now - state["eye_closed_since"] >= DURATION_SOMNOLENCE:
-                                state["somnolent"] = True
-
-                        else:
-
-                            state["eye_closed_since"] = None
-                            state["somnolent"] = False
-
-                    else:
-
-                        state["eye_closed_since"] = None
-                        state["somnolent"] = False
 
                     # ------------------------------------
                     # FIABILITE DU REGARD
@@ -1809,6 +2031,8 @@ try:
                                 [angle_x_deroule, pose["angle_y"], pose["angle_z"]]
                             )
 
+                            state["calibration_rotations"].append(pose["rotation"])
+
                             duree_calibration = now - state["calibration_start"]
 
                             nombre_poses = len(state["calibration_angles"])
@@ -1828,6 +2052,12 @@ try:
                                     "angle_x_deroule": float(reference[0]),
                                     "angle_y": float(reference[1]),
                                     "angle_z": float(reference[2]),
+                                    # Reference utilisee pour les ecarts : la
+                                    # rotation moyenne (insensible aux bascules
+                                    # des angles d'Euler vers +-180 degres)
+                                    "rotation": rotation_moyenne(
+                                        state["calibration_rotations"]
+                                    ),
                                 }
 
                                 state["calibration_terminee"] = True
@@ -1840,17 +2070,16 @@ try:
 
                             reference = state["reference_neutre"]
 
-                            ecart_x = angle_x_deroule - reference["angle_x_deroule"]
-
-                            ecart_y = pose["angle_y"] - reference["angle_y"]
-
-                            ecart_z = pose["angle_z"] - reference["angle_z"]
-
-                            ecart_global = math.sqrt(
-                                ecart_x**2 + ecart_y**2 + ecart_z**2
-                            )
+                            (
+                                ecart_global,
+                                ecart_x,
+                                ecart_y,
+                                ecart_z,
+                            ) = ecart_rotation(reference["rotation"], pose["rotation"])
 
                             state["ecart_global"] = ecart_global
+                            state["ecart_pitch"] = ecart_x
+                            state["ecart_yaw"] = ecart_y
 
                             state["orientation_decalee"] = (
                                 ecart_global > SEUIL_ORIENTATION
@@ -1861,7 +2090,35 @@ try:
                         state["pose_valide"] = False
                         state["erreur_reprojection"] = None
                         state["ecart_global"] = None
+                        state["ecart_pitch"] = None
+                        state["ecart_yaw"] = None
                         state["orientation_decalee"] = None
+
+                    # ------------------------------------
+                    # SOMNOLENCE (apres la pose : l'EAR doit etre fiable)
+                    # ------------------------------------
+
+                    if ear is not None and ear_est_fiable(state):
+
+                        if ear < EAR_THRESHOLD:
+
+                            if state["eye_closed_since"] is None:
+                                state["eye_closed_since"] = now
+
+                            if now - state["eye_closed_since"] >= DURATION_SOMNOLENCE:
+                                state["somnolent"] = True
+
+                        else:
+
+                            state["eye_closed_since"] = None
+                            state["somnolent"] = False
+
+                    else:
+
+                        # EAR non fiable (tete trop tournee, yeux incoherents,
+                        # pose non calibree) : aucune decision de somnolence
+                        state["eye_closed_since"] = None
+                        state["somnolent"] = False
 
                     # ------------------------------------
                     # FUSION FINALE
@@ -1879,11 +2136,17 @@ try:
 
                         etudiant_id = int(etudiant_id)
 
-                        dernier_etat = dernier_etat_envoye.get(etudiant_id)
+                        # Derniere fois ou cet etudiant a ete vu par la camera
+                        etudiants_suivis[etudiant_id] = now
 
                         dernier_essai = dernier_essai_envoi.get(etudiant_id, 0.0)
 
-                        if attention != dernier_etat and now - dernier_essai >= 2.0:
+                        # Échantillonnage régulier : une annotation toutes les
+                        # INTERVALLE_ANNOTATION secondes, même si l'état ne change
+                        # pas. Chaque ligne représente ainsi une durée égale, et le
+                        # score d'attention calculé par le backend est proportionnel
+                        # au temps passé dans chaque état.
+                        if now - dernier_essai >= INTERVALLE_ANNOTATION:
 
                             emotion = (
                                 state["emotion"]
@@ -1897,7 +2160,7 @@ try:
                                 else None
                             )
 
-                            succes = envoyer_annotation(
+                            envoyer_annotation_async(
                                 token,
                                 etudiant_id,
                                 emploi_id,
@@ -1909,8 +2172,7 @@ try:
 
                             dernier_essai_envoi[etudiant_id] = now
 
-                            if succes:
-                                dernier_etat_envoye[etudiant_id] = attention
+                            dernier_etat_envoye[etudiant_id] = attention
 
                     # ====================================
                     # SAUVEGARDE AUTOMATIQUE DES POSTURES
@@ -2148,6 +2410,37 @@ try:
                     (0, 0, 255),
                     2,
                 )
+
+            # ============================================
+            # ETUDIANTS RECONNUS MAIS NON DETECTES
+            # ============================================
+            # Un etudiant deja reconnu dans la seance dont le visage n'est plus
+            # detecte (tete baissee, hors champ...) continue d'etre echantillonne
+            # avec l'etat INDETERMINE. Son temps d'absence reste ainsi visible
+            # (taux de couverture) au lieu de disparaitre des statistiques.
+
+            for etudiant_absent, derniere_vue in etudiants_suivis.items():
+
+                if now - derniere_vue < TOLERANCE_ABSENCE:
+                    continue
+
+                dernier_essai = dernier_essai_envoi.get(etudiant_absent, 0.0)
+
+                if now - dernier_essai >= INTERVALLE_ANNOTATION:
+
+                    envoyer_annotation_async(
+                        token,
+                        etudiant_absent,
+                        emploi_id,
+                        salle_id,
+                        "INDETERMINE",
+                        None,
+                        None,
+                    )
+
+                    dernier_essai_envoi[etudiant_absent] = now
+
+                    dernier_etat_envoye[etudiant_absent] = "INDETERMINE"
 
             # ============================================
             # MISE A JOUR DU CONTEXTE CAMERA

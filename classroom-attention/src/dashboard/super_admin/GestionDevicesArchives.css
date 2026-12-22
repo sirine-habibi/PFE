@@ -1,127 +1,403 @@
+/* ==========================================================================
+   SMARTCLASS — DEVICES ARCHIVES
+   Palette « Ink & Signal » (Tokens v2 · Dark)
+   ========================================================================== */
+
 .archives-page {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: vg-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #E8EBF0;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
 }
 
+@keyframes vg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── HEAD ── */
+
 .archives-page .page-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .archives-page .page-head h1 {
-    margin: 0 0 4px;
-    font-size: 22px;
-    font-weight: 700;
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #E8EBF0;
 }
 
 .archives-page .page-head p {
-    margin: 0;
-    color: #9aa0ab;
-    font-size: 13.5px;
+  margin: 0;
+  color: #A3ACBA;
+  font-size: 13.5px;
 }
 
+/* ── BOUTON GHOST ── */
+
 .archives-page .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: 1px solid #2a2d36;
-    color: #eef0f3;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 13px;
-    cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid #343C49;
+  border-radius: 8px;
+  color: #A3ACBA;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.archives-page .btn-ghost:hover {
+  background: #1B212A;
+  border-color: #465266;
+  color: #E8EBF0;
 }
 
 .archives-page .btn-ghost:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
+
+/* ── SPIN ── */
 
 .archives-page .spin {
-    animation: spin 1s linear infinite;
+  animation: sc-spin 1s linear infinite;
 }
 
-@keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
+@keyframes sc-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
+
+/* ── CARTE ── */
 
 .archives-page .card {
-    background: #14161b;
-    border: 1px solid #23262e;
-    border-radius: 14px;
-    padding: 18px 20px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: #151A21;
+  border: 1px solid #262D38;
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #343C49 transparent;
 }
+
+.archives-page .card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.archives-page .card-head h2,
+.archives-page .card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #E8EBF0;
+  flex: 1;
+}
+
+/* ── TABLEAU — STYLE GESTION DEVICES IOT ── */
 
 .archives-page .devices-table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: #E8EBF0;
+  background: transparent;
 }
 
-.archives-page .devices-table th {
-    text-align: left;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #767c88;
-    padding: 10px 8px;
-    border-bottom: 1px solid #23262e;
+/* Largeur des colonnes */
+
+.archives-page .devices-table th:nth-child(1),
+.archives-page .devices-table td:nth-child(1) {
+  width: 17%;
 }
 
-.archives-page .devices-table td {
-    padding: 12px 8px;
-    border-bottom: 1px solid #1c1e24;
-    font-size: 13.5px;
+.archives-page .devices-table th:nth-child(2),
+.archives-page .devices-table td:nth-child(2) {
+  width: 19%;
 }
+
+.archives-page .devices-table th:nth-child(3),
+.archives-page .devices-table td:nth-child(3) {
+  width: 14%;
+}
+
+.archives-page .devices-table th:nth-child(4),
+.archives-page .devices-table td:nth-child(4) {
+  width: 19%;
+}
+
+.archives-page .devices-table th:nth-child(5),
+.archives-page .devices-table td:nth-child(5) {
+  width: 19%;
+}
+
+.archives-page .devices-table th:nth-child(6),
+.archives-page .devices-table td:nth-child(6) {
+  width: 12%;
+  text-align: right;
+}
+
+/* En-tête */
+
+.archives-page .devices-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 13px;
+  color: #A9BDEB;
+  background: #121925;
+  border-bottom: 1px solid #343C49;
+  text-align: left;
+  font-size: 9px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Cellules */
+
+.archives-page .devices-table tbody td {
+  padding: 13px;
+  color: #E8EBF0;
+  border-bottom: 1px solid rgba(52, 60, 73, .55);
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+  background: transparent;
+}
+
+.archives-page .devices-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Survol */
+
+.archives-page .devices-table tbody tr {
+  transition: background .14s ease;
+}
+
+.archives-page .devices-table tbody tr:hover td {
+  background: rgba(157, 181, 255, .035);
+}
+
+/* Identifiant */
+
+.archives-page .devices-table .mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #C5D2F0;
+}
+
+/* ── CELLULE DEVICE ── */
+
+.archives-page .dev-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.archives-page .dev-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #1B212A;
+  color: #A3ACBA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #262D38;
+}
+
+/* ── TAG INSTITUT ── */
 
 .archives-page .inst-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    color: #c8ccd4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #A3ACBA;
 }
 
+/* ── HELPERS ── */
+
 .archives-page .dim {
-    color: #767c88;
+  color: #8590A0;
 }
 
 .archives-page .mono {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
 }
 
 .archives-page .empty {
-    text-align: center;
-    padding: 36px 0;
-    color: #767c88;
+  text-align: center;
+  padding: 36px 0;
+  color: #8590A0;
+  font-size: 14px;
 }
+
+/* ── ACTIONS ── */
+
+.archives-page .devices-actions-cell {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* ── BOUTONS MINI ── */
 
 .archives-page .btn-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 31px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease,
+    color .15s ease, opacity .15s ease;
 }
+
+/* Réactiver */
 
 .archives-page .btn-mini.bronze {
-    background: #b5723c;
-    color: #14161b;
+  background: #263B70;
+  border-color: rgba(92, 132, 238, .3);
+  color: #C8D7FF;
 }
 
-.archives-page .btn-mini:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+.archives-page .btn-mini.bronze:hover {
+  background: #304B89;
+  border-color: #5278D8;
+}
+
+/* Supprimer */
+
+.archives-page .devices-ghost-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border: 1px solid #343C49;
+  border-radius: 7px;
+  background: transparent;
+  color: #8993A2;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease,
+    border-color .15s ease;
+}
+
+.archives-page .devices-ghost-danger:hover {
+  background: rgba(242, 107, 99, .09);
+  border-color: rgba(242, 107, 99, .35);
+  color: #F26B63;
+}
+
+/* Désactivé */
+
+.archives-page .btn-mini:disabled,
+.archives-page .devices-ghost-danger:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* ── STATUS BADGE ── */
+
+.archives-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 2px 8px;
+  background: #1B212A;
+  color: #A3ACBA;
+  border: 1px solid #2C3440;
+}
+
+.archives-page .status-badge.archived {
+  background: #2B1F10;
+  color: #F0A04B;
+  border-color: rgba(240, 160, 75, 0.25);
+}
+
+/* ── SCROLLBAR ── */
+
+.archives-page .card::-webkit-scrollbar {
+  height: 6px;
+}
+
+.archives-page .card::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.archives-page .card::-webkit-scrollbar-thumb {
+  background: #343C49;
+  border-radius: 8px;
+}
+
+.archives-page .card::-webkit-scrollbar-thumb:hover {
+  background: #3B66E0;
+}
+
+/* ── RESPONSIVE ── */
+
+@media (max-width: 900px) {
+  .archives-page .card {
+    padding: 14px;
+  }
+
+  .archives-page .devices-table {
+    min-width: 900px;
+  }
+}
+
+@media (max-width: 600px) {
+  .archives-page .page-head h1 {
+    font-size: 21px;
+  }
+
+  .archives-page .page-head {
+    align-items: flex-start;
+  }
 }

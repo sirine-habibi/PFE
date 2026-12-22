@@ -51,17 +51,17 @@ const GestionAdmins = ({ searchTerm = "", setActivePage }) => {
   const [showExport, setShowExport] = useState(false);
   // Palette EXACTE issue de GestionAdmins.css — aucune couleur inventée
   const THEME = {
-    bgCard: "#14161b",
-    bgSurface: "#0d0e12",
-    bgAbyss: "#0b0c0f",
-    accentBronze: "#d99a5b",
-    accentBronzeDeep: "#b5723c",
-    accentDim: "rgba(181, 114, 60, 0.1)",
-    textPrimary: "#eef0f3",
-    textSecondary: "#868c96",
-    textMuted: "#4d525c",
-    borderSoft: "rgba(255, 255, 255, 0.06)",
-    borderBronze: "rgba(181, 114, 60, 0.2)",
+    bgCard: "#151A21",
+    bgSurface: "#0E1116",
+    bgAbyss: "#0B0D11",
+    accentBronze: "#3B66E0",
+    accentBronzeDeep: "#294DB8",
+    accentDim: "rgba(59, 102, 224, 0.12)",
+    textPrimary: "#E8EBF0",
+    textSecondary: "#A3ACBA",
+    textMuted: "#8590A0",
+    borderSoft: "#262D38",
+    borderBronze: "rgba(59, 102, 224, 0.24)",
     danger: "#f43f5e",       // déjà utilisé pour .btn-action.delete / .row-blocked
     success: "#4ade80",      // déjà utilisé pour .export-item.excel:hover
   };
@@ -530,17 +530,8 @@ const GestionAdmins = ({ searchTerm = "", setActivePage }) => {
                         <div
                           className="status-dot"
                           style={{
-                            backgroundColor: admin.isBlocked
-                              ? THEME.danger
-                              : !admin.isActive
-                                ? THEME.accentBronzeDeep
-                                : THEME.accentBronze,
-                            boxShadow: `0 0 8px ${admin.isBlocked
-                              ? THEME.danger
-                              : !admin.isActive
-                                ? THEME.accentBronzeDeep
-                                : THEME.accentBronze
-                              }`,
+                            backgroundColor: admin.isBlocked ? THEME.danger : THEME.success,
+                            boxShadow: `0 0 8px ${admin.isBlocked ? THEME.danger : THEME.success}`,
                           }}
                           title={admin.isBlocked ? "Compte Bloqué" : !admin.isActive ? "En attente d'activation" : "Compte Actif"}
                         />

@@ -199,7 +199,7 @@ export class EtudiantService {
           <h3>Bonjour ${etudiant.nom},</h3>
           <p>Votre identifiant a été réinitialisé.</p>
           <div style="background: #f4f4f4; padding: 15px; border-radius: 8px;">
-            
+            <p><strong>Votre nouvel identifiant :</strong> ${nouvelIdentifiant}</p>
           </div>
           <a href="http://localhost:3001/complete-profile?token=${nouveauToken}"
              style="background: #00e5ff; color: #000; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 15px;">

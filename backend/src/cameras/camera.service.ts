@@ -1,9 +1,10 @@
 import { Injectable, ConflictException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not, IsNull } from 'typeorm';
+import { Repository, Not, IsNull, In } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { Camera, CameraEtat } from './camera.entity';
 import { CameraGateway } from './camera.gateway';
+import { Device } from '../capteurs/entities/device.entity';
 import * as net from 'net';
 
 @Injectable()
@@ -16,6 +17,10 @@ export class CameraService {
   constructor(
     @InjectRepository(Camera)
     private readonly cameraRepo: Repository<Camera>,
+
+
+    @InjectRepository(Device)
+    private readonly deviceRepo: Repository<Device>,
     private readonly cameraGateway: CameraGateway,
   ) { }
 
@@ -50,11 +55,29 @@ export class CameraService {
     });
   }
 
-  async findByInstitut(institutId: number): Promise<Camera[]> {
-    return await this.cameraRepo.find({
+  async findByInstitut(institutId: number) {
+    const cameras = await this.cameraRepo.find({
       where: { institut: { id: institutId } },
       relations: ['salle', 'institut'],
       order: { createdAt: 'DESC' },
+    });
+
+    const salleIds = cameras.filter((c) => c.salle).map((c) => c.salle.id);
+
+    const devices = salleIds.length
+      ? await this.deviceRepo.find({
+        where: { salleId: In(salleIds), archive: false },
+      })
+      : [];
+
+    return cameras.map((camera) => {
+      const device = devices.find((d) => d.salleId === camera.salle?.id);
+      return {
+        ...camera,
+        noeudIot: device
+          ? { deviceId: device.deviceId, status: device.status, actif: device.actif }
+          : null,
+      };
     });
   }
 

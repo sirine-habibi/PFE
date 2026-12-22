@@ -5,7 +5,6 @@ import {
   Users,
   Settings,
   LogOut,
-  Bell,
   Search,
   Crown,
   AlertTriangle,
@@ -25,6 +24,10 @@ import { useNavigate } from "react-router-dom";
 import io from "socket.io-client";
 import { getCapteursSocket } from "../../utils/capteursSocket"; // ⚠️ adapte le chemin si besoin
 
+import useNotifications, { logoutKeepNotifications } from "../../notifications/useNotifications";
+import NotificationBell from "../../notifications/NotificationBell";
+import NotificationsPage from "../../notifications/NotificationsPage";
+
 const API = "http://localhost:3000";
 
 // Socket "racine" existant : réclamations
@@ -33,9 +36,12 @@ const socket = io(API);
 const SuperAdminDashboard = () => {
   const navigate = useNavigate();
 
-  const [activePage, setActivePage] = useState("overview");
+  const [activePage, setActivePage] = useState(
+    () => localStorage.getItem("superadmin_page") || "overview"
+  );
   const [searchTerm, setSearchTerm] = useState("");
-  const [newNotifications, setNewNotifications] = useState(0);
+  const { notifications, unreadCount, addNotification, markAsRead, markAllAsRead } =
+    useNotifications("superadmin");
   const [currentTime, setCurrentTime] = useState(new Date());
   const [stats, setStats] = useState({
     instituts: 0,
@@ -46,7 +52,11 @@ const SuperAdminDashboard = () => {
     locations: undefined,
     reclamationsOuvertes: 0,
   });
-  const [showNotifications, setShowNotifications] = useState(false);
+
+
+  useEffect(() => {
+    localStorage.setItem("superadmin_page", activePage);
+  }, [activePage]);
   // ─────────────────────────── Horloge ───────────────────────────
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -72,17 +82,30 @@ const SuperAdminDashboard = () => {
 
   // ────────────────── Socket racine : réclamations ──────────────────
   useEffect(() => {
-    const onNouvelle = () => setNewNotifications((prev) => prev + 1);
+    const onNouvelle = (data) =>
+      addNotification({
+        type: "reclamation",
+        page: "reclamations",
+        titre: "Nouvelle réclamation",
+        message: data?.sujet || data?.titre || "Une réclamation a été reçue.",
+      });
     socket.on("nouvelle_reclamation", onNouvelle);
     return () => socket.off("nouvelle_reclamation", onNouvelle);
-  }, []);
+  }, [addNotification]);
 
   // ────────────── Socket /capteurs : devices + escalades ──────────────
   useEffect(() => {
     const s = getCapteursSocket();
 
-    const onDetected = () =>
+    const onDetected = (d) => {
       setStats((p) => ({ ...p, devicesNonAffectes: p.devicesNonAffectes + 1 }));
+      addNotification({
+        type: "device",
+        page: "devices",
+        titre: "Nouveau device détecté",
+        message: d?.deviceId || "Un device attend son affectation.",
+      });
+    };
 
     const onChanged = (d) =>
       setStats((p) => ({
@@ -93,9 +116,14 @@ const SuperAdminDashboard = () => {
         ),
       }));
 
-    const onEscalade = () => {
+    const onEscalade = (a) => {
       setStats((p) => ({ ...p, escalades: p.escalades + 1 }));
-      setNewNotifications((p) => p + 1);
+      addNotification({
+        type: "escalade",
+        page: "devices",
+        titre: "Alerte capteur",
+        message: a?.message || "Une alerte capteur a été escaladée.",
+      });
     };
 
     s.on("device:detected", onDetected);
@@ -107,7 +135,7 @@ const SuperAdminDashboard = () => {
       s.off("device:changed", onChanged);
       s.off("alerte:escalade", onEscalade);
     };
-  }, []);
+  }, [addNotification]);
 
   // ─────────────────────────── Stats ───────────────────────────
   useEffect(() => {
@@ -168,7 +196,7 @@ const SuperAdminDashboard = () => {
 
   // ─────────────────────────── Actions ───────────────────────────
   const handleLogout = () => {
-    localStorage.clear();
+    logoutKeepNotifications();
     window.location.href = "/login";
   };
 
@@ -177,11 +205,13 @@ const SuperAdminDashboard = () => {
     setSearchTerm("");
   };
 
-  const handleBellClick = () => {
-    setShowNotifications((prev) => !prev);
+  const openNotification = (n) => {
+    markAsRead(n.id);
+    goTo(n.page);
   };
 
   const pageConfigs = {
+    notifications: { placeholder: "Rechercher une notification..." },
     overview: { placeholder: "Recherche globale..." },
     instituts: { placeholder: "Rechercher un institut (nom, ville...)" },
     admins: { placeholder: "Rechercher un administrateur..." },
@@ -212,6 +242,15 @@ const SuperAdminDashboard = () => {
         return <GestionFirmwareOTA searchTerm={searchTerm} />;
       case "reclamations":
         return <GestionReclamationsSuper />;
+      case "notifications":
+        return (
+          <NotificationsPage
+            notifications={notifications}
+            searchTerm={searchTerm}
+            onOpen={openNotification}
+            onReadAll={markAllAsRead}
+          />
+        );
       default:
         return <VueGlobaleSuper setActivePage={setActivePage} data={stats} />;
     }
@@ -224,33 +263,33 @@ const SuperAdminDashboard = () => {
       <aside className="sidebar-dark">
         {/* BRAND */}
         <div className="brand-alt">
-          <Crown size={24} />
-          <div className="v-divider"></div>
-          <div className="brand-text-alt">
-            SMART<span className="weight-800">CLASS</span>
+          <div className="brand-icon-box">
+            <Crown size={18} />
+          </div>
+          <div className="brand-text-block">
+            <span className="brand-title">SmartClass</span>
+            <span className="brand-subtitle">Console d’administration</span>
           </div>
         </div>
 
-        <div className="sidebar-spacer"></div>
-
         {/* NAVIGATION PRINCIPALE */}
         <nav className="nav-list">
-          <div className="nav-group-label">Menu principal</div>
-
+          <div className="nav-group-label">Général</div>
           <div
             className={`nav-item ${activePage === "overview" ? "active" : ""}`}
             onClick={() => goTo("overview")}
           >
             <Globe size={18} />
-            <span>Vue Globale</span>
+            <span className="nav-item-text">Vue globale</span>
           </div>
 
+          <div className="nav-group-label">Établissements</div>
           <div
             className={`nav-item ${activePage === "instituts" ? "active" : ""}`}
             onClick={() => goTo("instituts")}
           >
             <School size={18} />
-            <span>Instituts</span>
+            <span className="nav-item-text">Instituts</span>
           </div>
 
           <div
@@ -258,27 +297,16 @@ const SuperAdminDashboard = () => {
             onClick={() => goTo("admins")}
           >
             <Users size={18} />
-            <span>Admins</span>
+            <span className="nav-item-text">Administrateurs</span>
           </div>
 
-
-          <div
-            className={`nav-item ${activePage === "affectation" ? "active" : ""}`}
-            onClick={() => goTo("affectation")}
-          >
-            <Link2 size={18} />
-            <span>Affectation Devices</span>
-            {stats.devicesNonAffectes > 0 && (
-              <span className="badge-reclamations badge-bronze">{stats.devicesNonAffectes}</span>
-            )}
-          </div>
-          {/* ★ DEVICES IoT */}
+          <div className="nav-group-label">Parc IoT</div>
           <div
             className={`nav-item ${activePage === "devices" ? "active" : ""}`}
             onClick={() => goTo("devices")}
           >
             <Cpu size={18} />
-            <span>Devices IoT</span>
+            <span className="nav-item-text">Devices</span>
             {stats.devicesNonAffectes > 0 && (
               <span
                 className="badge-reclamations badge-bronze"
@@ -288,20 +316,38 @@ const SuperAdminDashboard = () => {
               </span>
             )}
           </div>
-          <div className={`nav-item ${activePage === "ota" ? "active" : ""}`} onClick={() => goTo("ota")}>
+
+          <div
+            className={`nav-item ${activePage === "affectation" ? "active" : ""}`}
+            onClick={() => goTo("affectation")}
+          >
+            <Link2 size={18} />
+            <span className="nav-item-text">Affectations</span>
+          </div>
+
+          <div
+            className={`nav-item ${activePage === "ota" ? "active" : ""}`}
+            onClick={() => goTo("ota")}
+          >
             <Rocket size={18} />
-            <span>Gestion Firmware OTA</span>
+            <span className="nav-item-text">Firmware OTA</span>
           </div>
-          <div className={`nav-item ${activePage === "archives" ? "active" : ""}`} onClick={() => goTo("archives")}>
+
+          <div
+            className={`nav-item ${activePage === "archives" ? "active" : ""}`}
+            onClick={() => goTo("archives")}
+          >
             <Archive size={18} />
-            <span>Devices archivés</span>
+            <span className="nav-item-text">Archivés</span>
           </div>
+
+          <div className="nav-group-label">Support</div>
           <div
             className={`nav-item ${activePage === "reclamations" ? "active" : ""}`}
             onClick={() => goTo("reclamations")}
           >
             <AlertTriangle size={18} />
-            <span>Réclamations</span>
+            <span className="nav-item-text">Réclamations</span>
             {stats.reclamationsOuvertes > 0 && (
               <span className="badge-reclamations">
                 {stats.reclamationsOuvertes}
@@ -312,19 +358,17 @@ const SuperAdminDashboard = () => {
 
         {/* FOOTER SYSTÈME */}
         <div className="sidebar-footer">
-          <div className="nav-group-label">Système</div>
-
           <div
             className="nav-item"
             onClick={() => navigate("/super-admin/configuration")}
           >
             <Settings size={18} />
-            <span>Configuration</span>
+            <span className="nav-item-text">Configuration</span>
           </div>
 
           <div className="nav-item logout" onClick={handleLogout}>
             <LogOut size={18} />
-            <span>Quitter</span>
+            <span className="nav-item-text">Déconnexion</span>
           </div>
         </div>
       </aside>
@@ -337,119 +381,36 @@ const SuperAdminDashboard = () => {
             <Search size={16} />
             <input
               type="text"
-              placeholder={pageConfigs[activePage]?.placeholder || "Recherche..."}
+              placeholder={pageConfigs[activePage]?.placeholder || "Rechercher un institut, un device, un admin…"}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
+            <kbd className="search-kbd">Ctrl K</kbd>
           </div>
 
           <div className="header-profile">
-            {/* HORLOGE */}
+            {/* HORLOGE & INDICATEUR TEMPS RÉEL */}
             <div className="clock-widget">
-              <div className="clock-time">{formatTime(currentTime)}</div>
-              <div className="clock-date">{formatDate(currentTime)}</div>
+              <span className="live-dot" />
+              <span>Temps réel · <span className="clock-time">{formatTime(currentTime).slice(0, 5)}</span></span>
             </div>
 
             <div className="header-divider"></div>
 
             {/* NOTIFICATIONS */}
-            <div className="notification-container">
-              <div
-                className="notification-wrapper"
-                onClick={handleBellClick}
-                title="Notifications"
-              >
-                <Bell size={19} strokeWidth={1.6} />
-
-                {newNotifications > 0 && (
-                  <span className="notification-badge">
-                    {newNotifications}
-                  </span>
-                )}
-              </div>
-
-              {showNotifications && (
-                <div className="notification-panel">
-
-                  <div className="notification-panel-header">
-                    <h3>Notifications</h3>
-
-                    {newNotifications > 0 && (
-                      <span>{newNotifications} nouvelle(s)</span>
-                    )}
-                  </div>
-
-                  {newNotifications === 0 && stats.escalades === 0 ? (
-                    <div className="notification-empty">
-                      Aucune nouvelle notification
-                    </div>
-                  ) : (
-                    <>
-
-                      {stats.escalades > 0 && (
-                        <div
-                          className="notification-item"
-                          onClick={() => {
-                            goTo("devices");
-                            setShowNotifications(false);
-                            setNewNotifications(0);
-                            setStats((p) => ({
-                              ...p,
-                              escalades: 0,
-                            }));
-                          }}
-                        >
-                          <div className="notification-icon">
-                            <AlertTriangle size={18} />
-                          </div>
-
-                          <div className="notification-content">
-                            <strong>Alerte capteur</strong>
-                            <p>
-                              {stats.escalades} alerte(s) capteur
-                              escaladée(s).
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {stats.reclamationsOuvertes > 0 && (
-                        <div
-                          className="notification-item"
-                          onClick={() => {
-                            goTo("reclamations");
-                            setShowNotifications(false);
-                            setNewNotifications(0);
-                          }}
-                        >
-                          <div className="notification-icon">
-                            <AlertTriangle size={18} />
-                          </div>
-
-                          <div className="notification-content">
-                            <strong>Nouvelle réclamation</strong>
-                            <p>
-                              {stats.reclamationsOuvertes} réclamation(s)
-                              en attente.
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+            <NotificationBell
+              notifications={notifications}
+              unreadCount={unreadCount}
+              onOpen={openNotification}
+              onReadAll={markAllAsRead}
+              onSeeAll={() => goTo("notifications")}
+            />
 
             {/* PROFIL */}
             <div className="profile-details">
-              <div className="avatar-container">
-                <div className="avatar-initials">S</div>
-                <div className="status-indicator"></div>
-              </div>
+              <div className="avatar-initials">SA</div>
               <div className="user-meta">
-                <span className="user-status">Super Admin</span>
+                <span className="user-status">Super admin</span>
                 <span className="user-role-tag">Accès total</span>
               </div>
             </div>

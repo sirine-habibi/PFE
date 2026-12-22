@@ -11,10 +11,10 @@ import "./VueGlobaleResponsable.css";
 const API_URL = "http://localhost:3000";
 
 const STAT_CONFIG = [
-    { key: "salles", label: "Salles", icon: <FaDoorOpen />, color: "#3b82f6", page: "salles" },
-    { key: "classes", label: "Classes", icon: <FaLayerGroup />, color: "#d4a015", page: "classes" },
-    { key: "enseignants", label: "Enseignants", icon: <FaUserTie />, color: "#8b5cf6", page: "enseignants" },
-    { key: "etudiants", label: "Étudiants", icon: <FaUserGraduate />, color: "#06b6d4", page: "etudiants" },
+    { key: "salles", label: "Salles", icon: <FaDoorOpen />, color: "#8AA8FF", page: "salles" },
+    { key: "classes", label: "Classes", icon: <FaLayerGroup />, color: "#6B8FF0", page: "classes" },
+    { key: "enseignants", label: "Enseignants", icon: <FaUserTie />, color: "#3B66E0", page: "enseignants" },
+    { key: "etudiants", label: "Étudiants", icon: <FaUserGraduate />, color: "#C3D2FF", page: "etudiants" },
 ];
 
 function VueGlobaleResponsable({ setActivePage }) {
@@ -177,6 +177,7 @@ function VueGlobaleResponsable({ setActivePage }) {
                         <FaBuilding />
                     </div>
                     <div className="resp-vg-hero-text">
+                        <span className="resp-vg-eyebrow">Département</span>
                         <h1>{departementNom}</h1>
                         <p className="resp-vg-hero-sub">
                             {institutNom && <span className="resp-vg-hero-inst">{institutNom}</span>}
@@ -186,9 +187,9 @@ function VueGlobaleResponsable({ setActivePage }) {
                 </div>
 
                 <div className="resp-vg-hero-total">
+                    <span className="resp-vg-eyebrow">Ressources gérées</span>
                     <div className="resp-vg-hero-total-row">
                         <span className="resp-vg-hero-total-value">{totalRessources}</span>
-                        <span className="resp-vg-hero-total-label">ressources gérées</span>
                     </div>
                     {totalRessources > 0 && (
                         <div className="resp-vg-split" aria-hidden="true">
@@ -233,7 +234,9 @@ function VueGlobaleResponsable({ setActivePage }) {
                                 >
                                     <span className="resp-vg-stat-icon">{card.icon}</span>
                                     <span className="resp-vg-stat-body">
-                                        <span className={`resp-vg-stat-value ${value === 0 ? "is-zero" : ""}`}>{value}</span>
+                                        <span className={`resp-vg-stat-value ${value === 0 ? "is-zero" : ""}`}>
+                                            {value}
+                                        </span>
                                         <span className="resp-vg-stat-label">{card.label}</span>
                                     </span>
                                     <span className="resp-vg-stat-go" aria-hidden="true">
@@ -352,7 +355,7 @@ function VueGlobaleResponsable({ setActivePage }) {
                                 {chatOuvert.nom?.charAt(0).toUpperCase()}
                                 <span className={`resp-vg-status-dot ${onlineUsers.includes(chatOuvert.id) ? "online" : ""}`} />
                             </div>
-                            <div>
+                            <div className="resp-vg-chat-title">
                                 <div className="resp-vg-chat-name">{chatOuvert.nom} {chatOuvert.prenom}</div>
                                 <div className={`resp-vg-chat-status ${onlineUsers.includes(chatOuvert.id) ? "online" : ""}`}>
                                     {onlineUsers.includes(chatOuvert.id) ? "En ligne" : "Hors ligne"}

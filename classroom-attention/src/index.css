@@ -1,13 +1,61 @@
+/* ==========================================================================
+   SMARTCLASS — TOKENS v2 · DARK — Palette « Ink & Signal »
+   ========================================================================== */
+:root {
+  /* Surfaces & Paliers de niveau */
+  --sc-base: #0E1116;           /* Fond de page général */
+  --sc-chrome: #12161C;         /* Sidebar & Topbar */
+  --sc-surface: #151A21;        /* Cartes, conteneurs, blocs */
+  --sc-raised: #1B212A;         /* Encarts, survols, modales */
+  --sc-line: #262D38;           /* Bordures standard (1px) */
+  --sc-line-subtle: #1F252E;    /* Séparateurs internes */
+  --sc-line-focus: #343C49;     /* Bordures des inputs / focus */
+
+  /* Textes & Contraste WCAG */
+  --sc-ink-100: #E8EBF0;        /* Titres, valeurs principales (contraste 15:1) */
+  --sc-ink-300: #A3ACBA;        /* Libellés secondaires, descriptions (7.7:1) */
+  --sc-ink-500: #8590A0;        /* Placeholders, labels tertiaires (5.4:1) */
+
+  /* Action & Sélection (Signal Blue) */
+  --sc-signal: #3B66E0;         /* Bouton primaire, action clé */
+  --sc-signal-hover: #4873eb;   /* Survol bouton primaire */
+  --sc-signal-soft: #1A2747;    /* Fond actif (item sidebar, badges doux) */
+  --sc-signal-text: #9DB5FF;    /* Texte actif sur fond doux */
+  --sc-signal-link: #8AA8FF;    /* Liens hypertextes interactifs */
+
+  /* Statuts fonctionnels (Couleur / Fond doux) */
+  --sc-online: #3DBE85;
+  --sc-online-bg: #12291F;
+
+  --sc-warning: #F0A04B;
+  --sc-warning-bg: #2B1F10;
+  --sc-warning-banner-bg: #1E170E;
+  --sc-warning-banner-border: #4A3418;
+  --sc-warning-banner-text: #F3D2A8;
+
+  --sc-critical: #F26B63;
+  --sc-critical-bg: #331716;
+
+  /* Rayons de courbure standardisés */
+  --sc-radius-xs: 4px;          /* Badges, petits tags */
+  --sc-radius-sm: 8px;          /* Boutons, inputs, sélecteurs */
+  --sc-radius-md: 10px;         /* Encarts internes, bannières */
+  --sc-radius-lg: 12px;         /* Cartes principales */
+
+  /* Typographie officielle */
+  --sc-font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sc-font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--sc-font-sans);
+  background-color: var(--sc-base);
+  color: var(--sc-ink-100);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+code, kbd, samp, pre {
+  font-family: var(--sc-font-mono);
 }

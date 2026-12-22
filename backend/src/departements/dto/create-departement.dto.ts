@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsString, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsOptional, IsInt } from 'class-validator';
 
 export class CreateDepartementDto {
   @IsString()
@@ -12,4 +12,9 @@ export class CreateDepartementDto {
   @IsNumber()
   @IsNotEmpty()
   institutId!: number;
+
+
+  @IsOptional()
+  @IsInt()
+  responsableId?: number | null;
 }

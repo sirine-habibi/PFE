@@ -9,6 +9,7 @@ import { NotificationsGateway } from '../etudiants/notifications.gateway';
 import { DevicesService } from './devices.service';
 import { SeuilsService } from './seuils.service';
 import { AlertesService } from './alertes.service';
+import { readFileSync } from 'fs';
 
 const SENSOR_KEY_MAP: Record<string, string> = {
     'temperature': 'temperature',
@@ -71,11 +72,15 @@ export class CapteursService implements OnModuleInit, OnModuleDestroy {
 
         this.logger.log(`Connexion au broker MQTT : ${url}`);
 
+        const caPath = process.env.MQTT_CA_PATH;
+
         this.client = mqtt.connect(url, {
             username,
             password,
             clientId: 'smartclass-backend-' + Math.random().toString(16).slice(2),
             reconnectPeriod: 3000,
+            ...(caPath ? { ca: readFileSync(caPath) } : {}),
+            rejectUnauthorized: process.env.MQTT_REJECT_UNAUTHORIZED !== 'false',
         });
 
         this.client.on('connect', () => {
@@ -93,7 +98,13 @@ export class CapteursService implements OnModuleInit, OnModuleDestroy {
         });
 
         this.client.on('reconnect', () => this.logger.warn('Reconnexion au broker MQTT en cours...'));
-        this.client.on('error', (err) => this.logger.error(`Erreur MQTT : ${err.message}`));
+        this.client.on('error', (err: any) => {
+            const detail =
+                err.message ||
+                err.code ||
+                (err.errors ? err.errors.map((e: any) => e.code || e.message).join(', ') : String(err));
+            this.logger.error(`Erreur MQTT : ${detail} (broker = ${url})`);
+        });
 
         this.client.on('message', (topic, payload) => {
             this.handleMessage(topic, payload.toString()).catch((err) => {

@@ -41,4 +41,10 @@ export class DepartementController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.departementService.remove(id);
   }
+
+
+  @Get('institut/:institutId/responsables')
+  findResponsables(@Param('institutId', ParseIntPipe) institutId: number) {
+    return this.departementService.findResponsablesByInstitut(institutId);
+  }
 }

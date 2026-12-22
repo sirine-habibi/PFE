@@ -5,7 +5,8 @@ import {
     FaEye, FaSort, FaSortUp, FaSortDown, FaFilePdf,
     FaFileExcel, FaFilter, FaCheckCircle, FaClock,
     FaTimesCircle, FaSpinner, FaTag, FaAlignLeft,
-    FaBolt, FaInbox, FaPaperPlane, FaChevronDown
+    FaBolt, FaInbox, FaPaperPlane, FaChevronDown,
+    FaFolderOpen, FaFlag, FaCalendarAlt, FaCommentDots
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import jsPDF from "jspdf";
@@ -16,21 +17,26 @@ import { useSocketContext } from "../../context/SocketContext";
 import "./GestionReclamationsResponsable.css";
 
 const API_URL = "http://localhost:3000";
-const SWAL_DARK = { background: "#1a1d2e", color: "#f1f5f9" };
+
+const SWAL_THEME = {
+    background: "#151A21",
+    color: "#E8EBF0",
+    confirmButtonColor: "#3B66E0",
+};
 
 const STATUT_CONFIG = {
-    ouverte: { label: "En attente", color: "#f59e0b", bg: "rgba(245,158,11,0.12)", border: "rgba(245,158,11,0.25)", icon: <FaClock /> },
-    en_cours: { label: "En cours", color: "#2563eb", bg: "rgba(37,99,235,0.12)", border: "rgba(37,99,235,0.25)", icon: <FaSpinner /> },
-    resolue: { label: "Résolue", color: "#10b981", bg: "rgba(16,185,129,0.12)", border: "rgba(16,185,129,0.25)", icon: <FaCheckCircle /> },
-    rejetee: { label: "Rejetée", color: "#f87171", bg: "rgba(248,113,113,0.12)", border: "rgba(248,113,113,0.25)", icon: <FaTimesCircle /> },
-    transferee: { label: "Transférée au Super Admin", color: "#818cf8", bg: "rgba(129,140,248,0.12)", border: "rgba(129,140,248,0.25)", icon: <FaExclamationTriangle /> },
+    ouverte: { label: "En attente", icon: <FaClock /> },
+    en_cours: { label: "En cours", icon: <FaSpinner /> },
+    resolue: { label: "Résolue", icon: <FaCheckCircle /> },
+    rejetee: { label: "Rejetée", icon: <FaTimesCircle /> },
+    transferee: { label: "Transférée au Super Admin", icon: <FaExclamationTriangle /> },
 };
 
 const PRIORITE_CONFIG = {
-    basse: { label: "Basse", color: "#10b981", bg: "rgba(16,185,129,0.1)" },
-    moyenne: { label: "Moyenne", color: "#2563eb", bg: "rgba(37,99,235,0.1)" },
-    haute: { label: "Haute", color: "#f59e0b", bg: "rgba(245,158,11,0.1)" },
-    urgente: { label: "Urgente", color: "#f87171", bg: "rgba(248,113,113,0.1)" },
+    basse: { label: "Basse", color: "#8590A0" },
+    moyenne: { label: "Moyenne", color: "#A3ACBA" },
+    haute: { label: "Haute", color: "#F0A04B" },
+    urgente: { label: "Urgente", color: "#F26B63" },
 };
 
 const CATEGORIES = ["technique", "compte", "materiel", "autre"];
@@ -40,7 +46,7 @@ const INITIAL_FORM = {
     titre: "", description: "", categorie: "technique", priorite: "moyenne",
 };
 
-function CustomSelect({ value, onChange, options, icon: Icon, className = "" }) {
+function CustomSelect({ value, onChange, options, icon: Icon, className = "", ariaLabel }) {
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
     const current = options.find((o) => o.value === value);
@@ -55,41 +61,65 @@ function CustomSelect({ value, onChange, options, icon: Icon, className = "" }) 
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    const choisir = (val) => {
+        onChange(val);
+        setOpen(false);
+    };
+
     return (
-        <div className={`rec-select-wrapper ${className}`} ref={ref}>
+        <div
+            className={`rec-select ${className}`}
+            ref={ref}
+            onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+        >
             <button
                 type="button"
                 className={`rec-select-trigger ${open ? "open" : ""}`}
                 onClick={() => setOpen((o) => !o)}
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                aria-label={ariaLabel}
             >
-                {Icon && <Icon className="rec-select-icon" />}
+                {Icon && <Icon className="rec-select-icon" aria-hidden="true" />}
                 <span className="rec-select-value">
                     {current?.label || "Sélectionner"}
                 </span>
-                <FaChevronDown className={`rec-select-chevron ${open ? "rotated" : ""}`} />
+                <FaChevronDown
+                    aria-hidden="true"
+                    className={`rec-select-chevron ${open ? "rotated" : ""}`}
+                />
             </button>
+
             <AnimatePresence>
                 {open && (
                     <motion.ul
                         className="rec-select-list"
-                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        role="listbox"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.15 }}
                     >
                         {options.map((o) => (
                             <li
                                 key={o.value}
+                                role="option"
+                                aria-selected={o.value === value}
+                                tabIndex={0}
                                 className={`rec-select-option ${o.value === value ? "active" : ""}`}
-                                onClick={() => {
-                                    onChange(o.value);
-                                    setOpen(false);
+                                onClick={() => choisir(o.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        choisir(o.value);
+                                    }
                                 }}
                             >
                                 {o.color && (
                                     <span
                                         className="rec-select-dot"
                                         style={{ background: o.color }}
+                                        aria-hidden="true"
                                     />
                                 )}
                                 {o.label}
@@ -132,9 +162,10 @@ export default function GestionReclamationsResponsable() {
         } catch (err) {
             console.error(err);
             Swal.fire({
-                icon: "error", title: "Erreur de chargement",
+                ...SWAL_THEME,
+                icon: "error",
+                title: "Erreur de chargement",
                 text: "Impossible de charger vos réclamations.",
-                ...SWAL_DARK, confirmButtonColor: "#2563eb",
             });
         } finally {
             setLoading(false);
@@ -174,10 +205,12 @@ export default function GestionReclamationsResponsable() {
                 headers: { Authorization: `Bearer ${token}` },
             });
             Swal.fire({
-                icon: "success", title: "Réclamation envoyée !",
+                ...SWAL_THEME,
+                icon: "success",
+                title: "Réclamation envoyée !",
                 text: "Votre réclamation a été transmise à l'administrateur.",
-                ...SWAL_DARK, confirmButtonColor: "#2563eb",
-                timer: 2500, timerProgressBar: true,
+                timer: 2500,
+                timerProgressBar: true,
             });
             closeFormModal();
             fetchData();
@@ -207,11 +240,27 @@ export default function GestionReclamationsResponsable() {
     };
 
     const getSortIcon = (key) => {
-        if (sortConfig.key !== key) return <FaSort className="rec-sort-icon" />;
+        if (sortConfig.key !== key) return <FaSort className="rec-sort-icon" aria-hidden="true" />;
         return sortConfig.direction === "asc"
-            ? <FaSortUp className="rec-sort-icon active" />
-            : <FaSortDown className="rec-sort-icon active" />;
+            ? <FaSortUp className="rec-sort-icon active" aria-hidden="true" />
+            : <FaSortDown className="rec-sort-icon active" aria-hidden="true" />;
     };
+
+    const renderSortableTh = (key, label) => (
+        <th
+            scope="col"
+            aria-sort={
+                sortConfig.key === key
+                    ? sortConfig.direction === "asc" ? "ascending" : "descending"
+                    : "none"
+            }
+        >
+            <button type="button" className="rec-th-btn" onClick={() => requestSort(key)}>
+                {label}
+                {getSortIcon(key)}
+            </button>
+        </th>
+    );
 
     const processed = useMemo(() => {
         let data = [...reclamations];
@@ -261,7 +310,7 @@ export default function GestionReclamationsResponsable() {
                 new Date(r.createdAt).toLocaleDateString("fr-FR"),
             ]),
             startY: 30,
-            headStyles: { fillColor: [37, 99, 235] },
+            headStyles: { fillColor: [59, 102, 224] },
         });
         doc.save("Reclamations.pdf");
     };
@@ -282,55 +331,78 @@ export default function GestionReclamationsResponsable() {
         XLSX.writeFile(wb, "Reclamations.xlsx");
     };
 
+    const renderPriorite = (priorite) => {
+        const cle = PRIORITE_CONFIG[priorite] ? priorite : "moyenne";
+        return (
+            <span className={`rec-priority rec-priority--${cle}`}>
+                <span className="rec-signal" aria-hidden="true">
+                    <i /><i /><i /><i />
+                </span>
+                {PRIORITE_CONFIG[cle].label}
+            </span>
+        );
+    };
+
     return (
         <div className="rec-page">
-            <div className="rec-stats-row">
-                {[
-                    { label: "Total", value: stats.total, color: "#2563eb", key: "tous" },
-                    { label: "En attente", value: stats.ouverte, color: "#f59e0b", key: "ouverte" },
-                    { label: "En cours", value: stats.en_cours, color: "#2563eb", key: "en_cours" },
-                    { label: "Résolues", value: stats.resolue, color: "#10b981", key: "resolue" },
-                    { label: "Rejetées", value: stats.rejetee, color: "#f87171", key: "rejetee" },
-                ].map((s) => (
-                    <motion.div
-                        key={s.key}
-                        className={`rec-stat-card ${filterStatut === s.key ? "active" : ""}`}
-                        onClick={() => { setFilterStatut(s.key); setCurrentPage(1); }}
-                        whileHover={{ translateY: -3 }}
-                        style={filterStatut === s.key
-                            ? { borderColor: s.color, boxShadow: `0 0 16px ${s.color}22` }
-                            : {}
-                        }
-                    >
-                        <div className="rec-stat-value" style={{ color: s.color }}>{s.value}</div>
-                        <div className="rec-stat-label">{s.label}</div>
-                    </motion.div>
-                ))}
-            </div>
 
-            <div className="rec-controls">
-                <div className="rec-search-wrapper">
-                    <FaSearch className="rec-search-icon" />
+            {/* FILTRES PAR STATUT */}
+            <section className="rec-stats" aria-label="Filtrer par statut">
+                {[
+                    { label: "Total", value: stats.total, key: "tous" },
+                    { label: "En attente", value: stats.ouverte, key: "ouverte" },
+                    { label: "En cours", value: stats.en_cours, key: "en_cours" },
+                    { label: "Résolues", value: stats.resolue, key: "resolue" },
+                    { label: "Rejetées", value: stats.rejetee, key: "rejetee" },
+                ].map((s) => {
+                    const actif = filterStatut === s.key;
+                    return (
+                        <motion.button
+                            type="button"
+                            key={s.key}
+                            className={`rec-stat rec-stat--${s.key} ${actif ? "active" : ""}`}
+                            onClick={() => { setFilterStatut(s.key); setCurrentPage(1); }}
+                            aria-pressed={actif}
+                            whileHover={{ y: -2 }}
+                            transition={{ duration: 0.18 }}
+                        >
+                            <span className="rec-stat-value">{s.value}</span>
+                            <span className="rec-stat-label">{s.label}</span>
+                        </motion.button>
+                    );
+                })}
+            </section>
+
+            {/* BARRE D'OUTILS */}
+            <section className="rec-controls">
+                <div className="rec-search" role="search">
+                    <FaSearch className="rec-search-icon" aria-hidden="true" />
                     <input
                         type="text"
+                        aria-label="Rechercher une réclamation"
                         placeholder="Rechercher une réclamation..."
                         value={searchTerm}
                         onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                        className="rec-search-input"
                     />
                     {searchTerm && (
-                        <button className="rec-search-clear-btn" onClick={() => setSearchTerm("")}>
-                            <FaTimes />
+                        <button
+                            type="button"
+                            className="rec-search-clear"
+                            onClick={() => setSearchTerm("")}
+                            aria-label="Effacer la recherche"
+                        >
+                            <FaTimes aria-hidden="true" />
                         </button>
                     )}
                 </div>
 
-                <div className="rec-actions-group">
+                <div className="rec-toolbar">
                     <CustomSelect
                         icon={FaFilter}
+                        ariaLabel="Filtrer par priorité"
                         value={filterPriorite}
                         onChange={(val) => { setFilterPriorite(val); setCurrentPage(1); }}
-                        className="rec-select-priorite"
+                        className="rec-select--filter"
                         options={[
                             { value: "tous", label: "Toutes priorités" },
                             ...PRIORITES.map((p) => ({
@@ -341,173 +413,220 @@ export default function GestionReclamationsResponsable() {
                         ]}
                     />
 
-                    <button className="rec-btn-add" onClick={() => setShowFormModal(true)}>
-                        <FaPlus /> <span>Signaler un problème</span>
+                    <button type="button" className="rec-btn-primary" onClick={() => setShowFormModal(true)}>
+                        <FaPlus aria-hidden="true" />
+                        <span>Signaler un problème</span>
                     </button>
-                    <button className="rec-export-btn pdf" onClick={exportPDF} disabled={processed.length === 0}>
-                        <FaFilePdf /> <span>PDF</span>
+
+                    <button
+                        type="button"
+                        className="rec-btn-ghost"
+                        onClick={exportPDF}
+                        disabled={processed.length === 0}
+                    >
+                        <FaFilePdf aria-hidden="true" />
+                        <span>PDF</span>
                     </button>
-                    <button className="rec-export-btn excel" onClick={exportExcel} disabled={processed.length === 0}>
-                        <FaFileExcel /> <span>Excel</span>
+
+                    <button
+                        type="button"
+                        className="rec-btn-ghost"
+                        onClick={exportExcel}
+                        disabled={processed.length === 0}
+                    >
+                        <FaFileExcel aria-hidden="true" />
+                        <span>Excel</span>
                     </button>
                 </div>
-            </div>
+            </section>
 
-            <div className="rec-table-wrapper">
-                <table className="rec-table">
-                    <thead>
-                        <tr>
-                            <th onClick={() => requestSort("titre")} className="rec-th-sort">
-                                Titre {getSortIcon("titre")}
-                            </th>
-                            <th onClick={() => requestSort("categorie")} className="rec-th-sort">
-                                Catégorie {getSortIcon("categorie")}
-                            </th>
-                            <th onClick={() => requestSort("priorite")} className="rec-th-sort">
-                                Priorité {getSortIcon("priorite")}
-                            </th>
-                            <th onClick={() => requestSort("statut")} className="rec-th-sort">
-                                Statut {getSortIcon("statut")}
-                            </th>
-                            <th onClick={() => requestSort("createdAt")} className="rec-th-sort">
-                                Date {getSortIcon("createdAt")}
-                            </th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {loading ? (
-                            [...Array(3)].map((_, i) => (
-                                <tr key={i} className="rec-skeleton-row">
-                                    <td><div className="rec-skeleton-cell user-skeleton" /></td>
-                                    <td><div className="rec-skeleton-cell short" /></td>
-                                    <td><div className="rec-skeleton-cell short" /></td>
-                                    <td><div className="rec-skeleton-cell short" /></td>
-                                    <td><div className="rec-skeleton-cell short" /></td>
-                                    <td><div className="rec-skeleton-cell actions-skeleton" /></td>
-                                </tr>
-                            ))
-                        ) : paginated.length === 0 ? (
+            {/* TABLEAU */}
+            <section className="rec-table-card">
+                <div className="rec-table-scroll">
+                    <table className="rec-table" aria-busy={loading}>
+                        <thead>
                             <tr>
-                                <td colSpan="6" className="rec-empty-state">
-                                    <div className="rec-empty-inner">
-                                        <FaInbox className="rec-empty-icon" />
-                                        <p>{searchTerm || filterStatut !== "tous"
-                                            ? "Aucune réclamation ne correspond à vos filtres"
-                                            : "Aucune réclamation envoyée pour le moment"
-                                        }</p>
-                                        {!searchTerm && filterStatut === "tous" && (
-                                            <button className="rec-btn-add" onClick={() => setShowFormModal(true)}>
-                                                <FaPlus /> Signaler un problème
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
+                                {renderSortableTh("titre", "Titre")}
+                                {renderSortableTh("categorie", "Catégorie")}
+                                {renderSortableTh("priorite", "Priorité")}
+                                {renderSortableTh("statut", "Statut")}
+                                {renderSortableTh("createdAt", "Date")}
+                                <th scope="col">Actions</th>
                             </tr>
-                        ) : (
-                            <AnimatePresence>
-                                {paginated.map((rec) => {
-                                    const sc = STATUT_CONFIG[rec.statut] || STATUT_CONFIG.ouverte;
-                                    const pc = PRIORITE_CONFIG[rec.priorite] || PRIORITE_CONFIG.moyenne;
-                                    return (
-                                        <motion.tr
-                                            key={rec.id}
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            exit={{ opacity: 0 }}
-                                        >
-                                            <td>
-                                                <div className="rec-user-cell">
-                                                    <div className="rec-avatar">
-                                                        <FaExclamationTriangle />
-                                                    </div>
-                                                    <div className="rec-user-info">
-                                                        <span className="rec-user-name">{rec.titre}</span>
-                                                        <span className="rec-user-sub">
+                        </thead>
+
+                        <tbody>
+                            {loading ? (
+                                [...Array(3)].map((_, i) => (
+                                    <tr key={i} className="rec-skeleton-row">
+                                        <td><div className="rec-skeleton rec-skeleton--title" /></td>
+                                        <td><div className="rec-skeleton rec-skeleton--short" /></td>
+                                        <td><div className="rec-skeleton rec-skeleton--short" /></td>
+                                        <td><div className="rec-skeleton rec-skeleton--short" /></td>
+                                        <td><div className="rec-skeleton rec-skeleton--short" /></td>
+                                        <td><div className="rec-skeleton rec-skeleton--icon" /></td>
+                                    </tr>
+                                ))
+                            ) : paginated.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className="rec-empty-cell">
+                                        <div className="rec-empty">
+                                            <FaInbox aria-hidden="true" />
+                                            <p>
+                                                {searchTerm || filterStatut !== "tous"
+                                                    ? "Aucune réclamation ne correspond à vos filtres"
+                                                    : "Aucune réclamation envoyée pour le moment"
+                                                }
+                                            </p>
+                                            {!searchTerm && filterStatut === "tous" && (
+                                                <button
+                                                    type="button"
+                                                    className="rec-btn-primary"
+                                                    onClick={() => setShowFormModal(true)}
+                                                >
+                                                    <FaPlus aria-hidden="true" />
+                                                    Signaler un problème
+                                                </button>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : (
+                                <AnimatePresence>
+                                    {paginated.map((rec) => {
+                                        const statutKey = STATUT_CONFIG[rec.statut] ? rec.statut : "ouverte";
+                                        const sc = STATUT_CONFIG[statutKey];
+                                        return (
+                                            <motion.tr
+                                                key={rec.id}
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: 1 }}
+                                                exit={{ opacity: 0 }}
+                                            >
+                                                <td>
+                                                    <div className="rec-title-cell">
+                                                        <span className="rec-title">{rec.titre}</span>
+                                                        <span className="rec-description">
                                                             {rec.description.length > 45
                                                                 ? rec.description.substring(0, 45) + "…"
                                                                 : rec.description}
                                                         </span>
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span className="rec-categorie-tag">{rec.categorie}</span>
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className="rec-priorite-badge"
-                                                    style={{ color: pc.color, background: pc.bg }}
-                                                >
-                                                    <FaBolt size={9} /> {pc.label}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className="rec-statut-badge"
-                                                    style={{
-                                                        color: sc.color,
-                                                        background: sc.bg,
-                                                        borderColor: sc.border,
-                                                    }}
-                                                >
-                                                    {sc.icon} {sc.label}
-                                                </span>
-                                            </td>
-                                            <td className="rec-date-td">
-                                                {new Date(rec.createdAt).toLocaleDateString("fr-FR")}
-                                            </td>
-                                            <td className="rec-td-actions">
-                                                <button
-                                                    className="rec-action-btn view"
-                                                    onClick={() => viewDetails(rec)}
-                                                    title="Voir détails"
-                                                >
-                                                    <FaEye />
-                                                </button>
-                                            </td>
-                                        </motion.tr>
-                                    );
-                                })}
-                            </AnimatePresence>
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                                                </td>
 
+                                                <td>
+                                                    <span className="rec-tag">{rec.categorie}</span>
+                                                </td>
+
+                                                <td>
+                                                    {renderPriorite(rec.priorite)}
+                                                </td>
+
+                                                <td>
+                                                    <span className={`rec-status rec-status--${statutKey}`}>
+                                                        {sc.icon}
+                                                        {sc.label}
+                                                    </span>
+                                                </td>
+
+                                                <td className="rec-date">
+                                                    {new Date(rec.createdAt).toLocaleDateString("fr-FR")}
+                                                </td>
+
+                                                <td className="rec-td-actions">
+                                                    <button
+                                                        type="button"
+                                                        className="rec-icon-btn"
+                                                        onClick={() => viewDetails(rec)}
+                                                        title="Voir détails"
+                                                        aria-label="Voir détails"
+                                                    >
+                                                        <FaEye aria-hidden="true" />
+                                                    </button>
+                                                </td>
+                                            </motion.tr>
+                                        );
+                                    })}
+                                </AnimatePresence>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {/* PAGINATION */}
             {!loading && totalPages > 1 && (
-                <div className="rec-pagination">
+                <nav className="rec-pagination" aria-label="Pagination">
                     <span className="rec-pagination-info">
                         {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
                         {Math.min(currentPage * ITEMS_PER_PAGE, processed.length)} sur {processed.length}
                     </span>
+
                     <div className="rec-pagination-controls">
-                        <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1} className="rec-page-arrow">«</button>
-                        <button onClick={() => setCurrentPage(currentPage - 1)} disabled={currentPage === 1} className="rec-page-arrow">&lt;</button>
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage(1)}
+                            disabled={currentPage === 1}
+                            className="rec-page-btn"
+                            aria-label="Première page"
+                        >
+                            «
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage(currentPage - 1)}
+                            disabled={currentPage === 1}
+                            className="rec-page-btn"
+                            aria-label="Page précédente"
+                        >
+                            &lt;
+                        </button>
+
                         <div className="rec-page-numbers">
                             {[...Array(totalPages)].map((_, i) => {
                                 const page = i + 1;
                                 const show = page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1;
                                 const dots = Math.abs(page - currentPage) === 2 && page !== 1 && page !== totalPages;
-                                if (dots) return <span key={i} className="rec-page-dots">…</span>;
+                                if (dots) return <span key={i} className="rec-page-dots" aria-hidden="true">…</span>;
                                 if (!show) return null;
+                                const actif = currentPage === page;
                                 return (
                                     <button
+                                        type="button"
                                         key={i}
                                         onClick={() => setCurrentPage(page)}
-                                        className={`rec-page-item ${currentPage === page ? "active" : ""}`}
+                                        className={`rec-page-btn ${actif ? "active" : ""}`}
+                                        aria-current={actif ? "page" : undefined}
                                     >
                                         {page}
                                     </button>
                                 );
                             })}
                         </div>
-                        <button onClick={() => setCurrentPage(currentPage + 1)} disabled={currentPage === totalPages} className="rec-page-arrow">&gt;</button>
-                        <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages} className="rec-page-arrow">»</button>
+
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                            className="rec-page-btn"
+                            aria-label="Page suivante"
+                        >
+                            &gt;
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage(totalPages)}
+                            disabled={currentPage === totalPages}
+                            className="rec-page-btn"
+                            aria-label="Dernière page"
+                        >
+                            »
+                        </button>
                     </div>
-                </div>
+                </nav>
             )}
 
+            {/* MODALE FORMULAIRE */}
             <AnimatePresence>
                 {showFormModal && (
                     <motion.div
@@ -518,31 +637,40 @@ export default function GestionReclamationsResponsable() {
                         onClick={closeFormModal}
                     >
                         <motion.div
-                            className="rec-modal rec-glass"
-                            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                            className="rec-modal"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="rec-form-titre"
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 30, scale: 0.96 }}
-                            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                            transition={{ duration: 0.2 }}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="rec-modal-header">
-                                <div className="rec-modal-title">
-                                    <div className="rec-modal-title-icon">
+                            <header className="rec-modal-header">
+                                <div className="rec-modal-heading">
+                                    <span className="rec-modal-icon" aria-hidden="true">
                                         <FaExclamationTriangle />
-                                    </div>
-                                    <h3>Signaler un problème à l'administrateur</h3>
+                                    </span>
+                                    <h3 id="rec-form-titre">Signaler un problème à l'administrateur</h3>
                                 </div>
-                                <button className="rec-modal-close" onClick={closeFormModal}>
-                                    <FaTimes />
+                                <button
+                                    type="button"
+                                    className="rec-modal-close"
+                                    onClick={closeFormModal}
+                                    aria-label="Fermer"
+                                >
+                                    <FaTimes aria-hidden="true" />
                                 </button>
-                            </div>
+                            </header>
 
                             <form onSubmit={handleSubmit} className="rec-form">
                                 <div className="rec-field">
-                                    <label>Titre *</label>
-                                    <div className="rec-input-wrap">
-                                        <FaTag className="rec-field-icon" />
+                                    <label htmlFor="rec-titre">Titre *</label>
+                                    <div className="rec-input">
+                                        <FaTag className="rec-input-icon" aria-hidden="true" />
                                         <input
+                                            id="rec-titre"
                                             type="text"
                                             placeholder="Ex : Salle B302 en désordre"
                                             value={form.titre}
@@ -555,25 +683,28 @@ export default function GestionReclamationsResponsable() {
 
                                 <div className="rec-form-row">
                                     <div className="rec-field">
-                                        <label>Catégorie</label>
+                                        <span className="rec-label">Catégorie</span>
                                         <CustomSelect
-                                            icon={FaFilter}
+                                            icon={FaFolderOpen}
+                                            ariaLabel="Catégorie"
                                             value={form.categorie}
                                             onChange={(val) => setForm({ ...form, categorie: val })}
-                                            className="rec-select-priorite"
+                                            className="rec-select--field"
                                             options={CATEGORIES.map((c) => ({
                                                 value: c,
                                                 label: c.charAt(0).toUpperCase() + c.slice(1),
                                             }))}
                                         />
                                     </div>
+
                                     <div className="rec-field">
-                                        <label>Priorité</label>
+                                        <span className="rec-label">Priorité</span>
                                         <CustomSelect
                                             icon={FaBolt}
+                                            ariaLabel="Priorité"
                                             value={form.priorite}
                                             onChange={(val) => setForm({ ...form, priorite: val })}
-                                            className="rec-select-priorite"
+                                            className="rec-select--field"
                                             options={PRIORITES.map((p) => ({
                                                 value: p,
                                                 label: PRIORITE_CONFIG[p].label,
@@ -584,10 +715,11 @@ export default function GestionReclamationsResponsable() {
                                 </div>
 
                                 <div className="rec-field">
-                                    <label>Description *</label>
-                                    <div className="rec-textarea-wrap">
-                                        <FaAlignLeft className="rec-textarea-icon" />
+                                    <label htmlFor="rec-description">Description *</label>
+                                    <div className="rec-input rec-input--multi">
+                                        <FaAlignLeft className="rec-input-icon" aria-hidden="true" />
                                         <textarea
+                                            id="rec-description"
                                             className="rec-textarea"
                                             placeholder="Décrivez le problème en détail (min. 10 caractères)..."
                                             value={form.description}
@@ -598,16 +730,21 @@ export default function GestionReclamationsResponsable() {
                                     </div>
                                 </div>
 
-                                {formError && <div className="rec-error-msg">⚠️ {formError}</div>}
+                                {formError && (
+                                    <div className="rec-error" role="alert">
+                                        <FaExclamationTriangle aria-hidden="true" />
+                                        <span>{formError}</span>
+                                    </div>
+                                )}
 
                                 <div className="rec-form-actions">
-                                    <button type="button" className="rec-btn-cancel" onClick={closeFormModal}>
+                                    <button type="button" className="rec-btn-ghost" onClick={closeFormModal}>
                                         Annuler
                                     </button>
-                                    <button type="submit" className="rec-btn-submit" disabled={submitting}>
+                                    <button type="submit" className="rec-btn-primary" disabled={submitting}>
                                         {submitting
-                                            ? <><span className="rec-btn-spinner" /> Envoi en cours...</>
-                                            : <><FaPaperPlane size={12} /> Envoyer la réclamation</>
+                                            ? <><span className="rec-spinner" aria-hidden="true" /> Envoi en cours...</>
+                                            : <><FaPaperPlane aria-hidden="true" /> Envoyer la réclamation</>
                                         }
                                     </button>
                                 </div>
@@ -617,6 +754,7 @@ export default function GestionReclamationsResponsable() {
                 )}
             </AnimatePresence>
 
+            {/* MODALE DÉTAIL */}
             <AnimatePresence>
                 {showDetailModal && selectedRec && (
                     <motion.div
@@ -627,81 +765,102 @@ export default function GestionReclamationsResponsable() {
                         onClick={() => setShowDetailModal(false)}
                     >
                         <motion.div
-                            className="rec-modal rec-glass"
-                            initial={{ opacity: 0, y: 30, scale: 0.96 }}
+                            className="rec-modal"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="rec-detail-titre"
+                            initial={{ opacity: 0, y: 16, scale: 0.98 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 30, scale: 0.96 }}
-                            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                            transition={{ duration: 0.2 }}
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="rec-modal-header">
-                                <div className="rec-modal-title">
-                                    <div className="rec-modal-title-icon">
+                            <header className="rec-modal-header">
+                                <div className="rec-modal-heading">
+                                    <span className="rec-modal-icon" aria-hidden="true">
                                         <FaEye />
-                                    </div>
-                                    <h3>Détail de la réclamation</h3>
-                                </div>
-                                <button className="rec-modal-close" onClick={() => setShowDetailModal(false)}>
-                                    <FaTimes />
-                                </button>
-                            </div>
-
-                            <div className="rec-details-body">
-                                <div className="rec-details-identity">
-                                    <div className="rec-details-avatar">
-                                        <FaExclamationTriangle />
-                                    </div>
-                                    <h4>{selectedRec.titre}</h4>
-                                    <span className="rec-details-tag">
-                                        #{selectedRec.id}
                                     </span>
+                                    <h3 id="rec-detail-titre">Détail de la réclamation</h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="rec-modal-close"
+                                    onClick={() => setShowDetailModal(false)}
+                                    aria-label="Fermer"
+                                >
+                                    <FaTimes aria-hidden="true" />
+                                </button>
+                            </header>
+
+                            <div className="rec-details">
+                                <div className="rec-details-identity">
+                                    <h4>{selectedRec.titre}</h4>
+                                    <span className="rec-details-id">#{selectedRec.id}</span>
                                 </div>
 
                                 <div className="rec-details-grid">
-                                    <div className="rec-details-card">
-                                        <span className="rec-details-label">🗂️ Catégorie</span>
-                                        <span className="rec-details-value">
+                                    <div className="rec-detail">
+                                        <span className="rec-detail-label">
+                                            <FaFolderOpen aria-hidden="true" />
+                                            Catégorie
+                                        </span>
+                                        <span className="rec-detail-value">
                                             {selectedRec.categorie.charAt(0).toUpperCase() + selectedRec.categorie.slice(1)}
                                         </span>
                                     </div>
-                                    <div className="rec-details-card">
-                                        <span className="rec-details-label">⚡ Priorité</span>
-                                        <span
-                                            className="rec-details-value"
-                                            style={{ color: PRIORITE_CONFIG[selectedRec.priorite]?.color }}
-                                        >
-                                            {PRIORITE_CONFIG[selectedRec.priorite]?.label || selectedRec.priorite}
+
+                                    <div className="rec-detail">
+                                        <span className="rec-detail-label">
+                                            <FaBolt aria-hidden="true" />
+                                            Priorité
+                                        </span>
+                                        <span className="rec-detail-value">
+                                            {renderPriorite(selectedRec.priorite)}
                                         </span>
                                     </div>
-                                    <div className="rec-details-card">
-                                        <span className="rec-details-label">📌 Statut</span>
-                                        <span
-                                            className="rec-statut-badge"
-                                            style={{
-                                                color: STATUT_CONFIG[selectedRec.statut]?.color,
-                                                background: STATUT_CONFIG[selectedRec.statut]?.bg,
-                                                borderColor: STATUT_CONFIG[selectedRec.statut]?.border,
-                                            }}
-                                        >
-                                            {STATUT_CONFIG[selectedRec.statut]?.icon}
-                                            {STATUT_CONFIG[selectedRec.statut]?.label}
+
+                                    <div className="rec-detail">
+                                        <span className="rec-detail-label">
+                                            <FaFlag aria-hidden="true" />
+                                            Statut
+                                        </span>
+                                        <span className="rec-detail-value">
+                                            <span className={`rec-status rec-status--${selectedRec.statut}`}>
+                                                {STATUT_CONFIG[selectedRec.statut]?.icon}
+                                                {STATUT_CONFIG[selectedRec.statut]?.label}
+                                            </span>
                                         </span>
                                     </div>
-                                    <div className="rec-details-card">
-                                        <span className="rec-details-label">📅 Date</span>
-                                        <span className="rec-details-value">
+
+                                    <div className="rec-detail">
+                                        <span className="rec-detail-label">
+                                            <FaCalendarAlt aria-hidden="true" />
+                                            Date
+                                        </span>
+                                        <span className="rec-detail-value">
                                             {new Date(selectedRec.createdAt).toLocaleDateString("fr-FR")}
                                         </span>
                                     </div>
-                                    <div className="rec-details-card full-width">
-                                        <span className="rec-details-label">📝 Description</span>
-                                        <span className="rec-details-value">{selectedRec.description}</span>
+
+                                    <div className="rec-detail rec-detail--full">
+                                        <span className="rec-detail-label">
+                                            <FaAlignLeft aria-hidden="true" />
+                                            Description
+                                        </span>
+                                        <span className="rec-detail-value rec-detail-text">
+                                            {selectedRec.description}
+                                        </span>
                                     </div>
 
                                     {selectedRec.reponseAdmin && (
-                                        <div className="rec-details-card full-width rec-reponse-card">
-                                            <span className="rec-details-label">💬 Réponse de l'administrateur</span>
-                                            <span className="rec-details-value">{selectedRec.reponseAdmin}</span>
+                                        <div className="rec-detail rec-detail--full rec-detail--reponse">
+                                            <span className="rec-detail-label">
+                                                <FaCommentDots aria-hidden="true" />
+                                                Réponse de l'administrateur
+                                            </span>
+                                            <span className="rec-detail-value rec-detail-text">
+                                                {selectedRec.reponseAdmin}
+                                            </span>
                                         </div>
                                     )}
                                 </div>

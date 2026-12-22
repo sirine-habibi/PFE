@@ -58,6 +58,7 @@ const DetailsInstitut = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showCamerasModal, setShowCamerasModal] = useState(false);
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [editFormData, setEditFormData] = useState({
@@ -192,7 +193,7 @@ const DetailsInstitut = () => {
       // 3. Vérifier que le changement a réellement été enregistré
       if (
         !updatedAdmin ||
-        updatedAdmin.isBlocked !== response.data.newStatus
+        Boolean(updatedAdmin.isBlocked) !== newStatus
       ) {
         throw new Error(
           "Le nouveau statut n'a pas été confirmé par le serveur."
@@ -336,6 +337,17 @@ const DetailsInstitut = () => {
       });
     }
   };
+
+
+  const openCamerasModal = async () => {
+    setShowCamerasModal(true);
+    try {
+      const res = await axios.get(`http://localhost:3000/cameras/institut/${id}`, getAuthHeader());
+      setCameras(res.data);
+    } catch (err) {
+      console.warn("Impossible d'actualiser les caméras", err);
+    }
+  };
   return (
     <div className="details-institut-page">
       {/* ═══ HEADER ═══ */}
@@ -428,7 +440,7 @@ const DetailsInstitut = () => {
             <p>Salles</p>
           </div>
         </div>
-        <div className="stat-card stat-cameras">
+        <div className="stat-card stat-cameras" onClick={openCamerasModal} style={{ cursor: "pointer" }}>
           <div className="stat-icon">
             <Camera size={22} />
           </div>
@@ -844,6 +856,76 @@ const DetailsInstitut = () => {
           </div>
         )}
       </div>
+      {showCamerasModal && (
+        <div className="modal-overlay" onClick={() => setShowCamerasModal(false)}>
+          <div className="modal-card cameras-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-icon-frame"><Camera size={22} /></div>
+              <div>
+                <h2>Caméras de l'institut</h2>
+                <p>État des caméras et des nœuds IoT</p>
+              </div>
+              <button className="btn-close-modal" onClick={() => setShowCamerasModal(false)}>×</button>
+            </div>
+
+            <div className="cam-summary">
+              <div className="cam-kpi">
+                <strong>{cameras.length}</strong><span>Total</span>
+              </div>
+              <div className="cam-kpi ok">
+                <strong>{cameras.filter((c) => c.etat !== "panne").length}</strong><span>Fonctionnelles</span>
+              </div>
+              <div className="cam-kpi ko">
+                <strong>{cameras.filter((c) => c.etat === "panne").length}</strong><span>En panne</span>
+              </div>
+              <div className="cam-kpi iot">
+                <strong>{cameras.filter((c) => c.noeudIot).length}</strong><span>Avec nœud IoT</span>
+              </div>
+            </div>
+
+            {cameras.length === 0 ? (
+              <div className="cameras-empty">
+                <Camera size={36} />
+                <p>Aucune caméra dans cet institut.</p>
+              </div>
+            ) : (
+              <ul className="cam-list">
+                {cameras.map((cam) => {
+                  const enPanne = cam.etat === "panne";
+                  const node = cam.noeudIot;
+                  return (
+                    <li key={cam.id} className={`cam-item ${enPanne ? "ko" : "ok"}`}>
+                      <div className="cam-item-icon"><Camera size={18} /></div>
+
+                      <div className="cam-item-info">
+                        <h4>{cam.nom}</h4>
+                        <p>
+                          <span className="cam-type">{cam.type}</span>
+                          <DoorOpen size={12} /> {cam.salle?.nom || "Non affectée"}
+                        </p>
+                      </div>
+
+                      <div className="cam-item-status">
+                        <span className={`cam-badge ${enPanne ? "ko" : "ok"}`}>
+                          <i /> {enPanne ? "En panne" : "Fonctionnelle"}
+                        </span>
+                        {node ? (
+                          <span className={`cam-badge ${node.status === "online" ? "iot" : "off"}`}>
+                            <i /> {node.deviceId} · {node.status === "online" ? "En ligne" : "Hors ligne"}
+                            {!node.actif && " · En pause"}
+                          </span>
+                        ) : (
+                          <span className="cam-badge none">Sans nœud IoT</span>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

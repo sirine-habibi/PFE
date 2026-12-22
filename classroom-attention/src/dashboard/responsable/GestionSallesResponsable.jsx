@@ -3,18 +3,22 @@ import {
     FaSchool, FaUsers, FaLayerGroup, FaVideo, FaInfoCircle,
     FaSearch, FaEdit, FaTrash, FaSort, FaSortUp, FaSortDown,
     FaTimes, FaDoorOpen, FaCamera, FaBan, FaWifi, FaEye, FaExclamationTriangle,
+    FaThermometerHalf, FaTint, FaSun, FaVolumeUp,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import VideoPlayer from "../admin/VideoPlayer";
 import "./GestionSallesResponsable.css";
 
+
 const API_URL = "http://localhost:3000";
 
+
 const swalTheme = {
-    background: "#0d1426",
-    color: "#f1f5f9",
-    confirmButtonColor: "#10b981",
+    background: "#151A21",
+    color: "#E8EBF0",
+    confirmButtonColor: "#3B66E0",
 };
+
 
 const typeLabels = {
     cours: "Salle de cours",
@@ -22,13 +26,46 @@ const typeLabels = {
     amphi: "Amphithéâtre",
 };
 
-const typeColors = {
-    cours: { bg: "rgba(59,130,246,0.12)", border: "rgba(59,130,246,0.25)", color: "#60a5fa" },
-    labo: { bg: "rgba(16,185,129,0.12)", border: "rgba(16,185,129,0.25)", color: "#34d399" },
-    amphi: { bg: "rgba(245,158,11,0.12)", border: "rgba(245,158,11,0.25)", color: "#fbbf24" },
-};
+
+// Ton visuel par type (classes CSS). Repli sur "cours" si le type est inconnu.
+const toneOf = (type) => (typeLabels[type] ? type : "cours");
+
+
 const formatAlerte = (a) =>
     `${a.capteurLabel} : ${a.valeur} ${a.unite} (min ${a.seuilMin ?? "—"} / max ${a.seuilMax ?? "—"})`;
+
+
+const ALERT_ICONS = {
+    temperature: FaThermometerHalf,
+    humidite: FaTint,
+    luminosite: FaSun,
+    audio_peak_to_peak: FaVolumeUp,
+};
+
+
+const timeAgoShort = (d) => {
+    if (!d) return "";
+    const s = Math.floor((Date.now() - new Date(d)) / 1000);
+    if (s < 60) return "à l'instant";
+    if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+    if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
+    return new Date(d).toLocaleDateString("fr-FR");
+};
+
+
+// Regroupe les alertes par capteur : on garde la plus récente + le nombre de relevés
+const groupAlertes = (list) => {
+    const map = new Map();
+    list.forEach((a) => {
+        const cur = map.get(a.capteur);
+        if (!cur) return map.set(a.capteur, { ...a, count: 1 });
+        const newer = new Date(a.createdAt || 0) >= new Date(cur.createdAt || 0);
+        map.set(a.capteur, { ...(newer ? a : cur), count: cur.count + 1 });
+    });
+    return [...map.values()];
+};
+
+
 function GestionSallesResponsable() {
     const [salles, setSalles] = useState([]);
     const [camerasDisponibles, setCamerasDisponibles] = useState([]);
@@ -51,13 +88,16 @@ function GestionSallesResponsable() {
     const [sallesDisponibles, setSallesDisponibles] = useState([]);
     const [loadingDispo, setLoadingDispo] = useState(false);
 
+
     const token = localStorage.getItem("token");
     const institutId = localStorage.getItem("institutId");
     const videoRef = useRef(null);
     const [iotSalleId, setIotSalleId] = useState(null);
     const salleIot = salles.find((s) => s.id === iotSalleId);
 
+
     const [alertesActives, setAlertesActives] = useState([]);
+
 
     const fetchAlertes = useCallback(async () => {
         try {
@@ -71,11 +111,14 @@ function GestionSallesResponsable() {
         }
     }, [token]);
 
+
     const getAlertes = (salle) => {
         if (salle.deviceStatus !== "online") return [];
-        return alertesActives.filter((a) => a.salleId === salle.id).map(formatAlerte);
+        return groupAlertes(alertesActives.filter((a) => a.salleId === salle.id));
     };
     const alertesIot = salleIot ? getAlertes(salleIot) : [];
+
+
     const fetchSalles = useCallback(async () => {
         try {
             const res = await fetch(`${API_URL}/responsable/salles`, {
@@ -100,6 +143,7 @@ function GestionSallesResponsable() {
         }
     }, [token]);
 
+
     const fetchCameras = useCallback(async () => {
         try {
             const res = await fetch(`${API_URL}/cameras/institut/${institutId}`, {
@@ -115,11 +159,13 @@ function GestionSallesResponsable() {
         }
     }, [token, institutId]);
 
+
     useEffect(() => {
         fetchSalles();
         fetchCameras();
         fetchAlertes();
     }, [fetchSalles, fetchCameras, fetchAlertes]);
+
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -130,12 +176,14 @@ function GestionSallesResponsable() {
     }, [fetchSalles, fetchAlertes]);
 
 
+
     const resetForm = () => {
         setNom(""); setCapacite(""); setType("");
         setSelectedCameraId(""); setDescription("");
         setEditId(null); setIsFormModalOpen(false);
         fetchCameras();
     };
+
 
     const validateForm = () => {
         if (!nom.trim()) {
@@ -153,15 +201,18 @@ function GestionSallesResponsable() {
         return true;
     };
 
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
         setLoading(true);
 
+
         const method = editId ? "PUT" : "POST";
         const url = editId
             ? `${API_URL}/responsable/salles/${editId}`
             : `${API_URL}/responsable/salles`;
+
 
         const payload = {
             nom,
@@ -170,6 +221,7 @@ function GestionSallesResponsable() {
             camera_id: selectedCameraId ? parseInt(selectedCameraId) : null,
             description,
         };
+
 
         try {
             const res = await fetch(url, {
@@ -180,6 +232,7 @@ function GestionSallesResponsable() {
                 },
                 body: JSON.stringify(payload),
             });
+
 
             if (res.ok) {
                 Swal.fire({
@@ -207,6 +260,7 @@ function GestionSallesResponsable() {
         }
     };
 
+
     const handleEdit = (salle) => {
         setEditId(salle.id);
         setNom(salle.nom);
@@ -225,18 +279,20 @@ function GestionSallesResponsable() {
         setIsFormModalOpen(true);
     };
 
+
     const handleDelete = async (id) => {
         const result = await Swal.fire({
             title: "Retirer cette salle du département ?",
             text: "Elle redeviendra disponible pour être rattachée à un autre département, mais ne sera pas supprimée de l'institut.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#F26B63",
+            cancelButtonColor: "#2A3340",
             confirmButtonText: "Oui, retirer",
             cancelButtonText: "Annuler",
             ...swalTheme,
         });
+
 
         if (result.isConfirmed) {
             try {
@@ -269,6 +325,7 @@ function GestionSallesResponsable() {
         }
     };
 
+
     const requestSort = (key) => {
         let direction = "asc";
         if (sortConfig.key === key && sortConfig.direction === "asc") direction = "desc";
@@ -276,12 +333,14 @@ function GestionSallesResponsable() {
         setCurrentPage(1);
     };
 
+
     const getSortIcon = (key) => {
         if (sortConfig.key !== key) return <FaSort className="gs-sort-icon" />;
         return sortConfig.direction === "asc"
             ? <FaSortUp className="gs-sort-icon active" />
             : <FaSortDown className="gs-sort-icon active" />;
     };
+
 
     const sallesFiltrees = salles.filter((s) => {
         const matchSearch = `${s.nom} ${s.type} ${s.capacite}`
@@ -291,6 +350,7 @@ function GestionSallesResponsable() {
         return matchSearch && matchType;
     });
 
+
     const sortedSalles = [...sallesFiltrees].sort((a, b) => {
         if (a[sortConfig.key] < b[sortConfig.key])
             return sortConfig.direction === "asc" ? -1 : 1;
@@ -298,6 +358,7 @@ function GestionSallesResponsable() {
             return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
     });
+
 
     const startWebcam = async () => {
         try {
@@ -308,11 +369,13 @@ function GestionSallesResponsable() {
         }
     };
 
+
     const openLiveModal = (camera) => {
         setSelectedCamForLive(camera);
         setIsLiveModalOpen(true);
         if (camera.type === "USB") setTimeout(startWebcam, 100);
     };
+
 
     const closeLiveModal = () => {
         if (videoRef.current && videoRef.current.srcObject) {
@@ -322,6 +385,7 @@ function GestionSallesResponsable() {
         setIsLiveModalOpen(false);
         setSelectedCamForLive(null);
     };
+
 
     const fetchSallesDisponibles = async () => {
         setLoadingDispo(true);
@@ -338,10 +402,12 @@ function GestionSallesResponsable() {
         }
     };
 
+
     const openDispoModal = () => {
         fetchSallesDisponibles();
         setIsDispoModalOpen(true);
     };
+
 
     const handleAssigner = async (id, ancienDepartementNom) => {
         const result = await Swal.fire({
@@ -353,12 +419,13 @@ function GestionSallesResponsable() {
                 : undefined,
             icon: "question",
             showCancelButton: true,
-            confirmButtonColor: "#10b981",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#3B66E0",
+            cancelButtonColor: "#2A3340",
             confirmButtonText: ancienDepartementNom ? "Oui, transférer" : "Oui, ajouter",
             cancelButtonText: "Annuler",
             ...swalTheme,
         });
+
 
         if (result.isConfirmed) {
             try {
@@ -391,11 +458,13 @@ function GestionSallesResponsable() {
         }
     };
 
+
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = sortedSalles.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(sortedSalles.length / itemsPerPage);
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
 
     const stats = {
         total: salles.length,
@@ -403,43 +472,46 @@ function GestionSallesResponsable() {
         sansCamera: salles.filter((s) => !s.camera).length,
     };
 
+
     return (
         <div className="gs-container">
 
+
             {/* ============ STATS ============ */}
-            <div className="gs-stats-row">
-                <div className="gs-stat-card">
-                    <div className="gs-stat-icon-wrap" style={{ background: "rgba(16,185,129,0.12)", color: "#34d399" }}>
+            <section className="gs-stats-row" aria-label="Indicateurs des salles">
+                <article className="gs-stat-card">
+                    <div className="gs-stat-icon">
                         <FaDoorOpen />
                     </div>
                     <div className="gs-stat-info">
                         <span className="gs-stat-number">{stats.total}</span>
                         <span className="gs-stat-label">Total Salles</span>
                     </div>
-                </div>
-                <div className="gs-stat-card">
-                    <div className="gs-stat-icon-wrap" style={{ background: "rgba(59,130,246,0.12)", color: "#60a5fa" }}>
+                </article>
+                <article className="gs-stat-card">
+                    <div className="gs-stat-icon">
                         <FaCamera />
                     </div>
                     <div className="gs-stat-info">
-                        <span className="gs-stat-number" style={{ color: "#60a5fa" }}>{stats.avecCamera}</span>
+                        <span className="gs-stat-number">{stats.avecCamera}</span>
                         <span className="gs-stat-label">Avec Caméra</span>
                     </div>
-                </div>
-                <div className="gs-stat-card">
-                    <div className="gs-stat-icon-wrap" style={{ background: "rgba(245,158,11,0.12)", color: "#fbbf24" }}>
+                </article>
+                <article className="gs-stat-card">
+                    <div className="gs-stat-icon muted">
                         <FaBan />
                     </div>
                     <div className="gs-stat-info">
-                        <span className="gs-stat-number" style={{ color: "#fbbf24" }}>{stats.sansCamera}</span>
+                        <span className="gs-stat-number">{stats.sansCamera}</span>
                         <span className="gs-stat-label">Sans Caméra</span>
                     </div>
-                </div>
-            </div>
+                </article>
+            </section>
 
-            {/* ============ CONTROLES ============ */}
-            <div className="gs-controls">
-                <div className="gs-search-bar">
+
+            {/* ============ BARRE D'OUTILS ============ */}
+            <div className="gs-toolbar">
+                <div className={`gs-search-bar ${search ? "has-count" : ""}`}>
                     <FaSearch className="gs-search-icon" />
                     <input
                         type="text"
@@ -453,6 +525,7 @@ function GestionSallesResponsable() {
                     )}
                 </div>
 
+
                 <select
                     className="gs-filter-select"
                     value={filterType}
@@ -464,168 +537,166 @@ function GestionSallesResponsable() {
                     <option value="amphi">Amphithéâtre</option>
                 </select>
 
+
                 <button className="gs-btn-dispo" onClick={openDispoModal}>
                     <FaSchool />
                     <span>Salles disponibles</span>
                 </button>
             </div>
 
+
             {/* ============ TABLEAU ============ */}
-            <div className="gs-table-wrapper">
-                <table className="gs-table">
-                    <colgroup>
-                        <col />
-                        <col />
-                        <col />
-                        <col />
-                        <col />
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th onClick={() => requestSort("nom")} className="gs-th-sort">
-                                <span>Salle</span> {getSortIcon("nom")}
-                            </th>
-                            <th onClick={() => requestSort("capacite")} className="gs-th-sort">
-                                <span>Capacité</span> {getSortIcon("capacite")}
-                            </th>
-                            <th onClick={() => requestSort("type")} className="gs-th-sort">
-                                <span>Type</span> {getSortIcon("type")}
-                            </th>
-                            <th>Caméra</th>
-                            <th>Capteur IoT</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {currentItems.length === 0 ? (
+            <div className="gs-table-card">
+                <div className="gs-table-scroll">
+                    <table className="gs-table">
+                        <colgroup>
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                        </colgroup>
+                        <thead>
                             <tr>
-                                <td colSpan="6" className="gs-empty-state">
-                                    <div className="gs-empty-icon"><FaDoorOpen /></div>
-                                    <p>
-                                        {search || filterType !== "all"
-                                            ? "Aucune salle ne correspond à votre recherche"
-                                            : "Aucune salle enregistrée dans votre département"}
-                                    </p>
-                                </td>
+                                <th onClick={() => requestSort("nom")} className="gs-th-sort">
+                                    <span className="gs-th-label">Salle</span> {getSortIcon("nom")}
+                                </th>
+                                <th onClick={() => requestSort("capacite")} className="gs-th-sort">
+                                    <span className="gs-th-label">Capacité</span> {getSortIcon("capacite")}
+                                </th>
+                                <th onClick={() => requestSort("type")} className="gs-th-sort">
+                                    <span className="gs-th-label">Type</span> {getSortIcon("type")}
+                                </th>
+                                <th>Caméra</th>
+                                <th>Capteur IoT</th>
+                                <th>Actions</th>
                             </tr>
-                        ) : (
-                            currentItems.map((salle) => {
-                                const tc = typeColors[salle.type] || typeColors.cours;
-                                const alertes = getAlertes(salle);
-                                return (
-                                    <tr key={salle.id} className="gs-tr">
-                                        <td>
-                                            <div className="gs-room-cell">
-                                                <div
-                                                    className="gs-room-avatar"
-                                                    style={{ background: tc.bg, border: `1px solid ${tc.border}`, color: tc.color }}
-                                                >
-                                                    {salle.nom.charAt(0).toUpperCase()}
-                                                </div>
-                                                <div className="gs-room-info">
-                                                    <span className="gs-room-name">{salle.nom}</span>
-                                                    <span className="gs-room-sub">
-                                                        {typeLabels[salle.type] || salle.type}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div className="gs-capacity-cell">
-                                                <FaUsers className="gs-cap-icon" />
-                                                {salle.capacite} places
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span
-                                                className="gs-badge-type"
-                                                style={{
-                                                    background: tc.bg,
-                                                    border: `1px solid ${tc.border}`,
-                                                    color: tc.color,
-                                                }}
-                                            >
-                                                {typeLabels[salle.type] || salle.type}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {salle.camera ? (
-                                                <span
-                                                    className="gs-camera-link"
-                                                    onClick={() => openLiveModal(salle.camera)}
-                                                    title="Voir le flux en direct"
-                                                >
-                                                    <span className={`gs-dot ${salle.camera.etat === "panne" ? "panne" : "ok"}`} />
-                                                    <FaVideo size={11} />
-                                                    {salle.camera.nom}
-                                                    {salle.camera.etat === "panne" && (
-                                                        <span className="gs-panne-label">En panne</span>
-                                                    )}
-                                                </span>
-                                            ) : (
-                                                <span className="gs-no-cam">— Aucune</span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            {salle.deviceId ? (
-                                                <span
-                                                    className="gs-camera-link"
-                                                    title={salle.deviceStatus === "online" ? "En ligne" : "Hors ligne"}
-                                                >
-                                                    <span className={`gs-dot ${salle.deviceStatus === "online" ? "ok" : "panne"}`} />
-                                                    <FaWifi size={11} />
-                                                    {salle.deviceId}
-                                                    {salle.lastReadings?.temperature !== undefined && (
-                                                        <span className="gs-iot-temp">{salle.lastReadings.temperature}°C</span>
-                                                    )}
-                                                    {alertes.length > 0 && (
-                                                        <span className="gs-alert-badge" title={alertes.join(" · ")}>
-                                                            <FaExclamationTriangle size={9} /> Alerte
+                        </thead>
+                        <tbody>
+                            {currentItems.length === 0 ? (
+                                <tr>
+                                    <td colSpan="6" className="gs-empty-state">
+                                        <div className="gs-empty-icon"><FaDoorOpen /></div>
+                                        <p>
+                                            {search || filterType !== "all"
+                                                ? "Aucune salle ne correspond à votre recherche"
+                                                : "Aucune salle enregistrée dans votre département"}
+                                        </p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                currentItems.map((salle) => {
+                                    const tone = toneOf(salle.type);
+                                    const alertes = getAlertes(salle);
+                                    return (
+                                        <tr key={salle.id} className="gs-tr">
+                                            <td>
+                                                <div className="gs-room-cell">
+                                                    <div className={`gs-room-avatar gs-tone-${tone}`}>
+                                                        {salle.nom.charAt(0).toUpperCase()}
+                                                    </div>
+                                                    <div className="gs-room-info">
+                                                        <span className="gs-room-name">{salle.nom}</span>
+                                                        <span className="gs-room-sub">
+                                                            {typeLabels[salle.type] || salle.type}
                                                         </span>
-                                                    )}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span className="gs-capacity">
+                                                    <FaUsers className="gs-cap-icon" />
+                                                    <span className="gs-mono">{salle.capacite}</span>
+                                                    <span>places</span>
                                                 </span>
-                                            ) : (
-                                                <span className="gs-no-cam">— Non lié</span>
-                                            )}
-                                        </td>
-                                        <td>
-                                            <div className="gs-actions">
-                                                {salle.deviceId && (
+                                            </td>
+                                            <td>
+                                                <span className={`gs-type-badge gs-tone-${tone}`}>
+                                                    {typeLabels[salle.type] || salle.type}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {salle.camera ? (
                                                     <button
-                                                        onClick={() => setIotSalleId(salle.id)}
-                                                        className="gs-action-btn view"
-                                                        title="Voir les mesures du capteur"
+                                                        type="button"
+                                                        className="gs-link-btn"
+                                                        onClick={() => openLiveModal(salle.camera)}
+                                                        title="Voir le flux en direct"
                                                     >
-                                                        <FaEye />
+                                                        <span className={`gs-status-dot ${salle.camera.etat === "panne" ? "panne" : "ok"}`} />
+                                                        <FaVideo className="gs-inline-icon" />
+                                                        <span className="gs-cell-text">{salle.camera.nom}</span>
+                                                        {salle.camera.etat === "panne" && (
+                                                            <span className="gs-tag-critical">En panne</span>
+                                                        )}
                                                     </button>
+                                                ) : (
+                                                    <span className="gs-muted-text">— Aucune</span>
                                                 )}
-                                                <button
-                                                    onClick={() => handleEdit(salle)}
-                                                    className="gs-action-btn edit"
-                                                    title="Modifier"
-                                                >
-                                                    <FaEdit />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(salle.id)}
-                                                    className="gs-action-btn delete"
-                                                    title="Supprimer"
-                                                >
-                                                    <FaTrash />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })
-                        )}
-                    </tbody>
-                </table>
+                                            </td>
+                                            <td>
+                                                {salle.deviceId ? (
+                                                    <div
+                                                        className="gs-iot-cell"
+                                                        title={salle.deviceStatus === "online" ? "En ligne" : "Hors ligne"}
+                                                    >
+                                                        <span className={`gs-status-dot ${salle.deviceStatus === "online" ? "ok" : "panne"}`} />
+                                                        <FaWifi className="gs-inline-icon" />
+                                                        <span className="gs-device-id gs-mono">{salle.deviceId}</span>
+                                                        {salle.lastReadings?.temperature !== undefined && (
+                                                            <span className="gs-iot-temp gs-mono">{salle.lastReadings.temperature}°C</span>
+                                                        )}
+                                                        {alertes.length > 0 && (
+                                                            <span className="gs-alert-badge" title={alertes.map(formatAlerte).join(" · ")}>
+                                                                <FaExclamationTriangle size={9} /> Alerte
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="gs-muted-text">— Non lié</span>
+                                                )}
+                                            </td>
+                                            <td>
+                                                <div className="gs-actions">
+                                                    {salle.deviceId && (
+                                                        <button
+                                                            onClick={() => setIotSalleId(salle.id)}
+                                                            className="gs-action-btn view"
+                                                            title="Voir les mesures du capteur"
+                                                        >
+                                                            <FaEye />
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        onClick={() => handleEdit(salle)}
+                                                        className="gs-action-btn edit"
+                                                        title="Modifier"
+                                                    >
+                                                        <FaEdit />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(salle.id)}
+                                                        className="gs-action-btn delete"
+                                                        title="Supprimer"
+                                                    >
+                                                        <FaTrash />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
+
 
             {/* ============ PAGINATION ============ */}
             {totalPages > 1 && (
-                <div className="gs-pagination">
+                <nav className="gs-pagination" aria-label="Pagination">
                     <button
                         onClick={() => paginate(currentPage - 1)}
                         disabled={currentPage === 1}
@@ -649,8 +720,9 @@ function GestionSallesResponsable() {
                     >
                         &gt;
                     </button>
-                </div>
+                </nav>
             )}
+
 
             {/* ============ MODAL MODIFIER ============ */}
             {isFormModalOpen && editId && (
@@ -661,16 +733,17 @@ function GestionSallesResponsable() {
                     <div className="gs-modal">
                         <header className="gs-modal-header">
                             <div className="gs-modal-title">
-                                <div className="gs-modal-title-icon"><FaEdit /></div>
+                                <div className="gs-modal-icon"><FaEdit /></div>
                                 <div>
                                     <h3>Modifier la Salle</h3>
                                     <span className="gs-modal-subtitle">Mise à jour des informations</span>
                                 </div>
                             </div>
-                            <button className="gs-modal-close" onClick={resetForm}>
+                            <button className="gs-modal-close" onClick={resetForm} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
+
 
                         <form onSubmit={handleSubmit} className="gs-form">
                             <div className="gs-form-grid">
@@ -719,6 +792,7 @@ function GestionSallesResponsable() {
                                 </div>
                             </div>
 
+
                             <div className="gs-field">
                                 <label>Liaison Caméra</label>
                                 <div className="gs-input-wrap">
@@ -741,9 +815,10 @@ function GestionSallesResponsable() {
                                 </div>
                             </div>
 
+
                             <div className="gs-field">
                                 <label>Description Complémentaire</label>
-                                <div className="gs-input-wrap">
+                                <div className="gs-input-wrap multiline">
                                     <FaInfoCircle className="gs-field-icon" />
                                     <textarea
                                         rows="2"
@@ -753,6 +828,7 @@ function GestionSallesResponsable() {
                                     />
                                 </div>
                             </div>
+
 
                             <div className="gs-form-actions">
                                 <button type="button" className="gs-btn-cancel" onClick={resetForm}>
@@ -767,6 +843,7 @@ function GestionSallesResponsable() {
                 </div>
             )}
 
+
             {/* ============ MODAL SALLES DISPONIBLES ============ */}
             {isDispoModalOpen && (
                 <div
@@ -776,18 +853,17 @@ function GestionSallesResponsable() {
                     <div className="gs-modal">
                         <header className="gs-modal-header">
                             <div className="gs-modal-title">
-                                <div className="gs-modal-title-icon" style={{ background: "rgba(59,130,246,0.15)", color: "#60a5fa" }}>
-                                    <FaSchool />
-                                </div>
+                                <div className="gs-modal-icon"><FaSchool /></div>
                                 <div>
                                     <h3>Salles disponibles</h3>
                                     <span className="gs-modal-subtitle">Salles non assignées dans l'institut</span>
                                 </div>
                             </div>
-                            <button className="gs-modal-close" onClick={() => setIsDispoModalOpen(false)}>
+                            <button className="gs-modal-close" onClick={() => setIsDispoModalOpen(false)} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
+
 
                         {loadingDispo ? (
                             <div className="gs-modal-loading">
@@ -802,14 +878,11 @@ function GestionSallesResponsable() {
                         ) : (
                             <div className="gs-dispo-list">
                                 {sallesDisponibles.map((salle) => {
-                                    const tc = typeColors[salle.type] || typeColors.cours;
+                                    const tone = toneOf(salle.type);
                                     return (
                                         <div key={salle.id} className="gs-dispo-item">
                                             <div className="gs-room-cell">
-                                                <div
-                                                    className="gs-room-avatar"
-                                                    style={{ background: tc.bg, border: `1px solid ${tc.border}`, color: tc.color }}
-                                                >
+                                                <div className={`gs-room-avatar gs-tone-${tone}`}>
                                                     {salle.nom.charAt(0).toUpperCase()}
                                                 </div>
                                                 <div className="gs-room-info">
@@ -817,7 +890,7 @@ function GestionSallesResponsable() {
                                                     <span className="gs-room-sub">
                                                         {typeLabels[salle.type] || salle.type} · {salle.capacite} places
                                                         {salle.departement && (
-                                                            <> · <span style={{ color: "#fbbf24" }}>Actuellement : {salle.departement.nom}</span></>
+                                                            <> · <span className="gs-dispo-owner">Actuellement : {salle.departement.nom}</span></>
                                                         )}
                                                     </span>
                                                 </div>
@@ -836,6 +909,9 @@ function GestionSallesResponsable() {
                     </div>
                 </div>
             )}
+
+
+            {/* ============ MODAL IOT ============ */}
             {salleIot && (
                 <div
                     className="gs-overlay"
@@ -844,7 +920,7 @@ function GestionSallesResponsable() {
                     <div className="gs-modal">
                         <header className="gs-modal-header">
                             <div className="gs-modal-title">
-                                <div className="gs-modal-title-icon"><FaWifi /></div>
+                                <div className="gs-modal-icon"><FaWifi /></div>
                                 <div>
                                     <h3>Capteur IoT</h3>
                                     <span className="gs-modal-subtitle">
@@ -852,15 +928,38 @@ function GestionSallesResponsable() {
                                     </span>
                                 </div>
                             </div>
-                            <button className="gs-modal-close" onClick={() => setIotSalleId(null)}>
+                            <button className="gs-modal-close" onClick={() => setIotSalleId(null)} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
                         {alertesIot.length > 0 && (
                             <div className="gs-iot-alertes">
-                                {alertesIot.map((a) => (
-                                    <div key={a}><FaExclamationTriangle /> {a}</div>
-                                ))}
+                                <div className="gs-iot-alertes-title">
+                                    <FaExclamationTriangle /> {alertesIot.length} capteur{alertesIot.length > 1 ? "s" : ""} hors seuil
+                                </div>
+                                {alertesIot.map((a) => {
+                                    const Icon = ALERT_ICONS[a.capteur] || FaExclamationTriangle;
+                                    const tropHaut = a.seuilMax != null && a.valeur > a.seuilMax;
+                                    return (
+                                        <div key={a.capteur} className="gs-alert-card">
+                                            <div className="gs-alert-icon"><Icon /></div>
+                                            <div className="gs-alert-main">
+                                                <span className="gs-alert-name">{a.capteurLabel}</span>
+                                                <span className="gs-alert-limit">
+                                                    {tropHaut
+                                                        ? `Au-dessus du max (${a.seuilMax} ${a.unite})`
+                                                        : `En dessous du min (${a.seuilMin} ${a.unite})`}
+                                                </span>
+                                            </div>
+                                            <div className="gs-alert-side">
+                                                <span className="gs-alert-value">{a.valeur} {a.unite}</span>
+                                                <span className="gs-alert-meta">
+                                                    {a.count > 1 ? `${a.count} relevés · ` : ""}{timeAgoShort(a.createdAt)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         )}
                         <div className="gs-iot-grid">
@@ -904,6 +1003,7 @@ function GestionSallesResponsable() {
                 </div>
             )}
 
+
             {/* ============ MODAL LIVE CAMERA ============ */}
             {isLiveModalOpen && selectedCamForLive && (
                 <div className="gs-overlay" onClick={closeLiveModal}>
@@ -913,7 +1013,7 @@ function GestionSallesResponsable() {
                     >
                         <header className="gs-modal-header">
                             <div className="gs-modal-title">
-                                <div className="gs-modal-title-icon" style={{ background: "rgba(16,185,129,0.15)", color: "#34d399" }}>
+                                <div className="gs-modal-icon ok">
                                     <FaVideo />
                                 </div>
                                 <div>
@@ -921,7 +1021,7 @@ function GestionSallesResponsable() {
                                     <span className="gs-modal-subtitle">{selectedCamForLive.nom}</span>
                                 </div>
                             </div>
-                            <button className="gs-modal-close" onClick={closeLiveModal}>
+                            <button className="gs-modal-close" onClick={closeLiveModal} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
@@ -944,4 +1044,5 @@ function GestionSallesResponsable() {
     );
 }
 
-export default GestionSallesResponsable;    
+
+export default GestionSallesResponsable;

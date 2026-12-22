@@ -19,8 +19,21 @@ const CAPTEURS_META = [
     { key: "bruit", icon: Volume2, label: "Bruit", unit: "dB" },
 ];
 
+// En dessous de ce pourcentage de mesures exploitables, le score d'attention
+// est signalé comme peu fiable.
+const COUVERTURE_MIN = 60;
+
 // Valeur absente -> tiret, sinon valeur + unité
 const fmt = (v, unit) => (v == null ? "—" : `${String(v).replace(".", ",")} ${unit}`);
+
+// Part des mesures dont l'état a pu être déterminé (null si non fournie)
+const couvertureDe = (seance) =>
+    typeof seance?.couverture === "number" ? seance.couverture : null;
+
+const couvertureFaible = (seance) => {
+    const c = couvertureDe(seance);
+    return c !== null && c < COUVERTURE_MIN;
+};
 
 export default function Historique() {
     const [seances, setSeances] = useState([]);
@@ -146,7 +159,17 @@ export default function Historique() {
                                                 ? <span className="his-alert"><BellRing size={13} />{s.nbAlertes}</span>
                                                 : "—"}
                                         </td>
-                                        <td>{s.attention == null ? "—" : `${s.attention} %`}</td>
+                                        <td
+                                            className={couvertureFaible(s) ? "his-cov-low" : ""}
+                                            title={
+                                                couvertureDe(s) === null
+                                                    ? undefined
+                                                    : `Fiabilité : ${couvertureDe(s)} % des mesures exploitables`
+                                            }
+                                        >
+                                            {s.attention == null ? "—" : `${s.attention} %`}
+                                            {couvertureFaible(s) && s.attention != null ? " *" : ""}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -209,6 +232,21 @@ export default function Historique() {
                                 </span>
                             )}
                         </div>
+
+                        {couvertureDe(detail) !== null && detail.attention != null && (
+                            <p
+                                className={
+                                    couvertureFaible(detail)
+                                        ? "his-couverture his-couverture--low"
+                                        : "his-couverture"
+                                }
+                            >
+                                Fiabilité : {couvertureDe(detail)} % des mesures exploitables
+                                {couvertureFaible(detail)
+                                    ? " — score à interpréter avec prudence : les visages n'ont souvent pas pu être détectés (tête baissée, hors champ…)."
+                                    : "."}
+                            </p>
+                        )}
 
                         {detail.repartition && (
                             <div className="his-repartition">

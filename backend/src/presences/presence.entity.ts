@@ -35,7 +35,7 @@ export class Presence {
     @Column()
     etudiantId!: number;
 
-    @ManyToOne(() => Etudiant)
+    @ManyToOne(() => Etudiant, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'etudiantId' })
     etudiant!: Etudiant;
 

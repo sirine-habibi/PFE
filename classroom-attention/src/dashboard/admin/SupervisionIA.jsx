@@ -16,6 +16,10 @@ const ETATS = [
     { key: "INDETERMINE", label: "Indéterminé", color: "#94a3b8" },
 ];
 
+// En dessous de ce pourcentage de mesures exploitables, le score d'attention
+// est signalé comme peu fiable.
+const COUVERTURE_MIN = 60;
+
 export default function SupervisionIA() {
     const [seances, setSeances] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -119,21 +123,21 @@ export default function SupervisionIA() {
                     icon={<FaCalendarAlt />}
                     label="Séances analysées"
                     value={seances.length}
-                    color="#8b5cf6"
+                    color="#6F9BFF"
                 />
 
                 <SummaryCard
                     icon={<FaChartLine />}
                     label="Attention moyenne"
                     value={attentionMoyenne === null ? "—" : `${attentionMoyenne}%`}
-                    color="#0d9488"
+                    color="#45C99A"
                 />
 
                 <SummaryCard
                     icon={<FaUsers />}
                     label="Séances à surveiller"
                     value={seancesASurveiller}
-                    color="#f59e0b"
+                    color="#E6AD63"
                 />
             </section>
 
@@ -210,6 +214,14 @@ function SessionCard({ seance, index }) {
             ? `${seance.attention}%`
             : "—";
 
+    // Part des mesures dont l'état a pu être déterminé (champ renvoyé par le
+    // backend). Absent sur d'anciennes réponses : dans ce cas rien n'est affiché.
+    const couverture =
+        typeof seance.couverture === "number" ? seance.couverture : null;
+
+    const couvertureFaible =
+        couverture !== null && couverture < COUVERTURE_MIN;
+
     return (
         <motion.article
             className="sia-session-card"
@@ -246,6 +258,20 @@ function SessionCard({ seance, index }) {
                 <div>
                     <div className="sia-small-label">Attention détectée</div>
                     <div className="sia-attention-value">{attention}</div>
+
+                    {couverture !== null && (
+                        <div
+                            className={
+                                couvertureFaible
+                                    ? "sia-coverage sia-coverage--low"
+                                    : "sia-coverage"
+                            }
+                            title="Part des mesures où l'état d'attention a pu être déterminé. Les images sans visage exploitable (tête baissée, hors champ…) sont exclues du score."
+                        >
+                            Fiabilité : {couverture}% des mesures
+                            {couvertureFaible ? " · score peu fiable" : ""}
+                        </div>
+                    )}
                 </div>
 
                 <div className="sia-attention-icon">

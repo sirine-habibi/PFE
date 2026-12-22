@@ -6,7 +6,7 @@ import { getCapteursSocket } from "../../utils/capteursSocket";
 import "./GestionAffectationDevices.css";
 
 const API = "http://localhost:3000";
-const SWAL = { background: "#14161b", color: "#eef0f3", confirmButtonColor: "#b5723c" };
+const SWAL = { background: "#14161b", color: "#eef0f3", confirmButtonColor: "#3B66E0" };
 
 const timeAgo = (d) => {
     if (!d) return "jamais";
@@ -32,7 +32,7 @@ export default function GestionAffectationDevices() {
         try {
             const [d, i] = await Promise.all([
                 axios.get(`${API}/superadmin/devices/non-attribues`, auth),
-                axios.get(`${API}/instituts`, auth), // ⚠️ adapte si ta route liste-instituts diffère
+                axios.get(`${API}/instituts`, auth), // adapte si ta route liste-instituts diffère
             ]);
             setDevices(d.data);
             setInstituts(i.data);
@@ -45,7 +45,7 @@ export default function GestionAffectationDevices() {
 
     useEffect(() => { load(); }, [load]);
 
-    // ─── Temps réel : apparition / disparition des devices non affectés ───
+    // Temps réel : apparition / disparition des devices non affectés
     useEffect(() => {
         const s = getCapteursSocket();
 
@@ -56,7 +56,7 @@ export default function GestionAffectationDevices() {
         };
         const onChanged = (d) => {
             setDevices((p) => {
-                if (d.institutId) return p.filter((x) => x.deviceId !== d.deviceId); // vient d'être affecté ailleurs
+                if (d.institutId) return p.filter((x) => x.deviceId !== d.deviceId);
                 return p.some((x) => x.deviceId === d.deviceId)
                     ? p.map((x) => (x.deviceId === d.deviceId ? d : x))
                     : [d, ...p];

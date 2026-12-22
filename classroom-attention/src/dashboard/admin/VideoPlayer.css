@@ -1,126 +1,249 @@
+/* ==========================================================================
+   SMARTCLASS — LECTEUR VIDÉO
+   DESIGN : INK & SIGNAL · TOKENS V2 · DARK
+   CSS uniquement — aucune modification de la logique React
+   ========================================================================== */
+
+:root {
+    --vp-bg: #0E1116;
+    --vp-card: #151A21;
+    --vp-input: #1B212A;
+    --vp-hover: #202936;
+
+    --vp-border: #262D38;
+    --vp-border-strong: #343D49;
+
+    --vp-text: #E8EBF0;
+    --vp-text-secondary: #A3ACBA;
+    --vp-text-muted: #8590A0;
+
+    --vp-primary: #3B66E0;
+    --vp-primary-hover: #315ACB;
+    --vp-primary-soft: rgba(59, 102, 224, .14);
+    --vp-primary-border: rgba(59, 102, 224, .35);
+
+    --vp-success: #3DBE85;
+    --vp-warning: #F0A04B;
+    --vp-danger: #F26B63;
+}
+
+/* CONTENEUR VIDÉO */
 .vp-conteneur {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #0a0f1e;
-    border-radius: 12px;
-    overflow: hidden;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    background: #090C11;
+    border: 1px solid var(--vp-border);
+    border-radius: 12px;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
 }
 
+/* VIDÉO */
 .vp-video {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
+/* ÉCRAN DE CHARGEMENT */
 .vp-ecran-chargement {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 1rem;
+
+    width: 100%;
     padding: 2rem;
-    color: #8892b0;
+
+    color: var(--vp-text-secondary);
     text-align: center;
 }
 
+/* ÉCRAN D'ERREUR */
 .vp-ecran-erreur {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.8rem;
-    padding: 2rem;
-    color: #8892b0;
-    text-align: center;
+    justify-content: center;
+    gap: .9rem;
+
     width: 100%;
+    padding: 2rem;
+
+    color: var(--vp-text-secondary);
+    text-align: center;
 }
 
+/* SPINNER */
 .vp-spinner {
-    width: 50px;
-    height: 50px;
-    border: 4px solid rgba(0, 229, 255, 0.2);
-    border-top: 4px solid #00e5ff;
+    width: 46px;
+    height: 46px;
+
+    border: 3px solid rgba(59, 102, 224, .18);
+    border-top-color: var(--vp-primary);
+    border-right-color: rgba(59, 102, 224, .55);
+
     border-radius: 50%;
-    animation: vp-spin 1s linear infinite;
+
+    animation: vp-spin .8s linear infinite;
 }
 
+/* TEXTE DE CHARGEMENT */
 .vp-texte-chargement {
-    color: #00e5ff;
-    font-size: 1.1rem;
     margin: 0;
+
+    color: #8AA8FF;
+
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+
+/* URL */
+.vp-url-texte {
+    max-width: 90%;
+    margin: 0;
+
+    color: var(--vp-text-muted);
+
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+
+    word-break: break-all;
+}
+
+/* CONSEIL */
+.vp-conseil {
+    margin: 0;
+
+    color: var(--vp-text-secondary);
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+/* TEXTE ERREUR */
+.vp-texte-erreur {
+    margin: 0;
+
+    color: #FF918A;
+    font-size: .9rem;
     font-weight: 600;
 }
 
-.vp-url-texte {
-    font-size: 0.75rem;
-    color: #4a5268;
-    margin: 0;
-    word-break: break-all;
-    max-width: 90%;
-}
-
-.vp-conseil {
-    font-size: 0.85rem;
-    color: #4a5268;
-    margin: 0;
-}
-
-.vp-texte-erreur {
-    color: #ff4a5a;
-    margin: 0;
-    font-size: 0.9rem;
-}
-
+/* BOÎTE DE DÉTAILS ERREUR */
 .vp-boite-details {
-    background: rgba(255, 74, 90, 0.1);
-    border: 1px solid rgba(255, 74, 90, 0.3);
-    border-radius: 8px;
-    padding: 1rem;
-    font-size: 0.8rem;
-    text-align: left;
     width: 100%;
     max-width: 400px;
+    padding: 1rem;
+
+    color: #FFAAA4;
+    background: rgba(242, 107, 99, .08);
+
+    border: 1px solid rgba(242, 107, 99, .25);
+    border-left: 3px solid var(--vp-danger);
+    border-radius: 8px;
+
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .76rem;
+    line-height: 1.6;
+
+    text-align: left;
     word-break: break-all;
 }
 
+/* BOUTON RÉESSAYER */
 .vp-bouton-reessayer {
-    background: #00e5ff;
-    color: #0a0f1e;
-    border: none;
-    padding: 0.7rem 1.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: .5rem;
+    padding: .72rem 1.5rem;
+
+    color: #FFFFFF;
+    background: var(--vp-primary);
+
+    border: 1px solid transparent;
     border-radius: 8px;
+
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: .86rem;
+    font-weight: 600;
+
     cursor: pointer;
-    font-weight: 700;
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
+
+    transition:
+        background .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
 }
 
+.vp-bouton-reessayer:hover {
+    background: var(--vp-primary-hover);
+    box-shadow: 0 4px 14px rgba(59, 102, 224, .25);
+    transform: translateY(-1px);
+}
+
+.vp-bouton-reessayer:active {
+    transform: translateY(0);
+}
+
+.vp-bouton-reessayer:focus-visible {
+    outline: 2px solid #8AA8FF;
+    outline-offset: 3px;
+}
+
+/* BADGE LIVE */
 .vp-badge-live {
     position: absolute;
-    top: 15px;
-    left: 15px;
-    background: rgba(255, 0, 0, 0.8);
-    color: white;
-    padding: 4px 12px;
-    border-radius: 4px;
+    top: 14px;
+    left: 14px;
+    z-index: 10;
+
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
+    gap: 7px;
+
+    padding: 6px 11px;
+
+    color: #FFFFFF;
+    background: rgba(242, 107, 99, .92);
+
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 6px;
+
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: .7rem;
     font-weight: 700;
-    z-index: 10;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
 }
 
+/* INDICATEUR LIVE */
 .vp-pulse-rouge {
     width: 8px;
     height: 8px;
+    flex-shrink: 0;
+
+    background: #FFFFFF;
     border-radius: 50%;
-    background: white;
-    animation: vp-pulse 1.5s infinite;
+
+    animation: vp-pulse 1.5s ease-in-out infinite;
 }
 
+/* ANIMATION SPINNER */
 @keyframes vp-spin {
     from {
         transform: rotate(0deg);
@@ -131,6 +254,7 @@
     }
 }
 
+/* ANIMATION LIVE */
 @keyframes vp-pulse {
     0% {
         transform: scale(1);
@@ -138,12 +262,61 @@
     }
 
     50% {
-        transform: scale(1.5);
-        opacity: 0.5;
+        transform: scale(1.45);
+        opacity: .55;
     }
 
     100% {
         transform: scale(1);
         opacity: 1;
+    }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .vp-conteneur {
+        border-radius: 9px;
+    }
+
+    .vp-ecran-chargement,
+    .vp-ecran-erreur {
+        padding: 1.25rem;
+        gap: .75rem;
+    }
+
+    .vp-spinner {
+        width: 38px;
+        height: 38px;
+    }
+
+    .vp-texte-chargement {
+        font-size: .9rem;
+    }
+
+    .vp-badge-live {
+        top: 9px;
+        left: 9px;
+        padding: 5px 9px;
+        font-size: .65rem;
+    }
+
+    .vp-boite-details {
+        font-size: .7rem;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .vp-ecran-chargement,
+    .vp-ecran-erreur {
+        padding: 1rem;
+    }
+
+    .vp-bouton-reessayer {
+        width: 100%;
+    }
+
+    .vp-url-texte {
+        font-size: .66rem;
     }
 }

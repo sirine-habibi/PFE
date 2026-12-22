@@ -9,7 +9,7 @@ import { getCapteursSocket } from "../../utils/capteursSocket";
 import "./GestionDevicesIoT.css";
 
 const API = "http://localhost:3000";
-const SWAL = { background: "#14161b", color: "#eef0f3", confirmButtonColor: "#b5723c" };
+const SWAL = { background: "#151A21", color: "#E8EBF0", confirmButtonColor: "#3B66E0" };
 
 const ICONS = { temperature: Thermometer, humidite: Droplets, luminosite: Sun, audio_peak_to_peak: Volume2 };
 const LIMITES = {
@@ -186,6 +186,21 @@ export default function GestionDevicesIoT({ searchTerm = "" }) {
 
     const totalAlertesActives = Object.values(alertesInst).reduce((acc, x) => acc + (x.actives || 0), 0);
     const toggleActif = async (d) => {
+        // Confirmation avant la désactivation
+        if (d.actif) {
+            const result = await Swal.fire({
+                ...SWAL,
+                icon: "warning",
+                title: "Désactiver ce device ?",
+                text: `Le device ${d.deviceId} sera mis en pause. Vous pourrez le réactiver plus tard.`,
+                showCancelButton: true,
+                confirmButtonText: "Oui, désactiver",
+                cancelButtonText: "Annuler",
+                confirmButtonColor: "#e5484d",
+            });
+            if (!result.isConfirmed) return;
+        }
+
         setBusyAction(d.deviceId);
         try {
             const res = await axios.patch(`${API}/superadmin/devices/${d.deviceId}/actif`, { actif: !d.actif }, auth);
@@ -194,6 +209,13 @@ export default function GestionDevicesIoT({ searchTerm = "" }) {
                     ? { ...x, ...res.data, status: res.data.actif ? x.status : "offline" }
                     : x
             )));
+            Swal.fire({
+                ...SWAL,
+                icon: "success",
+                title: res.data.actif ? "Device réactivé" : "Device désactivé",
+                timer: 1300,
+                showConfirmButton: false,
+            });
         } catch (e) {
             Swal.fire({ ...SWAL, icon: "error", title: "Erreur", text: e.response?.data?.message || "Action impossible." });
         } finally {

@@ -22,6 +22,9 @@ const valeurTri = (e, key) => {
   return e[key] ?? "";
 };
 
+// Libellé lisible du statut (même rendu que dans le tableau)
+const libelleStatut = (statut) => (statut === "complet" ? "Complété" : "En attente");
+
 function GestionEtudiants() {
   const [etudiants, setEtudiants] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -55,6 +58,8 @@ function GestionEtudiants() {
   const token = localStorage.getItem("token");
   const institutId = localStorage.getItem("institutId");
 
+
+  const libelleStatut = (statut) => (statut === "complet" ? "Complété" : "En attente");
   // ── WEBSOCKET ──
   useEffect(() => {
     if (!socket) return;
@@ -89,19 +94,22 @@ function GestionEtudiants() {
     }
   }, [token, institutId]);
 
+  // GET /classes : l'institut est déduit du token côté serveur
   const fetchClasses = useCallback(async () => {
     try {
-      const res = await fetch(
-        `${API}/classes/institut/${institutId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await fetch(`${API}/classes`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await res.json();
+      if (!res.ok) {
+        console.error("Erreur chargement classes:", res.status, data);
+      }
       setClasses(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Erreur chargement classes:", err);
       setClasses([]);
     }
-  }, [token, institutId]);
+  }, [token]);
 
   useEffect(() => { fetchEtudiants(); }, [fetchEtudiants]);
   useEffect(() => { fetchClasses(); }, [fetchClasses]);
@@ -226,10 +234,9 @@ function GestionEtudiants() {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        const data = await res.json();
         Swal.fire({
           icon: "success", title: "Identifiant réinitialisé !",
-          html: `Nouvel identifiant : <b>${data.identifiant}</b><br/>Email envoyé à ${etudiant.email}`,
+          html: `Un email a été envoyé à <b>${etudiant.email}</b>`,
           ...SWAL_DARK, confirmButtonColor: "#6366f1",
         });
         fetchEtudiants();
@@ -314,8 +321,14 @@ function GestionEtudiants() {
     const doc = new jsPDF();
     doc.text("SmartClass - Liste des Étudiants", 14, 20);
     autoTable(doc, {
-      head: [["Nom", "Prénom", "Email", "CIN", "Classe", "Statut"]],
-      body: sorted.map((e) => [e.nom, e.prenom || "—", e.email, e.cin || "—", e.classe?.nom || "—", e.statut]),
+      head: [["Nom", "Email", "CIN", "Classe", "Statut"]],
+      body: sorted.map((e) => [
+        e.nom,
+        e.email,
+        e.cin || "—",
+        e.classe?.nom || "—",
+        libelleStatut(e.statut),
+      ]),
       startY: 30,
       headStyles: { fillColor: [99, 102, 241], textColor: [255, 255, 255] },
     });
@@ -326,11 +339,10 @@ function GestionEtudiants() {
     const worksheet = XLSX.utils.json_to_sheet(
       sorted.map((e) => ({
         Nom: e.nom,
-        Prénom: e.prenom || "—",
         Email: e.email,
         CIN: e.cin || "—",
         Classe: e.classe?.nom || "—",
-        Statut: e.statut,
+        Statut: libelleStatut(e.statut),
       }))
     );
     const workbook = XLSX.utils.book_new();

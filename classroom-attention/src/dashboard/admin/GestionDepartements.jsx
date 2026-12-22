@@ -10,13 +10,19 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-const SWAL_DARK = { background: "#161921", color: "#f1f5f9" };
-const PRIMARY = "#0d9488";
+const SWAL_DARK = {
+  background: "#151A21",
+  color: "#E8EBF0",
+};
+
+const PRIMARY = "#6F9BFF";
 
 function GestionDepartements() {
   const [departements, setDepartements] = useState([]);
+  const [responsables, setResponsables] = useState([]);
   const [nom, setNom] = useState("");
   const [description, setDescription] = useState("");
+  const [responsableId, setResponsableId] = useState("");
   const [loading, setLoading] = useState(false);
   const [tableLoading, setTableLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -54,6 +60,25 @@ function GestionDepartements() {
         Array.isArray(dataDept) ? dataDept
           : Array.isArray(dataDept?.data) ? dataDept.data : []
       );
+
+      /* Liste des responsables de l'institut (pour le select du formulaire) */
+      try {
+        const resResp = await fetch(
+          `http://localhost:3000/departements/institut/${institutId}/responsables`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (resResp.ok) {
+          const dataResp = await resResp.json();
+          setResponsables(
+            Array.isArray(dataResp) ? dataResp
+              : Array.isArray(dataResp?.data) ? dataResp.data : []
+          );
+        } else {
+          console.error("Responsables : HTTP", resResp.status, await resResp.text());
+        }
+      } catch (errResp) {
+        console.error("Responsables :", errResp);
+      }
     } catch (err) {
       console.error(err);
       Swal.fire({
@@ -67,6 +92,18 @@ function GestionDepartements() {
   }, [token, institutId]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  /* ── RESPONSABLES DISPONIBLES ──
+     = ceux qui ne gèrent aucun département,
+       + celui du département en cours de modification */
+  const availableResponsables = useMemo(() => {
+    const assignedIds = new Set(
+      departements
+        .filter((d) => d.responsable && d.id !== editingId)
+        .map((d) => d.responsable.id)
+    );
+    return responsables.filter((r) => !assignedIds.has(r.id));
+  }, [responsables, departements, editingId]);
 
   /* ── SAVE ── */
   const handleSave = async (e) => {
@@ -89,6 +126,7 @@ function GestionDepartements() {
       nom: nom.trim(),
       description: description.trim(),
       institutId: Number(institutId),
+      responsableId: responsableId ? Number(responsableId) : null,
     };
 
     try {
@@ -133,13 +171,18 @@ function GestionDepartements() {
   };
 
   const closeFormModal = () => {
-    setNom(""); setDescription(""); setEditingId(null); setShowFormModal(false);
+    setNom("");
+    setDescription("");
+    setResponsableId("");
+    setEditingId(null);
+    setShowFormModal(false);
   };
 
   const startEdit = (dept) => {
     setEditingId(dept.id);
     setNom(dept.nom);
     setDescription(dept.description || "");
+    setResponsableId(dept.responsable?.id ? String(dept.responsable.id) : "");
     setShowFormModal(true);
   };
 
@@ -157,8 +200,8 @@ function GestionDepartements() {
       html: `Vous allez supprimer <b>${dept.nom}</b>.<br/><br/>${warningText}`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#1c1f28",
+      confirmButtonColor: "#F07878",
+      cancelButtonColor: "#222A35",
       confirmButtonText: "Oui, supprimer",
       cancelButtonText: "Annuler",
       ...SWAL_DARK,
@@ -234,14 +277,15 @@ function GestionDepartements() {
     const doc = new jsPDF();
     doc.text("SmartClass - Liste des Départements", 14, 20);
     autoTable(doc, {
-      head: [["Nom", "Description", "Institut"]],
+      head: [["Nom", "Description", "Responsable", "Institut"]],
       body: sortedDepts.map((d) => [
         d.nom,
         d.description || "-",
+        d.responsable ? `${d.responsable.nom} ${d.responsable.prenom}` : "Non assigné",
         d.institut?.nom || adminInstitutNom,
       ]),
       startY: 30,
-      headStyles: { fillColor: [13, 148, 136] },
+      headStyles: { fillColor: [111, 155, 255], textColor: [14, 17, 22] },
     });
     doc.save("Departements.pdf");
   };
@@ -250,6 +294,9 @@ function GestionDepartements() {
     const data = sortedDepts.map((d) => ({
       Nom: d.nom,
       Description: d.description || "-",
+      Responsable: d.responsable
+        ? `${d.responsable.nom} ${d.responsable.prenom}`
+        : "Non assigné",
       Institut: d.institut?.nom || adminInstitutNom,
     }));
     const ws = XLSX.utils.json_to_sheet(data);
@@ -555,6 +602,30 @@ function GestionDepartements() {
                     autoComplete="off"
                   />
                 </div>
+              </div>
+
+              <div className="input-field-container">
+                <label>Responsable (Optionnel)</label>
+                <div className="input-icon-box">
+                  <FaUserTie className="inner-icon" />
+                  <select
+                    className="dept-select"
+                    value={responsableId}
+                    onChange={(e) => setResponsableId(e.target.value)}
+                  >
+                    <option value="">— Aucun responsable —</option>
+                    {availableResponsables.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.nom} {r.prenom}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {availableResponsables.length === 0 && (
+                  <span className="field-hint">
+                    Aucun responsable disponible : tous sont déjà affectés à un département.
+                  </span>
+                )}
               </div>
 
               <div className="input-field-container">

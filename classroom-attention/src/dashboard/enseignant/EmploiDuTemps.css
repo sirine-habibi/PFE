@@ -232,3 +232,22 @@
         transition: none;
     }
 }
+
+.edt-slot.compact {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+
+.edt-slot.compact strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.edt-slot.compact .edt-time {
+    flex-shrink: 0;
+    font-size: 11px;
+}

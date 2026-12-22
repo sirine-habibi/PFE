@@ -527,11 +527,7 @@ function MesClasses() {
 
                                     <div className="etudiant-card-info">
                                         <h3>{nomComplet(etudiant)}</h3>
-                                        <p>
-                                            {etudiant.identifiant ||
-                                                etudiant.email ||
-                                                "Identifiant non disponible"}
-                                        </p>
+                                        <p>CIN : {etudiant.cin || "Non renseignée"}</p>
                                     </div>
 
                                     <span className="etudiant-card-arrow">
@@ -580,10 +576,7 @@ function MesClasses() {
 
                             <h2>{nomComplet(etudiantChoisi)}</h2>
 
-                            <p>
-                                {etudiantChoisi.identifiant ||
-                                    "Identifiant non disponible"}
-                            </p>
+                            <p>CIN : {etudiantChoisi.cin || "Non renseignée"}</p>
 
                             <div className="fiche-badges">
                                 <span>

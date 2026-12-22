@@ -17,6 +17,7 @@ import GestionDepartements from "./dashboard/admin/GestionDepartements"; // Impo
 import ResponsableDashboard from "./dashboard/responsable/ResponsableDashboard";
 import EnseignantDashboard from "./dashboard/enseignant/EnseignantDashboard";
 import SalleMonitoring from "./component/SalleMonitoring";
+import ForgotPassword from './component/ForgotPassword';
 import { SocketProvider } from "./context/SocketContext";
 // Protection des routes
 function PrivateRoute({ children, requiredRole }) {
@@ -89,6 +90,7 @@ function App() {
           />
           <Route path="/dashboard/enseignant" element={<EnseignantDashboard />} />
           <Route path="/salles/:id/monitoring" element={<SalleMonitoring />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Routes>
       </BrowserRouter>
     </SocketProvider>

@@ -1,577 +1,893 @@
+/* SMARTCLASS — GESTION DES DEVICES IOT
+   Refonte visuelle complète — palette Ink & Signal
+   CSS uniquement : aucune règle métier ou interaction modifiée. */
+
 .devices-page {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+  --iot-bg: #0E1116;
+  --iot-panel: #151A21;
+  --iot-panel-raised: #1B212A;
+  --iot-panel-soft: #202936;
+  --iot-line: #262D38;
+  --iot-line-strong: #343C49;
+  --iot-text: #E8EBF0;
+  --iot-muted: #A3ACBA;
+  --iot-dim: #8590A0;
+  --iot-blue: #3B66E0;
+  --iot-blue-soft: #1A2747;
+  --iot-blue-light: #9DB5FF;
+  --iot-green: #3DBE85;
+  --iot-green-soft: #12291F;
+  --iot-orange: #F0A04B;
+  --iot-orange-soft: #302316;
+  --iot-red: #F26B63;
+  --iot-red-soft: #331716;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  color: var(--iot-text);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  animation: iot-page-in .35s ease both;
 }
 
+.devices-page *,
+.devices-page *::before,
+.devices-page *::after {
+  box-sizing: border-box;
+}
+
+@keyframes iot-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* En-tête */
 .devices-page-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 3px 2px 17px;
+  border-bottom: 1px solid var(--iot-line);
 }
 
 .devices-page-head h1 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--text);
+  margin: 0 0 6px;
+  color: var(--iot-text);
+  font-size: clamp(21px, 2vw, 26px);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -.035em;
 }
 
 .devices-page-head p {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin-top: 4px;
+  margin: 0;
+  color: var(--iot-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* Boutons */
+.devices-btn-ghost,
+.devices-btn-primary,
+.devices-btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, opacity .16s ease;
 }
 
 .devices-btn-ghost {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    font-size: 13px;
-    cursor: pointer;
+  min-height: 37px;
+  padding: 0 14px;
+  color: var(--iot-muted);
+  background: var(--iot-panel);
+  border: 1px solid var(--iot-line-strong);
+  font-size: 12px;
 }
 
-.devices-btn-ghost:hover {
-    color: var(--bronze);
-    border-color: var(--border-hover);
+.devices-btn-ghost:hover:not(:disabled) {
+  color: var(--iot-text);
+  background: var(--iot-panel-raised);
+  border-color: #526078;
+}
+
+.devices-btn-primary {
+  min-height: 38px;
+  padding: 0 16px;
+  color: #fff;
+  background: var(--iot-blue);
+  border: 1px solid var(--iot-blue);
+  font-size: 12.5px;
+}
+
+.devices-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.devices-btn-ghost:disabled,
+.devices-btn-primary:disabled,
+.devices-btn-mini:disabled {
+  opacity: .4;
+  cursor: not-allowed;
 }
 
 .devices-spin {
-    animation: devices-spin 1s linear infinite;
+  animation: iot-spin 1s linear infinite;
 }
 
-@keyframes devices-spin {
-    to {
-        transform: rotate(360deg);
-    }
+@keyframes iot-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* stats */
+/* Bandeau des indicateurs */
 .devices-stat-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
 }
 
 .devices-stat-chip {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    position: relative;
-    overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 112px;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  background: var(--iot-panel);
+  border: 1px solid var(--iot-line);
+  border-radius: 9px;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
 }
 
 .devices-stat-chip::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--steel);
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--iot-line-strong);
+}
+
+.devices-stat-chip::after {
+  content: "";
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  right: -30px;
+  bottom: -42px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .035;
 }
 
 .devices-stat-chip.devices-ok::before {
-    background: var(--success);
+  background: var(--iot-green);
 }
 
 .devices-stat-chip.devices-warn::before {
-    background: #f59e0b;
+  background: var(--iot-orange);
 }
 
 .devices-stat-chip.devices-bronze::before {
-    background: var(--accent-gradient);
+  background: var(--iot-blue);
 }
 
 .devices-stat-chip.devices-danger::before {
-    background: var(--danger);
+  background: var(--iot-red);
+}
+
+.devices-stat-chip.devices-clickable {
+  cursor: pointer;
+}
+
+.devices-stat-chip.devices-clickable:hover {
+  background: var(--iot-panel-raised);
+  border-color: var(--iot-line-strong);
+  transform: translateY(-2px);
 }
 
 .devices-stat-label {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 10px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--text-dim);
+  color: var(--iot-dim);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .085em;
+  line-height: 1.45;
+  text-transform: uppercase;
 }
 
 .devices-stat-value {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--text);
+  margin-top: 14px;
+  color: var(--iot-text);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
 }
 
 .devices-stat-chip.devices-ok .devices-stat-value {
-    color: var(--success);
+  color: var(--iot-green);
 }
 
 .devices-stat-chip.devices-warn .devices-stat-value {
-    color: #f59e0b;
+  color: var(--iot-orange);
 }
 
 .devices-stat-chip.devices-bronze .devices-stat-value {
-    color: var(--bronze);
+  color: var(--iot-blue-light);
 }
 
 .devices-stat-chip.devices-danger .devices-stat-value {
-    color: var(--danger);
+  color: var(--iot-red);
 }
 
-/* layout */
+/* Panneaux */
 .devices-two-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-}
-
-@media (max-width: 1200px) {
-    .devices-two-cols {
-        grid-template-columns: 1fr;
-    }
-
-    .devices-stat-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  align-items: stretch;
 }
 
 .devices-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 18px 20px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px 19px;
+  background: var(--iot-panel);
+  border: 1px solid var(--iot-line);
+  border-radius: 10px;
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .12);
+}
+
+.devices-two-cols>.devices-card {
+  height: 100%;
+  min-width: 0;
 }
 
 .devices-card-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    color: var(--bronze);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 25px;
+  margin-bottom: 15px;
+  color: var(--iot-blue-light);
+}
+
+.devices-card-head>svg {
+  flex: 0 0 auto;
+  color: var(--iot-blue-light);
 }
 
 .devices-card-head h3 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-    flex: 1;
+  flex: 1;
+  margin: 0;
+  color: var(--iot-text);
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -.01em;
 }
 
 .devices-card-sub {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin: -6px 0 14px;
+  margin: -6px 0 15px;
+  color: var(--iot-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
 }
 
+.devices-alertes-panel {
+  background: linear-gradient(135deg, rgba(242, 107, 99, .055), transparent 45%), var(--iot-panel);
+  border-color: rgba(242, 107, 99, .32);
+}
+
+.devices-alertes-panel .devices-card-head,
+.devices-alertes-panel .devices-card-head>svg {
+  color: var(--iot-red);
+}
+
+/* Sélecteur */
 .devices-filter-select {
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12px;
+  max-width: 230px;
+  min-height: 34px;
+  padding: 0 30px 0 10px;
+  color: var(--iot-text);
+  background: var(--iot-bg);
+  border: 1px solid var(--iot-line-strong);
+  border-radius: 6px;
+  outline: none;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
 }
 
-/* tables */
+.devices-filter-select:focus {
+  border-color: var(--iot-blue);
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, .13);
+}
+
+.devices-filter-select option {
+  background: var(--iot-panel);
+  color: var(--iot-text);
+}
+
+/* Tables */
+.devices-scroll-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--iot-line);
+  border-radius: 7px;
+}
+
 .devices-mini-table,
 .devices-table {
-    width: 100%;
-    border-collapse: collapse;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .devices-mini-table th,
 .devices-table th {
-    text-align: left;
-    padding: 10px 12px;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    border-bottom: 1px solid var(--border-soft);
+  padding: 11px 12px;
+  color: var(--iot-blue-light);
+  background: #121925;
+  border-bottom: 1px solid var(--iot-line-strong);
+  text-align: left;
+  font-size: 9px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .devices-mini-table td,
 .devices-table td {
-    padding: 12px;
-    font-size: 13px;
-    color: var(--text);
-    border-bottom: 1px solid var(--border-soft);
-    vertical-align: middle;
+  padding: 12px;
+  color: var(--iot-text);
+  border-bottom: 1px solid rgba(52, 60, 73, .55);
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
 }
 
-tr:last-child td {
-    border-bottom: none;
+.devices-mini-table tbody tr:last-child td,
+.devices-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-.devices-mini-table tr:hover td,
-.devices-table tr:hover td {
-    background: rgba(255, 255, 255, .02);
+.devices-mini-table tbody tr,
+.devices-table tbody tr {
+  transition: background .14s ease;
+}
+
+.devices-mini-table tbody tr:hover td,
+.devices-table tbody tr:hover td {
+  background: rgba(157, 181, 255, .035);
 }
 
 .devices-row-alert td:first-child {
-    box-shadow: inset 3px 0 0 var(--danger);
+  box-shadow: inset 3px 0 0 var(--iot-red);
 }
 
 .devices-row-new td:first-child {
-    box-shadow: inset 3px 0 0 var(--bronze);
+  box-shadow: inset 3px 0 0 var(--iot-blue);
 }
 
 .devices-row-new td {
-    background: rgba(181, 114, 60, .04);
+  background: rgba(59, 102, 224, .045);
 }
 
-.devices-inst-name {
-    font-weight: 600;
+.devices-scroll-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
-.devices-small {
-    font-size: 11px;
+.devices-scroll-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.devices-dim {
-    color: var(--text-dim);
+.devices-scroll-wrap::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.devices-mono {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 12px;
+.devices-scroll-wrap::-webkit-scrollbar-thumb {
+  background: var(--iot-line-strong);
+  border-radius: 8px;
 }
 
+.devices-scroll-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--iot-blue);
+}
+
+/* États et badges */
 .devices-status-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .devices-status-chip.devices-on {
-    color: var(--success);
+  color: var(--iot-green);
+  background: var(--iot-green-soft);
+  border-color: rgba(61, 190, 133, .18);
 }
 
 .devices-status-chip.devices-off {
-    color: var(--text-dim);
+  color: var(--iot-dim);
+  background: #1B212A;
+  border-color: var(--iot-line);
 }
 
 .devices-alert-pill,
 .devices-ok-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .devices-alert-pill {
-    background: rgba(239, 68, 68, .12);
-    color: var(--danger);
+  color: var(--iot-red);
+  background: var(--iot-red-soft);
+  border: 1px solid rgba(242, 107, 99, .17);
 }
 
 .devices-ok-pill {
-    background: rgba(34, 197, 94, .1);
-    color: var(--success);
-}
-
-.devices-inst-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    color: var(--text-muted);
-}
-
-.devices-dev-cell {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.devices-dev-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    display: grid;
-    place-items: center;
-    background: rgba(181, 114, 60, .1);
-    color: var(--bronze);
-    border: 1px solid var(--border);
-}
-
-.devices-dev-id {
-    font-family: "IBM Plex Mono", monospace;
-    font-weight: 600;
-}
-
-.devices-dev-meta {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 2px;
-}
-
-.devices-empty {
-    text-align: center;
-    padding: 40px !important;
-    color: var(--text-dim);
-}
-
-.devices-empty svg {
-    opacity: .5;
-    margin-bottom: 8px;
-}
-
-/* seuils */
-.devices-seuils-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.devices-seuil-row {
-    display: grid;
-    grid-template-columns: 1.3fr 1.6fr auto auto;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, .02);
-    border: 1px solid var(--border-soft);
-}
-
-.devices-seuil-row.devices-inactive {
-    opacity: .5;
-}
-
-.devices-seuil-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--bronze);
-}
-
-.devices-seuil-label div {
-    display: flex;
-    flex-direction: column;
-}
-
-.devices-seuil-label strong {
-    color: var(--text);
-    font-size: 13.5px;
-}
-
-.devices-seuil-inputs {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.devices-seuil-inputs label {
-    display: flex;
-    flex-direction: column;
-    font-size: 10px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    gap: 4px;
-}
-
-.devices-seuil-inputs input {
-    width: 90px;
-    background: #0f1117;
-    border: 1px solid var(--border-soft);
-    color: var(--text);
-    border-radius: 7px;
-    padding: 7px 9px;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 13px;
-}
-
-.devices-seuil-inputs input:focus {
-    outline: none;
-    border-color: var(--border-hover);
-}
-
-.devices-unit {
-    color: var(--text-muted);
-    font-size: 12px;
-    align-self: flex-end;
-    padding-bottom: 8px;
-}
-
-.devices-switch {
-    position: relative;
-    width: 36px;
-    height: 20px;
-    cursor: pointer;
-}
-
-.devices-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.devices-switch span {
-    position: absolute;
-    inset: 0;
-    background: #2a2e38;
-    border-radius: 20px;
-    transition: .2s;
-}
-
-.devices-switch span::before {
-    content: "";
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    left: 3px;
-    top: 3px;
-    background: #fff;
-    border-radius: 50%;
-    transition: .2s;
-}
-
-.devices-switch input:checked+span {
-    background: var(--primary);
-}
-
-.devices-switch input:checked+span::before {
-    transform: translateX(16px);
-}
-
-.devices-btn-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.devices-btn-mini.devices-bronze {
-    background: var(--accent-gradient);
-    color: #fff;
-    border-color: transparent;
-    font-weight: 600;
-}
-
-.devices-btn-mini:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-.devices-stat-chip.devices-clickable {
-    cursor: pointer;
-}
-
-.devices-stat-chip.devices-clickable:hover {
-    border-color: var(--border-hover);
-}
-
-.devices-alertes-panel {
-    border-color: rgba(239, 68, 68, .3);
-}
-
-.devices-alertes-panel .devices-card-head {
-    color: var(--danger);
-}
-
-.devices-scroll-wrap {
-    max-height: 420px;
-    overflow-y: auto;
-    border-radius: 8px;
-}
-
-/* En-tête du tableau fixe pendant le défilement */
-.devices-scroll-wrap thead th {
-    position: sticky;
-    top: 0;
-    background: var(--bg-card);
-    z-index: 1;
-}
-
-/* Scrollbar discrète, cohérente avec le thème sombre */
-.devices-scroll-wrap::-webkit-scrollbar {
-    width: 8px;
-}
-
-.devices-scroll-wrap::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.devices-scroll-wrap::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, .12);
-    border-radius: 8px;
-}
-
-.devices-scroll-wrap::-webkit-scrollbar-thumb:hover {
-    background: rgba(181, 114, 60, .4);
+  color: var(--iot-green);
+  background: var(--iot-green-soft);
+  border: 1px solid rgba(61, 190, 133, .14);
 }
 
 .devices-alert-pill.devices-clickable {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 .devices-alert-pill.devices-clickable:hover {
-    background: rgba(239, 68, 68, .22);
-}
-
-.devices-valeur-alert {
-    color: var(--danger);
-    font-weight: 700;
-    font-family: "IBM Plex Mono", monospace;
+  background: #48201e;
 }
 
 .devices-badge-inactif {
-    margin-left: 6px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 600;
-    background: rgba(224, 101, 92, 0.14);
-    color: #e0655c;
+  display: inline-flex;
+  margin: 4px 0 0 5px;
+  padding: 2px 6px;
+  color: var(--iot-red);
+  background: var(--iot-red-soft);
+  border: 1px solid rgba(242, 107, 99, .18);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
 }
 
+.devices-seuil-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--iot-blue-light);
+}
+
+.devices-seuil-label strong {
+  color: var(--iot-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.devices-seuil-label div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* Identité device */
+.devices-dev-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+}
+
+.devices-dev-icon {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: var(--iot-blue-light);
+  background: var(--iot-blue-soft);
+  border: 1px solid rgba(157, 181, 255, .15);
+  border-radius: 7px;
+}
+
+.devices-dev-id {
+  color: var(--iot-text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.devices-dev-meta {
+  margin-top: 3px;
+  color: var(--iot-dim);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.devices-inst-name {
+  color: var(--iot-text);
+  font-weight: 650;
+}
+
+.devices-inst-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--iot-muted);
+  font-size: 11px;
+}
+
+.devices-small {
+  font-size: 10px;
+}
+
+.devices-dim {
+  color: var(--iot-dim);
+}
+
+.devices-mono {
+  color: var(--iot-muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.devices-valeur-alert {
+  color: var(--iot-red);
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+}
+
+/* Actions */
 .devices-actions-cell {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.devices-btn-mini {
+  min-height: 31px;
+  padding: 0 9px;
+  color: var(--iot-muted);
+  background: #171D25;
+  border: 1px solid var(--iot-line-strong);
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+
+.devices-btn-mini:hover:not(:disabled) {
+  color: var(--iot-text);
+  background: var(--iot-panel-soft);
+  border-color: #526078;
+}
+
+.devices-btn-mini.devices-bronze {
+  color: #fff;
+  background: var(--iot-blue);
+  border-color: var(--iot-blue);
+  font-weight: 650;
+}
+
+.devices-btn-mini.devices-bronze:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 
 .devices-btn-mini.devices-ghost {
-    background: transparent;
-    border: 1px solid var(--border-soft);
-    color: var(--text);
+  color: var(--iot-text);
+  background: transparent;
+  border-color: var(--iot-line-strong);
 }
 
 .devices-btn-mini.devices-ghost:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.05);
+  color: var(--iot-blue-light);
+  background: var(--iot-blue-soft);
+  border-color: rgba(157, 181, 255, .3);
 }
 
 .devices-btn-mini.devices-ghost-danger {
-    background: transparent;
-    border: 1px solid rgba(224, 101, 92, 0.3);
-    color: #e0655c;
-    padding: 7px 9px;
+  min-width: 32px;
+  padding: 0 8px;
+  color: var(--iot-red);
+  background: transparent;
+  border-color: rgba(242, 107, 99, .28);
 }
 
 .devices-btn-mini.devices-ghost-danger:hover:not(:disabled) {
-    background: rgba(224, 101, 92, 0.1);
+  background: var(--iot-red-soft);
+  border-color: rgba(242, 107, 99, .55);
+}
+
+/* Configuration des seuils */
+.devices-seuils-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.devices-seuil-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.1fr) minmax(180px, 1.4fr) 38px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  background: #121820;
+  border: 1px solid var(--iot-line);
+  border-radius: 7px;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.devices-seuil-row:hover {
+  background: #171F2A;
+  border-color: var(--iot-line-strong);
+}
+
+.devices-seuil-row.devices-inactive {
+  opacity: .48;
+}
+
+.devices-seuil-inputs {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.devices-seuil-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--iot-dim);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.devices-seuil-inputs input {
+  width: 76px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--iot-text);
+  background: var(--iot-bg);
+  border: 1px solid var(--iot-line-strong);
+  border-radius: 5px;
+  outline: none;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+}
+
+.devices-seuil-inputs input:focus {
+  border-color: var(--iot-blue);
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, .13);
+}
+
+.devices-seuil-inputs input::placeholder {
+  color: #596373;
+}
+
+.devices-unit {
+  align-self: flex-end;
+  padding-bottom: 8px;
+  color: var(--iot-dim);
+  font-size: 10px;
+}
+
+.devices-switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 19px;
+  cursor: pointer;
+}
+
+.devices-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.devices-switch span {
+  position: absolute;
+  inset: 0;
+  background: #3A424F;
+  border: 1px solid #4A5565;
+  border-radius: 20px;
+  transition: .2s;
+}
+
+.devices-switch span::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  background: #E8EBF0;
+  border-radius: 50%;
+  transition: .2s;
+}
+
+.devices-switch input:checked+span {
+  background: var(--iot-blue);
+  border-color: var(--iot-blue);
+}
+
+.devices-switch input:checked+span::before {
+  transform: translateX(15px);
+}
+
+.devices-switch input:focus-visible+span {
+  outline: 2px solid var(--iot-blue-light);
+  outline-offset: 2px;
+}
+
+/* États vides */
+.devices-empty {
+  padding: 38px 16px !important;
+  color: var(--iot-dim) !important;
+  text-align: center;
+}
+
+.devices-empty svg {
+  display: block;
+  margin: 0 auto 8px;
+  color: var(--iot-blue-light);
+  opacity: .65;
+}
+
+.devices-empty p {
+  margin: 0;
+  font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1250px) {
+  .devices-stat-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .devices-two-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 850px) {
+  .devices-card {
+    padding: 15px;
+  }
+
+  .devices-seuil-row {
+    grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.2fr) 34px;
+  }
+
+  .devices-seuil-row>.devices-btn-mini {
+    grid-column: 2 / 4;
+    justify-self: stretch;
+  }
+
+  .devices-table {
+    min-width: 760px;
+  }
+
+  .devices-mini-table {
+    min-width: 560px;
+  }
+
+  .devices-card:has(.devices-table) {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .devices-page {
+    gap: 13px;
+  }
+
+  .devices-page-head {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-bottom: 13px;
+  }
+
+  .devices-page-head h1 {
+    font-size: 21px;
+  }
+
+  .devices-stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .devices-stat-chip {
+    min-height: 94px;
+    padding: 12px;
+  }
+
+  .devices-stat-value {
+    font-size: 25px;
+  }
+
+  .devices-card {
+    padding: 13px 11px;
+    border-radius: 8px;
+  }
+
+  .devices-card-head {
+    flex-wrap: wrap;
+  }
+
+  .devices-filter-select {
+    width: 100%;
+    max-width: none;
+  }
+
+  .devices-seuil-row {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .devices-seuil-inputs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .devices-seuil-row>.devices-switch {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .devices-seuil-row>.devices-btn-mini {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
+  }
+
+  .devices-seuil-inputs input {
+    width: min(26vw, 100px);
+  }
+
+  .devices-actions-cell {
+    gap: 4px;
+  }
 }

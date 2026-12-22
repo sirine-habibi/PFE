@@ -1,77 +1,135 @@
 /* ============================================
-   GESTION ENSEIGNANTS — NAVY MARINE + GREEN TOUCHES
-   Cohérent avec le dashboard Responsable
+   GESTION ENSEIGNANTS RESPONSABLE — INK & SIGNAL
+   Palette : Base / Chrome / Surface / Raised / Line
+   Accent unique : Signal Blue. Statuts réservés aux appareils.
    ============================================ */
 
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+
 .ge-container {
+    --ge-base: #0E1116;
+    --ge-chrome: #12161C;
+    --ge-surface: #151A21;
+    --ge-raised: #1B212A;
+    --ge-line: #262D38;
+    --ge-line-strong: #303947;
+    --ge-ink-100: #E8EBF0;
+    --ge-ink-300: #A3ACBA;
+    --ge-ink-500: #8590A0;
+    --ge-blue: #3B66E0;
+    --ge-blue-hi: #8AA8FF;
+    --ge-blue-wash: #1A2747;
+    --ge-blue-line: #2C4A9A;
+    --ge-red: #F26B63;
+    --ge-red-wash: #331716;
+    --ge-radius-ctl: 8px;
+    --ge-radius-card: 12px;
+    --ge-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ge-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
     display: flex;
     flex-direction: column;
     gap: 20px;
+    font-family: var(--ge-sans);
+    color: var(--ge-ink-100);
 }
+
+
+/* ── Scrollbar ── */
+.ge-container ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.ge-container ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ge-container ::-webkit-scrollbar-thumb {
+    background: var(--ge-line-strong);
+    border-radius: 6px;
+}
+
+
+.ge-mono {
+    font-family: var(--ge-mono);
+}
+
 
 /* ============ STATS ============ */
 .ge-stats-row {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
 .ge-stat-card {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 14px;
-    padding: 16px 22px;
-    flex: 1;
-    min-width: 150px;
-    transition: all 0.3s ease;
+    min-width: 0;
+    padding: 16px 18px;
+    background: var(--ge-surface);
+    border: 1px solid var(--ge-line);
+    border-radius: var(--ge-radius-card);
+    transition: border-color 0.18s ease;
 }
 
 .ge-stat-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(37, 99, 235, 0.3);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border-color: var(--ge-line-strong);
 }
 
 .ge-stat-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    flex-shrink: 0;
+    background: var(--ge-blue-wash);
+    color: var(--ge-blue-hi);
+    border-radius: var(--ge-radius-ctl);
+    font-size: 0.95rem;
+}
+
+.ge-stat-icon.neutral {
+    background: var(--ge-raised);
+    color: var(--ge-ink-100);
+}
+
+.ge-stat-icon.muted {
+    background: var(--ge-raised);
+    color: var(--ge-ink-500);
 }
 
 .ge-stat-info {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .ge-stat-number {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #f1f5f9;
+    font-family: var(--ge-mono);
+    font-size: 1.5rem;
+    font-weight: 500;
     line-height: 1;
+    color: var(--ge-ink-100);
 }
 
 .ge-stat-label {
-    font-size: 0.72rem;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 4px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--ge-ink-500);
 }
 
-/* ============ CONTROLES ============ */
-.ge-controls {
+
+/* ============ BARRE D'OUTILS ============ */
+.ge-toolbar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
 }
 
@@ -79,79 +137,88 @@
     position: relative;
     display: flex;
     align-items: center;
-    flex: 1;
-    min-width: 220px;
+    flex: 1 1 260px;
+    min-width: 0;
 }
 
 .ge-search-icon {
     position: absolute;
-    left: 14px;
-    color: #94a3b8;
-    font-size: 0.85rem;
+    left: 13px;
+    color: var(--ge-ink-500);
+    font-size: 0.8rem;
     pointer-events: none;
 }
 
 .ge-search-input {
     width: 100%;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    padding: 10px 14px 10px 40px;
-    color: #f1f5f9;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px 0 38px;
+    background: var(--ge-base);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-100);
+    font-family: var(--ge-sans);
     font-size: 0.85rem;
     outline: none;
-    transition: all 0.3s ease;
-    font-family: inherit;
+    transition: border-color 0.18s ease;
 }
 
-/* Touche bleue — focus recherche */
+.ge-search-bar.has-count .ge-search-input {
+    padding-right: 116px;
+}
+
 .ge-search-input:focus {
-    border-color: #2563eb;
-    background: rgba(37, 99, 235, 0.05);
+    border-color: var(--ge-blue);
 }
 
 .ge-search-input::placeholder {
-    color: #4b5875;
+    color: var(--ge-ink-500);
 }
 
 .ge-search-count {
     position: absolute;
-    right: 14px;
-    font-size: 0.7rem;
-    color: #94a3b8;
+    right: 12px;
+    font-family: var(--ge-mono);
+    font-size: 0.72rem;
+    color: var(--ge-ink-500);
     pointer-events: none;
 }
 
-/* Bouton principal "Enseignants disponibles" — bleu marine */
 .ge-btn-dispo {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid rgba(37, 99, 235, 0.3);
-    color: #60a5fa;
-    border-radius: 12px;
-    padding: 10px 18px;
+    height: 40px;
+    padding: 0 16px;
+    background: var(--ge-blue-wash);
+    border: 1px solid var(--ge-blue-line);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-blue-hi);
+    font-family: var(--ge-sans);
     font-size: 0.85rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.3s ease;
-    font-family: inherit;
+    transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .ge-btn-dispo:hover {
-    background: rgba(37, 99, 235, 0.2);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.25);
+    background: #22345F;
+    border-color: #3B5BB8;
 }
 
+
 /* ============ TABLEAU ============ */
-.ge-table-wrapper {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 16px;
+.ge-table-card {
+    background: var(--ge-surface);
+    border: 1px solid var(--ge-line);
+    border-radius: var(--ge-radius-card);
     overflow: hidden;
+}
+
+.ge-table-scroll {
+    overflow-x: auto;
 }
 
 .ge-table {
@@ -160,28 +227,49 @@
     table-layout: fixed;
 }
 
+.ge-table colgroup col:nth-child(1) {
+    width: 30%;
+}
+
+.ge-table colgroup col:nth-child(2) {
+    width: 27%;
+}
+
+.ge-table colgroup col:nth-child(3) {
+    width: 16%;
+}
+
+.ge-table colgroup col:nth-child(4) {
+    width: 14%;
+}
+
+.ge-table colgroup col:nth-child(5) {
+    width: 13%;
+}
+
 .ge-table thead tr {
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--ge-chrome);
 }
 
 .ge-table th {
+    padding: 12px 16px;
     text-align: left;
-    padding: 14px 18px;
     font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #94a3b8;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    font-weight: 700;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ge-ink-500);
+    border-bottom: 1px solid var(--ge-line);
+    white-space: nowrap;
 }
 
 .ge-th-sort {
     cursor: pointer;
     user-select: none;
+    transition: color 0.18s ease;
 }
 
 .ge-th-sort:hover {
-    color: #f1f5f9;
+    color: var(--ge-ink-100);
 }
 
 .ge-th-inner {
@@ -191,265 +279,273 @@
 }
 
 .ge-sort-icon {
-    font-size: 0.7rem;
-    opacity: 0.4;
-    vertical-align: middle;
+    font-size: 0.66rem;
+    opacity: 0.45;
 }
 
-/* Touche bleue — tri actif */
 .ge-sort-icon.active {
     opacity: 1;
-    color: #60a5fa;
-}
-
-.ge-tr {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    transition: background 0.2s ease;
-}
-
-.ge-tr:hover {
-    background: rgba(255, 255, 255, 0.025);
-}
-
-.ge-tr:last-child {
-    border-bottom: none;
+    color: var(--ge-blue-hi);
 }
 
 .ge-table td {
-    padding: 13px 18px;
-    color: #f1f5f9;
+    min-width: 0;
+    padding: 12px 16px;
     font-size: 0.85rem;
+    color: var(--ge-ink-100);
     vertical-align: middle;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    border-bottom: 1px solid var(--ge-line);
 }
 
-/* ── Cellule utilisateur — avatar bleu marine → indigo ── */
+.ge-tr {
+    transition: background 0.15s ease;
+}
+
+.ge-tr:last-child td {
+    border-bottom: none;
+}
+
+.ge-tr:hover td {
+    background: var(--ge-raised);
+}
+
+.ge-table td.ge-empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    border-bottom: none;
+}
+
+.ge-empty-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+    font-size: 1.8rem;
+    color: var(--ge-ink-500);
+}
+
+.ge-empty-state p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ge-ink-300);
+}
+
+
+/* ── Cellule utilisateur ── */
 .ge-user-cell {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
+    min-width: 0;
 }
 
 .ge-user-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb, #6366f1);
-    color: #fff;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 0.92rem;
-    flex-shrink: 0;
+    background: var(--ge-blue-wash);
+    border: 1px solid var(--ge-blue-line);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-blue-hi);
+    font-family: var(--ge-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
 }
 
 .ge-user-info {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    min-width: 0;
 }
 
 .ge-user-name {
-    font-weight: 600;
-    color: #f1f5f9;
-    white-space: nowrap;
+    font-weight: 500;
+    color: var(--ge-ink-100);
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .ge-user-username {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.72rem;
-    color: #94a3b8;
+    gap: 6px;
     margin-top: 2px;
+    min-width: 0;
+    font-size: 0.72rem;
+    color: var(--ge-ink-500);
 }
 
-.ge-id-icon {
-    font-size: 0.65rem;
-    opacity: 0.7;
-}
-
-/* ── Cellule email ── */
-.ge-email-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: #94a3b8;
-    font-size: 0.82rem;
+.ge-user-username .ge-contact-text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 100%;
 }
 
-.ge-email-icon {
-    color: #4b5875;
-    font-size: 0.78rem;
-    flex-shrink: 0;
-}
 
-/* ── Cellule téléphone ── */
-.ge-phone-cell {
+/* ── Coordonnées (email, téléphone) ── */
+.ge-contact-cell {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #94a3b8;
+    max-width: 100%;
+    min-width: 0;
     font-size: 0.82rem;
+    color: var(--ge-ink-300);
 }
 
-.ge-phone-icon {
-    color: #4b5875;
-    font-size: 0.75rem;
-}
-
-.ge-no-data {
-    color: #4b5875;
-    font-size: 0.82rem;
-}
-
-/* ── Badge statut — vert (actif) / rouge (inactif), conservé ── */
-.ge-status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 20px;
+.ge-contact-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.ge-status-badge.active {
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    color: #34d399;
+.ge-inline-icon {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    color: var(--ge-ink-500);
 }
 
-.ge-status-badge.inactive {
-    background: rgba(239, 68, 68, 0.08);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    color: #f87171;
+.ge-muted-text {
+    font-size: 0.82rem;
+    color: var(--ge-ink-500);
+}
+
+
+/* ── Statut compte : neutre (la charte réserve le vert et le rouge aux appareils) ── */
+.ge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid var(--ge-line-strong);
+}
+
+.ge-status.active {
+    background: var(--ge-raised);
+    color: var(--ge-ink-100);
+}
+
+.ge-status.inactive {
+    background: transparent;
+    color: var(--ge-ink-500);
+    border-style: dashed;
 }
 
 .ge-status-dot {
     width: 6px;
     height: 6px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: currentColor;
-    flex-shrink: 0;
 }
+
+.ge-status.inactive .ge-status-dot {
+    background: transparent;
+    border: 1px solid currentColor;
+}
+
 
 /* ── Actions ── */
 .ge-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 .ge-action-btn {
     width: 32px;
     height: 32px;
-    border-radius: 9px;
-    border: 1px solid transparent;
-    background: rgba(255, 255, 255, 0.04);
-    color: #94a3b8;
-    font-size: 0.82rem;
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.25s ease;
+    background: var(--ge-raised);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-300);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ge-action-btn:hover {
+    color: var(--ge-ink-100);
 }
 
 .ge-action-btn.edit:hover {
-    background: rgba(37, 99, 235, 0.12);
-    border-color: rgba(37, 99, 235, 0.3);
-    color: #60a5fa;
+    background: var(--ge-blue-wash);
+    border-color: var(--ge-blue-line);
+    color: var(--ge-blue-hi);
 }
 
 .ge-action-btn.delete:hover {
-    background: rgba(239, 68, 68, 0.12);
-    border-color: rgba(239, 68, 68, 0.3);
-    color: #f87171;
+    background: var(--ge-red-wash);
+    border-color: rgba(242, 107, 99, 0.35);
+    color: var(--ge-red);
 }
 
-/* ── Empty state ── */
-.ge-empty-state {
-    text-align: center !important;
-    padding: 50px 20px !important;
-}
-
-.ge-empty-icon {
-    font-size: 2rem;
-    color: #4b5875;
-    margin-bottom: 10px;
-    opacity: 0.5;
-}
-
-.ge-empty-state p {
-    color: #94a3b8;
-    font-size: 0.88rem;
-    margin: 0;
-}
 
 /* ============ PAGINATION ============ */
 .ge-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .ge-page-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    color: #94a3b8;
-    font-size: 0.82rem;
-    cursor: pointer;
-    display: flex;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.25s ease;
-    font-family: inherit;
+    background: var(--ge-surface);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-300);
+    font-family: var(--ge-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .ge-page-btn:hover:not(:disabled) {
-    background: rgba(37, 99, 235, 0.1);
-    border-color: rgba(37, 99, 235, 0.3);
-    color: #60a5fa;
+    background: var(--ge-raised);
+    color: var(--ge-ink-100);
 }
 
-/* Pagination active — bleu marine */
 .ge-page-btn.active {
-    background: linear-gradient(135deg, #2563eb, #6366f1);
-    border-color: transparent;
-    color: #fff;
-    font-weight: 700;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    background: var(--ge-blue);
+    border-color: var(--ge-blue);
+    color: #FFFFFF;
+    font-weight: 500;
 }
 
 .ge-page-btn:disabled {
-    opacity: 0.3;
+    opacity: 0.35;
     cursor: not-allowed;
 }
 
-/* ============ OVERLAY & MODAL ============ */
+
+/* ============ OVERLAY & MODALES ============ */
 .ge-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(8px);
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
-    animation: ge-fade 0.2s ease;
+    padding: 16px;
+    background: rgba(6, 8, 12, 0.7);
+    backdrop-filter: blur(4px);
+    animation: ge-fade 0.18s ease;
 }
 
 @keyframes ge-fade {
@@ -463,94 +559,96 @@
 }
 
 .ge-modal {
-    background: rgba(10, 14, 26, 0.96);
-    backdrop-filter: blur(28px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px;
-    padding: 28px;
     width: 500px;
-    max-width: 92vw;
+    max-width: calc(100vw - 32px);
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-    animation: ge-slide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 24px;
+    background: var(--ge-surface);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-card);
+    animation: ge-rise 0.2s ease;
 }
 
-@keyframes ge-slide {
+@keyframes ge-rise {
     from {
         opacity: 0;
-        transform: translateY(16px) scale(0.98);
+        transform: translateY(8px);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: none;
     }
 }
 
 .ge-modal-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 22px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
     padding-bottom: 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--ge-line);
 }
 
 .ge-modal-title {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
 }
 
-/* Icône titre modal (modifier) — bleu marine */
-.ge-modal-title-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: rgba(37, 99, 235, 0.15);
-    color: #60a5fa;
+.ge-modal-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    flex-shrink: 0;
+    background: var(--ge-blue-wash);
+    color: var(--ge-blue-hi);
+    border-radius: var(--ge-radius-ctl);
+    font-size: 0.9rem;
 }
 
 .ge-modal-title h3 {
-    color: #f1f5f9;
-    font-size: 1.05rem;
-    font-weight: 700;
     margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ge-ink-100);
 }
 
 .ge-modal-subtitle {
-    color: #94a3b8;
-    font-size: 0.75rem;
-    margin-top: 2px;
     display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--ge-ink-500);
 }
 
 .ge-modal-close {
     width: 32px;
     height: 32px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
+    background: var(--ge-raised);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-300);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .ge-modal-close:hover {
-    background: rgba(239, 68, 68, 0.12);
-    color: #f87171;
+    background: var(--ge-red-wash);
+    border-color: rgba(242, 107, 99, 0.35);
+    color: var(--ge-red);
 }
 
-/* ============ FORM ============ */
+
+/* ============ FORMULAIRE ============ */
 .ge-form {
     display: flex;
     flex-direction: column;
@@ -563,13 +661,16 @@
     gap: 12px;
 }
 
+.ge-field {
+    min-width: 0;
+}
+
 .ge-field label {
     display: block;
-    color: #94a3b8;
+    margin-bottom: 6px;
     font-size: 0.78rem;
-    font-weight: 600;
-    margin-bottom: 7px;
-    letter-spacing: 0.3px;
+    font-weight: 500;
+    color: var(--ge-ink-300);
 }
 
 .ge-input-wrap {
@@ -581,90 +682,88 @@
 .ge-field-icon {
     position: absolute;
     left: 12px;
-    color: #4b5875;
-    font-size: 0.82rem;
+    color: var(--ge-ink-500);
+    font-size: 0.8rem;
     pointer-events: none;
 }
 
 .ge-input-wrap input {
     width: 100%;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    padding: 10px 12px 10px 36px;
-    color: #f1f5f9;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 12px 0 36px;
+    background: var(--ge-base);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-100);
+    font-family: var(--ge-sans);
     font-size: 0.85rem;
     outline: none;
-    box-sizing: border-box;
-    transition: all 0.25s ease;
-    font-family: inherit;
+    transition: border-color 0.18s ease;
 }
 
-/* Touche bleue — focus des inputs */
 .ge-input-wrap input:focus {
-    border-color: #2563eb;
-    background: rgba(37, 99, 235, 0.06);
+    border-color: var(--ge-blue);
 }
 
 .ge-input-wrap input::placeholder {
-    color: #4b5875;
+    color: #5C6676;
 }
 
 .ge-form-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    margin-top: 6px;
+    gap: 8px;
+    margin-top: 4px;
 }
 
 .ge-btn-cancel {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #94a3b8;
-    padding: 10px 20px;
-    border-radius: 10px;
+    height: 38px;
+    padding: 0 16px;
+    background: var(--ge-raised);
+    border: 1px solid var(--ge-line-strong);
+    border-radius: var(--ge-radius-ctl);
+    color: var(--ge-ink-300);
+    font-family: var(--ge-sans);
+    font-size: 0.85rem;
     cursor: pointer;
-    font-size: 0.87rem;
-    transition: all 0.25s ease;
-    font-family: inherit;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .ge-btn-cancel:hover {
-    border-color: #94a3b8;
-    color: #f1f5f9;
+    border-color: #3E4858;
+    color: var(--ge-ink-100);
 }
 
-/* Bouton Sauvegarder — bleu marine */
 .ge-btn-submit {
-    background: linear-gradient(135deg, #2563eb, #6366f1);
-    border: none;
-    color: #fff;
-    padding: 10px 24px;
-    border-radius: 10px;
+    height: 38px;
+    padding: 0 18px;
+    background: var(--ge-blue);
+    border: 1px solid var(--ge-blue);
+    border-radius: var(--ge-radius-ctl);
+    color: #FFFFFF;
+    font-family: var(--ge-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
     cursor: pointer;
-    font-weight: 700;
-    font-size: 0.87rem;
-    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
-    transition: all 0.25s ease;
-    font-family: inherit;
+    transition: filter 0.18s ease;
 }
 
-.ge-btn-submit:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.45);
+.ge-btn-submit:hover:not(:disabled) {
+    filter: brightness(1.1);
 }
 
 .ge-btn-submit:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
 }
 
-/* ============ DISPO LIST ============ */
+
+/* ============ LISTE DISPONIBLES ============ */
 .ge-dispo-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     max-height: 420px;
     overflow-y: auto;
 }
@@ -673,59 +772,59 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 12px;
-    padding: 12px 16px;
     gap: 12px;
-    transition: all 0.2s ease;
+    padding: 12px 14px;
+    background: var(--ge-raised);
+    border: 1px solid var(--ge-line);
+    border-radius: var(--ge-radius-card);
+    transition: border-color 0.18s ease;
 }
 
 .ge-dispo-item:hover {
-    border-color: rgba(37, 99, 235, 0.3);
-    background: rgba(37, 99, 235, 0.05);
+    border-color: var(--ge-line-strong);
 }
 
-/* Bouton "Ajouter" — reste vert (action positive confirmée) */
+.ge-dispo-item .ge-user-info {
+    min-width: 0;
+}
+
 .ge-btn-assigner {
-    background: linear-gradient(135deg, #10b981, #059669);
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 14px;
+    background: var(--ge-blue);
     border: none;
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 10px;
+    border-radius: var(--ge-radius-ctl);
+    color: #FFFFFF;
+    font-family: var(--ge-sans);
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.25s ease;
-    box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
-    font-family: inherit;
+    transition: filter 0.18s ease;
 }
 
 .ge-btn-assigner:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 5px 18px rgba(16, 185, 129, 0.45);
+    filter: brightness(1.1);
 }
 
-/* ============ LOADING & EMPTY DISPO ============ */
+
+/* ============ CHARGEMENT / VIDE (MODALES) ============ */
 .ge-modal-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     padding: 40px;
-    color: #94a3b8;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
+    color: var(--ge-ink-300);
 }
 
-/* Spinner — bleu marine */
 .ge-spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid rgba(255, 255, 255, 0.08);
-    border-top-color: #2563eb;
-    border-right-color: #6366f1;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--ge-line-strong);
+    border-top-color: var(--ge-blue);
     border-radius: 50%;
     animation: ge-spin 0.7s linear infinite;
 }
@@ -740,46 +839,88 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     padding: 40px 20px;
-    color: #94a3b8;
     text-align: center;
+    font-size: 0.85rem;
+    color: var(--ge-ink-300);
 }
 
 .ge-empty-dispo-icon {
-    font-size: 2.5rem;
-    color: #4b5875;
-    opacity: 0.5;
+    font-size: 1.8rem;
+    color: var(--ge-ink-500);
 }
 
 .ge-empty-dispo p {
-    font-size: 0.87rem;
     margin: 0;
 }
 
+
+/* ============ ACCESSIBILITÉ ============ */
+.ge-container button:focus-visible,
+.ge-container input:focus-visible {
+    outline: 2px solid var(--ge-blue-hi);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ge-container *,
+    .ge-container *::before,
+    .ge-container *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
 /* ============ RESPONSIVE ============ */
 @media (max-width: 900px) {
-    .ge-form-grid {
+    .ge-table {
+        min-width: 760px;
+    }
+}
+
+@media (max-width: 680px) {
+    .ge-stats-row {
         grid-template-columns: 1fr;
     }
 
-    .ge-stats-row {
-        flex-direction: column;
+    .ge-stat-card {
+        padding: 14px;
+    }
+
+    .ge-stat-number {
+        font-size: 1.25rem;
+    }
+
+    .ge-form-grid {
+        grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 600px) {
+    .ge-container {
+        gap: 16px;
+    }
+
+    .ge-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ge-search-bar,
+    .ge-btn-dispo {
+        width: 100%;
+    }
+
     .ge-modal {
         padding: 18px;
+        max-width: calc(100vw - 24px);
     }
 
     .ge-table th,
     .ge-table td {
         padding: 10px 12px;
-    }
-
-    .ge-controls {
-        flex-direction: column;
-        align-items: stretch;
     }
 }

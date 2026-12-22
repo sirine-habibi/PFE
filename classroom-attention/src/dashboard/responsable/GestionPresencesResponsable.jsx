@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
     FaClipboardCheck,
@@ -309,8 +308,8 @@ function GestionPresencesResponsable() {
         <div className="gpr-container">
 
             {/* EN-TÊTE */}
-            <div className="gpr-heading">
-                <div>
+            <header className="gpr-heading">
+                <div className="gpr-heading-text">
                     <span className="gpr-eyebrow">SUIVI PÉDAGOGIQUE</span>
                     <h2>Gestion des présences</h2>
                     <p>
@@ -319,114 +318,125 @@ function GestionPresencesResponsable() {
                 </div>
 
                 <button
+                    type="button"
                     className="gpr-refresh"
                     onClick={chargerClasses}
                     disabled={loadingClasses}
                 >
-                    <FaSyncAlt className={loadingClasses ? "gpr-spin" : ""} />
+                    <FaSyncAlt
+                        aria-hidden="true"
+                        className={loadingClasses ? "gpr-spin" : ""}
+                    />
                     Actualiser
                 </button>
-            </div>
+            </header>
 
             {/* ERREUR */}
             {error && (
-                <div className="gpr-error">
-                    <FaExclamationCircle />
+                <div className="gpr-error" role="alert">
+                    <FaExclamationCircle aria-hidden="true" />
                     <span>{error}</span>
-                    <button onClick={() => setError("")}>
-                        <FaTimes />
+                    <button
+                        type="button"
+                        className="gpr-error-close"
+                        onClick={() => setError("")}
+                        aria-label="Fermer le message d'erreur"
+                    >
+                        <FaTimes aria-hidden="true" />
                     </button>
                 </div>
             )}
 
             {/* STATISTIQUES */}
-            <div className="gpr-stats">
-                <div className="gpr-stat-card">
-                    <div className="gpr-stat-icon gpr-blue">
-                        <FaChalkboard />
-                    </div>
-                    <div>
+            <section className="gpr-stats" aria-label="Indicateurs">
+                <article className="gpr-stat">
+                    <span className="gpr-stat-icon">
+                        <FaChalkboard aria-hidden="true" />
+                    </span>
+                    <div className="gpr-stat-text">
                         <strong>{classes.length}</strong>
                         <span>Classes du département</span>
                     </div>
-                </div>
+                </article>
 
-                <div className="gpr-stat-card">
-                    <div className="gpr-stat-icon gpr-green">
-                        <FaUserGraduate />
-                    </div>
-                    <div>
+                <article className="gpr-stat">
+                    <span className="gpr-stat-icon">
+                        <FaUserGraduate aria-hidden="true" />
+                    </span>
+                    <div className="gpr-stat-text">
                         <strong>{details.etudiants.length}</strong>
                         <span>Étudiants</span>
                     </div>
-                </div>
+                </article>
 
-                <div className="gpr-stat-card">
-                    <div className="gpr-stat-icon gpr-orange">
-                        <FaCalendarAlt />
-                    </div>
-                    <div>
+                <article className="gpr-stat">
+                    <span className="gpr-stat-icon">
+                        <FaCalendarAlt aria-hidden="true" />
+                    </span>
+                    <div className="gpr-stat-text">
                         <strong>{details.seances.length}</strong>
                         <span>Séances</span>
                     </div>
-                </div>
-            </div>
+                </article>
+            </section>
 
             {/* SÉLECTION CLASSE */}
-            <div className="gpr-panel">
+            <section className="gpr-panel">
                 <div className="gpr-panel-heading">
                     <div className="gpr-panel-icon">
-                        <FaChalkboard />
+                        <FaChalkboard aria-hidden="true" />
                     </div>
                     <div>
-                        <h3>Sélection de la classe</h3>
+                        <h3 id="gpr-classe-titre">Sélection de la classe</h3>
                         <p>Choisissez une classe de votre département.</p>
                     </div>
                 </div>
 
-                <select
-                    className="gpr-select"
-                    value={classeId}
-                    onChange={e => {
-                        setClasseId(e.target.value);
-                        setRecherche("");
-                        setVueModal("");
-                        setEtudiantSelectionne(null);
-                    }}
-                    disabled={loadingClasses}
-                >
-                    <option value="">Choisir une classe</option>
-                    {classes.map(classe => (
-                        <option key={classe.id} value={classe.id}>
-                            {classe.nom} {classe.niveau ? `— ${classe.niveau}` : ""}
-                        </option>
-                    ))}
-                </select>
+                <div className="gpr-select-wrap">
+                    <select
+                        className="gpr-select"
+                        aria-labelledby="gpr-classe-titre"
+                        value={classeId}
+                        onChange={e => {
+                            setClasseId(e.target.value);
+                            setRecherche("");
+                            setVueModal("");
+                            setEtudiantSelectionne(null);
+                        }}
+                        disabled={loadingClasses}
+                    >
+                        <option value="">Choisir une classe</option>
+                        {classes.map(classe => (
+                            <option key={classe.id} value={classe.id}>
+                                {classe.nom} {classe.niveau ? `— ${classe.niveau}` : ""}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
                 {loadingClasses && (
                     <p className="gpr-muted">Chargement des classes...</p>
                 )}
-            </div>
+            </section>
 
             {/* TABLEAU ÉTUDIANTS */}
             {classeId && (
-                <div className="gpr-panel">
+                <section className="gpr-panel">
                     <div className="gpr-table-heading">
-                        <div>
-                            <span className="gpr-eyebrow">CLASSE SÉLECTIONNÉE</span>
-                            <h3>{classeSelectionnee?.nom}</h3>
-                            <p>
-                                {classeSelectionnee?.niveau || "Niveau non précisé"}
-                                {" · "}
-                                {details.etudiants.length} étudiant(s)
-                            </p>
-                        </div>
+                        <span className="gpr-eyebrow">CLASSE SÉLECTIONNÉE</span>
+                        <h3>{classeSelectionnee?.nom}</h3>
+                        <p>
+                            {classeSelectionnee?.niveau || "Niveau non précisé"}
+                            {" · "}
+                            {details.etudiants.length} étudiant(s)
+                        </p>
                     </div>
 
-                    <div className="gpr-search">
-                        <FaSearch />
+                    <div className="gpr-search" role="search">
+                        <FaSearch aria-hidden="true" />
                         <input
                             type="text"
+                            aria-label="Rechercher par nom, prénom ou email"
                             placeholder="Rechercher par nom, prénom ou email..."
                             value={recherche}
                             onChange={e => setRecherche(e.target.value)}
@@ -434,13 +444,13 @@ function GestionPresencesResponsable() {
                     </div>
 
                     {loadingDetails ? (
-                        <div className="gpr-empty">
+                        <div className="gpr-empty" role="status">
                             <div className="gpr-loader" />
                             Chargement des étudiants...
                         </div>
                     ) : details.etudiants.length === 0 ? (
                         <div className="gpr-empty">
-                            <FaUserGraduate />
+                            <FaUserGraduate aria-hidden="true" />
                             <strong>Aucun étudiant dans cette classe.</strong>
                         </div>
                     ) : etudiantsFiltres.length === 0 ? (
@@ -452,10 +462,10 @@ function GestionPresencesResponsable() {
                             <table className="gpr-table">
                                 <thead>
                                     <tr>
-                                        <th>Étudiant</th>
-                                        <th>Email</th>
-                                        <th>Classe</th>
-                                        <th>Action</th>
+                                        <th scope="col">Étudiant</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Classe</th>
+                                        <th scope="col">Action</th>
                                     </tr>
                                 </thead>
 
@@ -464,25 +474,28 @@ function GestionPresencesResponsable() {
                                         <tr key={etudiant.id}>
                                             <td>
                                                 <div className="gpr-student">
-                                                    <div className="gpr-avatar">
+                                                    <span className="gpr-avatar" aria-hidden="true">
                                                         {nomEtudiant(etudiant)
                                                             .charAt(0)
                                                             .toUpperCase()}
-                                                    </div>
+                                                    </span>
                                                     <strong>{nomEtudiant(etudiant)}</strong>
                                                 </div>
                                             </td>
 
-                                            <td>{etudiant.email || "Non renseigné"}</td>
+                                            <td className="gpr-cell-email">
+                                                {etudiant.email || "Non renseigné"}
+                                            </td>
 
                                             <td>{classeSelectionnee?.nom || "—"}</td>
 
                                             <td>
                                                 <button
+                                                    type="button"
                                                     className="gpr-details-btn"
                                                     onClick={() => ouvrirSeances(etudiant)}
                                                 >
-                                                    <FaCalendarAlt />
+                                                    <FaCalendarAlt aria-hidden="true" />
                                                     Voir les séances
                                                 </button>
                                             </td>
@@ -492,36 +505,47 @@ function GestionPresencesResponsable() {
                             </table>
                         </div>
                     )}
-                </div>
+                </section>
             )}
 
             {!classeId && !loadingClasses && (
-                <div className="gpr-empty-panel">
-                    <FaChalkboard />
+                <section className="gpr-empty-panel">
+                    <FaChalkboard aria-hidden="true" />
                     <h3>Aucune classe sélectionnée</h3>
                     <p>Choisissez une classe pour afficher ses étudiants.</p>
-                </div>
+                </section>
             )}
 
             {/* MODALE SÉANCES */}
             {vueModal === "seances" && (
                 <div className="gpr-overlay" onClick={fermerModal}>
-                    <div className="gpr-modal" onClick={e => e.stopPropagation()}>
-                        <div className="gpr-modal-header">
-                            <div>
+                    <div
+                        className="gpr-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="gpr-seances-titre"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <header className="gpr-modal-header">
+                            <div className="gpr-modal-titles">
                                 <span className="gpr-eyebrow">DOSSIER ÉTUDIANT</span>
-                                <h3>{nomEtudiant(etudiantSelectionne)}</h3>
+                                <h3 id="gpr-seances-titre">{nomEtudiant(etudiantSelectionne)}</h3>
                                 <p>{etudiantSelectionne?.email || "Email non renseigné"}</p>
                             </div>
 
-                            <button className="gpr-close" onClick={fermerModal}>
-                                <FaTimes />
+                            <button
+                                type="button"
+                                className="gpr-close"
+                                onClick={fermerModal}
+                                aria-label="Fermer"
+                            >
+                                <FaTimes aria-hidden="true" />
                             </button>
-                        </div>
+                        </header>
 
                         <div className="gpr-modal-body">
-                            <h4>
-                                <FaCalendarAlt />
+                            <h4 className="gpr-modal-subtitle">
+                                <FaCalendarAlt aria-hidden="true" />
                                 Séances de {classeSelectionnee?.nom}
                             </h4>
 
@@ -533,19 +557,20 @@ function GestionPresencesResponsable() {
                                 <div className="gpr-session-list">
                                     {details.seances.map(seance => (
                                         <button
+                                            type="button"
                                             key={seance.id}
                                             className="gpr-session"
                                             onClick={() => ouvrirHistorique(seance)}
                                             disabled={loadingHistorique}
                                         >
-                                            <div className="gpr-session-icon">
-                                                <FaCalendarAlt />
-                                            </div>
+                                            <span className="gpr-session-icon">
+                                                <FaCalendarAlt aria-hidden="true" />
+                                            </span>
 
-                                            <div className="gpr-session-info">
+                                            <span className="gpr-session-info">
                                                 <strong>{seance.matiere || "Séance"}</strong>
 
-                                                <span>
+                                                <span className="gpr-session-time">
                                                     {seance.jour || "—"}
                                                     {" · "}
                                                     {seance.heureDebut || seance.debut || "—"}
@@ -553,15 +578,15 @@ function GestionPresencesResponsable() {
                                                     {seance.heureFin || seance.fin || "—"}
                                                 </span>
 
-                                                <small>
-                                                    <FaUserTie /> {nomEnseignant(seance)}
+                                                <small className="gpr-session-meta">
+                                                    <FaUserTie aria-hidden="true" /> {nomEnseignant(seance)}
                                                     {" · "}
-                                                    <FaMapMarkerAlt />{" "}
+                                                    <FaMapMarkerAlt aria-hidden="true" />{" "}
                                                     {typeof seance.salle === "object"
                                                         ? seance.salle?.nom || "—"
                                                         : seance.salle || "—"}
                                                 </small>
-                                            </div>
+                                            </span>
 
                                             <span className="gpr-consult">
                                                 Consulter →
@@ -580,12 +605,15 @@ function GestionPresencesResponsable() {
                 <div className="gpr-overlay" onClick={fermerModal}>
                     <div
                         className="gpr-modal gpr-modal-large"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="gpr-historique-titre"
                         onClick={e => e.stopPropagation()}
                     >
-                        <div className="gpr-modal-header">
-                            <div>
+                        <header className="gpr-modal-header">
+                            <div className="gpr-modal-titles">
                                 <span className="gpr-eyebrow">HISTORIQUE DES PRÉSENCES</span>
-                                <h3>{nomEtudiant(etudiantSelectionne)}</h3>
+                                <h3 id="gpr-historique-titre">{nomEtudiant(etudiantSelectionne)}</h3>
                                 <p>
                                     {seanceSelectionnee?.matiere || "Séance"}
                                     {" · "}
@@ -593,57 +621,66 @@ function GestionPresencesResponsable() {
                                 </p>
                             </div>
 
-                            <button className="gpr-close" onClick={fermerModal}>
-                                <FaTimes />
+                            <button
+                                type="button"
+                                className="gpr-close"
+                                onClick={fermerModal}
+                                aria-label="Fermer"
+                            >
+                                <FaTimes aria-hidden="true" />
                             </button>
-                        </div>
+                        </header>
 
                         <div className="gpr-modal-body">
-                            <button className="gpr-back" onClick={retournerAuxSeances}>
-                                <FaArrowLeft />
+                            <button
+                                type="button"
+                                className="gpr-back"
+                                onClick={retournerAuxSeances}
+                            >
+                                <FaArrowLeft aria-hidden="true" />
                                 Retour aux séances
                             </button>
 
                             {loadingHistorique ? (
-                                <div className="gpr-empty">
+                                <div className="gpr-empty" role="status">
                                     Chargement de l'historique...
                                 </div>
                             ) : (
                                 <>
                                     <div className="gpr-history-stats">
-                                        <div className="gpr-history-card">
-                                            <FaClipboardCheck />
+                                        <article className="gpr-history-card gpr-h-total">
+                                            <FaClipboardCheck aria-hidden="true" />
                                             <strong>{statistiques.total}</strong>
                                             <span>Total</span>
-                                        </div>
+                                        </article>
 
-                                        <div className="gpr-history-card gpr-h-green">
-                                            <FaCheckCircle />
+                                        <article className="gpr-history-card gpr-h-present">
+                                            <FaCheckCircle aria-hidden="true" />
                                             <strong>{statistiques.present}</strong>
                                             <span>Présences</span>
-                                        </div>
+                                        </article>
 
-                                        <div className="gpr-history-card gpr-h-red">
-                                            <FaExclamationCircle />
+                                        <article className="gpr-history-card gpr-h-absent">
+                                            <FaExclamationCircle aria-hidden="true" />
                                             <strong>{statistiques.absent}</strong>
                                             <span>Absences</span>
-                                        </div>
+                                        </article>
 
-                                        <div className="gpr-history-card gpr-h-orange">
-                                            <FaClock />
+                                        <article className="gpr-history-card gpr-h-retard">
+                                            <FaClock aria-hidden="true" />
                                             <strong>{statistiques.retard}</strong>
                                             <span>Retards</span>
-                                        </div>
+                                        </article>
                                     </div>
 
                                     <h4 className="gpr-history-title">
-                                        <FaCalendarAlt />
+                                        <FaCalendarAlt aria-hidden="true" />
                                         Historique par date
                                     </h4>
 
                                     {historique.length === 0 ? (
                                         <div className="gpr-empty">
-                                            <FaClipboardCheck />
+                                            <FaClipboardCheck aria-hidden="true" />
                                             <strong>Aucun enregistrement</strong>
                                             <p>
                                                 Aucune présence ou absence n'est enregistrée
@@ -655,10 +692,10 @@ function GestionPresencesResponsable() {
                                             <table className="gpr-table">
                                                 <thead>
                                                     <tr>
-                                                        <th>Date</th>
-                                                        <th>Heure d'arrivée</th>
-                                                        <th>Statut</th>
-                                                        <th>Source</th>
+                                                        <th scope="col">Date</th>
+                                                        <th scope="col">Heure d'arrivée</th>
+                                                        <th scope="col">Statut</th>
+                                                        <th scope="col">Source</th>
                                                     </tr>
                                                 </thead>
 
@@ -678,7 +715,7 @@ function GestionPresencesResponsable() {
                                                                 <td>
                                                                     {item.source === "IA" ? (
                                                                         <span className="gpr-source">
-                                                                            <FaBrain /> IA
+                                                                            <FaBrain aria-hidden="true" /> IA
                                                                         </span>
                                                                     ) : item.source === "MANUEL" ? (
                                                                         "Manuelle"

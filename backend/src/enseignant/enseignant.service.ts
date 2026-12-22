@@ -153,6 +153,7 @@ export class EnseignantService {
                 prenom: true,
                 email: true,
                 identifiant: true,
+                cin: true,
                 photo: true,
                 statut: true,
             },

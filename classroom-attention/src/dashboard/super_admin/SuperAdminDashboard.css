@@ -1,251 +1,237 @@
 /* ==========================================================================
-   GLOBAL THEME & VARIABLES — "Command Graphite" (Super Admin Theme)
+   SMARTCLASS — SUPER ADMIN DASHBOARD
+   Design System « Ink & Signal » (Tokens v2 · Dark)
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
 .theme-super-admin {
-  /* Base Colors - Graphite */
-  --bg-main: #0b0c0f;
-  --bg-sidebar: #0d0e12;
-  --bg-card: #14161b;
-  --bg-glass: rgba(13, 14, 18, 0.65);
+  /* Surfaces & Profondeur */
+  --bg-main: var(--sc-base, #0E1116);
+  --bg-sidebar: var(--sc-chrome, #12161C);
+  --bg-topbar: var(--sc-chrome, #12161C);
+  --bg-card: var(--sc-surface, #151A21);
+  --bg-raised: var(--sc-raised, #1B212A);
 
-  /* Brand - Burnished Bronze / Steel */
-  --primary: #b5723c;
-  --primary-gradient: linear-gradient(135deg, #6b7280, #4b5563, #b5723c);
-  --accent-gradient: linear-gradient(90deg, #8a5a34, #b5723c, #d99a5b);
-  --bronze: #d99a5b;
-  --steel: #6b7280;
-  --primary-glow: rgba(181, 114, 60, 0.3);
+  /* Lignes & Séparateurs */
+  --border-line: var(--sc-line, #262D38);
+  --border-subtle: var(--sc-line-subtle, #1F252E);
+  --border-focus: var(--sc-line-focus, #343C49);
 
-  /* Text */
-  --text: #eef0f3;
-  --text-muted: #868c96;
-  --text-dim: #4d525c;
+  /* Typographie & Couleurs de texte */
+  --text-main: var(--sc-ink-100, #E8EBF0);
+  --text-muted: var(--sc-ink-300, #A3ACBA);
+  --text-faint: var(--sc-ink-500, #8590A0);
 
-  /* Statuses */
-  --success: #22c55e;
-  --logout-color: #f43f5e;
-  --logout-hover: rgba(244, 63, 94, 0.12);
-  --danger: #ef4444;
+  /* Actions & Accents (Signal Blue) */
+  --primary: var(--sc-signal, #3B66E0);
+  --primary-hover: var(--sc-signal-hover, #4d77eb);
+  --primary-soft: var(--sc-signal-soft, #1A2747);
+  --primary-text: var(--sc-signal-text, #9DB5FF);
+  --primary-link: var(--sc-signal-link, #8AA8FF);
 
-  /* Borders & Glows */
-  --border: rgba(181, 114, 60, 0.14);
-  --border-hover: rgba(217, 154, 91, 0.35);
-  --border-soft: rgba(255, 255, 255, 0.06);
+  /* Statuts fonctionnels */
+  --online: var(--sc-online, #3DBE85);
+  --online-bg: var(--sc-online-bg, #12291F);
+  --warning: var(--sc-warning, #F0A04B);
+  --warning-bg: var(--sc-warning-bg, #2B1F10);
+  --critical: var(--sc-critical, #F26B63);
+  --critical-bg: var(--sc-critical-bg, #331716);
+
+  /* Rayons standardisés */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  /* Polices */
+  font-family: var(--sc-font-sans, 'IBM Plex Sans', sans-serif);
+
+  /* Pont de compatibilité pour les sous-modules (remplacement du bronze/graphite) */
+  --text: var(--sc-ink-100, #E8EBF0);
+  --text-dim: var(--sc-ink-500, #8590A0);
+  --bronze: var(--sc-signal, #3B66E0);
+  --bronze-light: #5078E6;
+  --bronze-dim: var(--sc-signal-soft, #1A2747);
+  --accent-gradient: linear-gradient(135deg, #3B66E0, #5078E6);
+  --border-soft: var(--sc-line-subtle, #1F252E);
+  --border-hover: var(--sc-line-focus, #343C49);
+  --steel: #262D38;
+  --success: var(--sc-online, #3DBE85);
+  --danger: var(--sc-critical, #F26B63);
 }
 
 .theme-super-admin * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  transition: background-color 0.25s ease, border-color 0.25s ease,
-    box-shadow 0.25s ease, transform 0.2s ease, color 0.25s ease;
-}
-
-/* Ambiance en arrière-plan */
-.theme-super-admin.dark-dashboard {
-  position: relative;
-  isolation: isolate;
-}
-
-.theme-super-admin.dark-dashboard::before {
-  content: "";
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(107, 114, 128, 0.12), transparent 70%);
-  top: -200px;
-  right: -150px;
-  filter: blur(90px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.theme-super-admin.dark-dashboard::after {
-  content: "";
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(181, 114, 60, 0.08), transparent 70%);
-  bottom: -200px;
-  left: 200px;
-  filter: blur(100px);
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* ==========================================================================
-   LAYOUT
+   LAYOUT PRINCIPAL
    ========================================================================== */
 .theme-super-admin.dark-dashboard {
   display: flex;
   height: 100vh;
+  width: 100%;
   background: var(--bg-main);
-  color: var(--text);
-  font-family: "Inter", sans-serif;
+  color: var(--text-main);
   overflow: hidden;
+  font-family: var(--sc-font-sans, 'IBM Plex Sans', sans-serif);
 }
 
 /* ==========================================================================
-   SIDEBAR
+   SIDEBAR (« Ink & Signal »)
    ========================================================================== */
 .theme-super-admin .sidebar-dark {
-  width: 275px;
+  width: 256px;
+  min-width: 256px;
   background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-soft);
+  border-right: 1px solid var(--border-line);
   display: flex;
   flex-direction: column;
-  padding: 26px 20px;
-  z-index: 10;
-  position: relative;
+  padding: 20px 12px 16px;
+  z-index: 100;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
-.theme-super-admin .sidebar-dark::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 1px;
-  height: 100%;
-  background: linear-gradient(180deg, transparent, var(--primary-glow), transparent);
-}
-
+/* Brand */
 .theme-super-admin .brand-alt {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 6px;
-  margin-bottom: 24px;
+  gap: 10px;
+  padding: 4px 10px 20px;
 }
 
-.theme-super-admin .brand-alt svg {
-  color: var(--bronze);
-  filter: drop-shadow(0 0 8px rgba(217, 154, 91, 0.4));
+.theme-super-admin .brand-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--text-main);
+  color: var(--bg-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.theme-super-admin .v-divider {
-  width: 2px;
-  height: 22px;
-  background: var(--accent-gradient);
-  border-radius: 2px;
+.theme-super-admin .brand-text-block {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
 }
 
-.theme-super-admin .brand-text-alt {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-  color: var(--text);
-}
-
-.theme-super-admin .weight-800 {
+.theme-super-admin .brand-title {
   font-weight: 700;
-  font-family: "Space Grotesk", sans-serif;
-  background: var(--accent-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
 }
 
-.theme-super-admin .sidebar-spacer {
-  flex: 0.3;
+.theme-super-admin .brand-subtitle {
+  font-size: 12px;
+  color: var(--text-faint);
 }
 
+/* Groupes de navigation */
 .theme-super-admin .nav-group-label {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-dim);
-  margin: 22px 4px 10px;
-  letter-spacing: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--text-faint);
+  padding: 12px 10px 6px;
+  margin: 0;
 }
 
 .theme-super-admin .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .theme-super-admin .nav-item {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  cursor: pointer;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
+  text-decoration: none;
   font-weight: 500;
-  font-size: 14.5px;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
   position: relative;
-  overflow: hidden;
+  user-select: none;
   border: 1px solid transparent;
 }
 
 .theme-super-admin .nav-item svg {
   flex-shrink: 0;
-  opacity: 0.8;
+  stroke-width: 1.75;
 }
 
 .theme-super-admin .nav-item:hover {
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text);
-  transform: translateX(3px);
+  background: var(--bg-raised);
+  color: var(--text-main);
 }
 
 .theme-super-admin .nav-item.active {
-  background: rgba(181, 114, 60, 0.08);
-  color: #ffffff;
+  background: var(--primary-soft);
+  color: var(--primary-text);
   font-weight: 600;
-  border: 1px solid rgba(181, 114, 60, 0.25);
 }
 
 .theme-super-admin .nav-item.active svg {
-  color: var(--bronze);
-  opacity: 1;
+  color: var(--primary-text);
 }
 
-.theme-super-admin .nav-item.active::before,
-.theme-super-admin .nav-item.active::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: var(--bronze);
-  border-style: solid;
+.theme-super-admin .nav-item-text {
+  flex: 1;
 }
 
-.theme-super-admin .nav-item.active::before {
-  top: 3px;
-  left: 3px;
-  border-width: 1.5px 0 0 1.5px;
+/* Badges de sidebar */
+.theme-super-admin .badge-reclamations {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--critical-bg);
+  color: var(--critical);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: var(--sc-font-mono, monospace);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
 }
 
-.theme-super-admin .nav-item.active::after {
-  bottom: 3px;
-  left: 3px;
-  border-width: 0 0 1.5px 1.5px;
+.theme-super-admin .badge-reclamations.badge-bronze {
+  background: var(--primary-soft);
+  color: var(--primary-text);
 }
 
+/* Footer de sidebar */
 .theme-super-admin .sidebar-footer {
   margin-top: auto;
-  border-top: 1px solid var(--border-soft);
-  padding-top: 16px;
+  border-top: 1px solid var(--border-line);
+  padding-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .theme-super-admin .logout {
-  color: var(--logout-color);
+  color: var(--text-muted);
 }
 
 .theme-super-admin .logout:hover {
-  background: var(--logout-hover);
-  color: var(--logout-color);
-  transform: translateX(3px);
+  background: var(--critical-bg);
+  color: var(--critical);
 }
 
 /* ==========================================================================
@@ -255,503 +241,331 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--bg-main);
   position: relative;
-  z-index: 1;
+  height: 100vh;
+  overflow: hidden;
 }
 
 /* ==========================================================================
-   HEADER
+   TOPBAR (« Ink & Signal »)
    ========================================================================== */
 .theme-super-admin .glass-header {
+  min-height: 64px;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 10px 32px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-
-  padding: 20px 36px;
-
-  background: var(--bg-glass);
-
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-
-  border-bottom: 1px solid var(--border-soft);
-
-  /* IMPORTANT */
+  gap: 16px;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-line);
   position: relative;
-  z-index: 1000;
-
-  /* Le panneau doit pouvoir sortir du header */
-  overflow: visible;
+  z-index: 50;
 }
 
+/* Barre de recherche */
 .theme-super-admin .search-box {
+  flex: 1 1 280px;
+  max-width: 440px;
+  height: 40px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 11px 18px;
-  border-radius: 10px;
-  width: 380px;
-  border: 1px solid var(--border-soft);
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-sm);
+  background: var(--bg-main);
+  color: var(--text-faint);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .theme-super-admin .search-box svg {
-  color: var(--text-dim);
+  flex-shrink: 0;
+  color: var(--text-faint);
 }
 
 .theme-super-admin .search-box input {
-  background: transparent;
-  border: none;
+  flex: 1;
+  min-width: 0;
+  border: 0;
   outline: none;
-  color: var(--text);
   font-family: inherit;
-  font-size: 14px;
-  width: 100%;
+  font-size: 13.5px;
+  color: var(--text-main);
+  background: transparent;
 }
 
 .theme-super-admin .search-box input::placeholder {
-  color: var(--text-dim);
+  color: var(--text-faint);
 }
 
 .theme-super-admin .search-box:focus-within {
-  border-color: var(--border-hover);
-  box-shadow: 0 0 0 3px rgba(181, 114, 60, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--primary-link);
+  box-shadow: 0 0 0 2px rgba(59, 102, 224, 0.2);
 }
 
-.theme-super-admin .search-box:focus-within svg {
-  color: var(--bronze);
+.theme-super-admin .search-kbd {
+  font-family: var(--sc-font-mono, monospace);
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
+  background: var(--bg-raised);
+  user-select: none;
 }
 
-/* ==========================================================================
-   PROFILE & NOTIFICATIONS
-   ========================================================================== */
+/* Côté droit de la Topbar */
 .theme-super-admin .header-profile {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 16px;
+  margin-left: auto;
 }
 
+/* Horloge & indicateur temps réel */
+.theme-super-admin .clock-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.theme-super-admin .live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--online);
+  box-shadow: 0 0 0 3px var(--online-bg);
+  flex-shrink: 0;
+}
+
+.theme-super-admin .clock-time {
+  font-family: var(--sc-font-mono, monospace);
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.theme-super-admin .header-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-line);
+}
+
+/* Bouton Cloche de notification */
 .theme-super-admin .notification-wrapper {
   position: relative;
-  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-soft);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .theme-super-admin .notification-wrapper:hover {
-  color: var(--bronze);
-  border-color: var(--border-hover);
-  background: rgba(181, 114, 60, 0.06);
+  background: var(--bg-raised);
+  color: var(--text-main);
 }
 
+.theme-super-admin .notification-badge {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--critical);
+  border: 2px solid var(--bg-topbar);
+}
+
+/* Profil utilisateur dans le header */
 .theme-super-admin .profile-details {
+  height: 40px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 14px 6px 6px;
-  border-radius: 50px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border-soft);
+  gap: 10px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.theme-super-admin .avatar-container {
-  position: relative;
+.theme-super-admin .profile-details:hover {
+  background: var(--bg-raised);
 }
 
 .theme-super-admin .avatar-initials {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--primary-gradient);
-  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 600;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 14px;
-  box-shadow: 0 0 0 2px var(--bg-sidebar), 0 0 0 3.5px var(--bronze);
-}
-
-.theme-super-admin .status-indicator {
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 9px;
-  height: 9px;
-  background: var(--success);
-  border-radius: 50%;
-  border: 2px solid var(--bg-sidebar);
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
 }
 
 .theme-super-admin .user-meta {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
 }
 
 .theme-super-admin .user-status {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--bronze);
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.theme-super-admin .user-role-tag {
+  font-size: 12px;
+  color: var(--text-faint);
 }
 
 /* ============================================================
-   NOTIFICATION CENTER
+   PANNEAU DE NOTIFICATIONS (« Ink & Signal »)
    ============================================================ */
-
-.theme-super-admin .notification-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-/* Panneau principal */
 .theme-super-admin .notification-panel {
   position: absolute;
-  top: calc(100% + 14px);
-  right: 0;
-
-  width: 360px;
+  top: calc(100% + 10px);
+  right: 32px;
+  width: 340px;
   max-height: 420px;
-
-  background: rgba(18, 20, 25, 0.97);
-  border: 1px solid rgba(217, 154, 91, 0.18);
-  border-radius: 14px;
-
-  box-shadow:
-    0 18px 45px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(255, 255, 255, 0.025);
-
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-
-  overflow: hidden;
-  z-index: 9999;
-
-  animation: notification-open 0.18s ease-out;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  overflow-y: auto;
+  z-index: 999;
+  animation: notif-slide-down 0.15s ease-out;
 }
 
-/* Petit triangle sous la cloche */
-.theme-super-admin .notification-panel::before {
-  content: "";
+@keyframes notif-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 
-  position: absolute;
-  top: -6px;
-  right: 15px;
-
-  width: 12px;
-  height: 12px;
-
-  background: #121419;
-  border-left: 1px solid rgba(217, 154, 91, 0.18);
-  border-top: 1px solid rgba(217, 154, 91, 0.18);
-
-  transform: rotate(45deg);
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
-
-/* ============================================================
-   HEADER DU PANNEAU
-   ============================================================ */
 
 .theme-super-admin .notification-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  padding: 17px 18px;
-
-  border-bottom: 1px solid var(--border-soft);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-line);
 }
 
 .theme-super-admin .notification-panel-header h3 {
-  font-family: "Space Grotesk", sans-serif;
-
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-
-  color: var(--text);
-
-  letter-spacing: 0.1px;
+  color: var(--text-main);
+  margin: 0;
 }
 
 .theme-super-admin .notification-panel-header span {
-  font-family: "IBM Plex Mono", monospace;
-
-  font-size: 9px;
-  font-weight: 500;
-
-  color: var(--bronze);
-
-  background: rgba(181, 114, 60, 0.08);
-
-  border: 1px solid rgba(181, 114, 60, 0.16);
-
-  padding: 4px 8px;
-  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--sc-font-mono, monospace);
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border-radius: var(--radius-xs);
+  padding: 2px 6px;
 }
-
-
-/* ============================================================
-   NOTIFICATION VIDE
-   ============================================================ */
 
 .theme-super-admin .notification-empty {
-  min-height: 150px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 30px;
-
+  padding: 28px;
   text-align: center;
-
-  color: var(--text-muted);
-
+  color: var(--text-faint);
   font-size: 13px;
 }
-
-
-/* ============================================================
-   NOTIFICATION ITEM
-   ============================================================ */
 
 .theme-super-admin .notification-item {
   display: flex;
   align-items: flex-start;
-  gap: 13px;
-
-  padding: 15px 18px;
-
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
   cursor: pointer;
-
-  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
-
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.theme-super-admin .notification-item:last-child {
-  border-bottom: none;
+  transition: background 0.15s ease;
 }
 
 .theme-super-admin .notification-item:hover {
-  background: rgba(181, 114, 60, 0.055);
+  background: var(--bg-raised);
 }
 
-
-/* Icône */
 .theme-super-admin .notification-icon {
-  width: 36px;
-  height: 36px;
-
-  flex-shrink: 0;
-
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
   display: flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 10px;
-
-  color: var(--bronze);
-
-  background: rgba(181, 114, 60, 0.09);
-
-  border: 1px solid rgba(181, 114, 60, 0.15);
-}
-
-.theme-super-admin .notification-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-
-/* Contenu */
-.theme-super-admin .notification-content {
-  min-width: 0;
-  flex: 1;
+  flex-shrink: 0;
 }
 
 .theme-super-admin .notification-content strong {
   display: block;
-
-  margin-bottom: 4px;
-
-  color: var(--text);
-
-  font-family: "Inter", sans-serif;
   font-size: 13px;
-  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 2px;
 }
 
 .theme-super-admin .notification-content p {
-  color: var(--text-muted);
-
-  font-size: 11.5px;
-  line-height: 1.5;
-
   margin: 0;
-}
-
-
-/* ============================================================
-   ANIMATION
-   ============================================================ */
-
-@keyframes notification-open {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-
-@media (max-width: 600px) {
-  .theme-super-admin .notification-panel {
-    width: 320px;
-    right: -55px;
-  }
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 /* ==========================================================================
-   BODY & SCROLLBAR
+   ZONE DU CONTENU (DASHBOARD BODY)
    ========================================================================== */
 .theme-super-admin .dashboard-body {
   flex: 1;
-  padding: 32px 36px;
+  padding: 28px 32px 48px;
   overflow-y: auto;
-  position: relative;
-  z-index: 1;
+  box-sizing: border-box;
 }
 
+/* Barre de défilement propre */
 .theme-super-admin ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 
 .theme-super-admin ::-webkit-scrollbar-track {
-  background: var(--bg-main);
+  background: transparent;
 }
 
 .theme-super-admin ::-webkit-scrollbar-thumb {
-  background: rgba(107, 114, 128, 0.35);
-  border-radius: 10px;
+  background: var(--border-line);
+  border-radius: 4px;
 }
 
 .theme-super-admin ::-webkit-scrollbar-thumb:hover {
-  background: rgba(181, 114, 60, 0.45);
-}
-
-/* ==========================================================================
-   BADGES
-   ========================================================================== */
-.theme-super-admin .badge-reclamations {
-  position: absolute;
-  right: 14px;
-  background: linear-gradient(135deg, #f43f5e, #ef4444);
-  color: #fff;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 10px;
-  line-height: 1.4;
-  box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
-}
-
-.theme-super-admin .notification-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #f43f5e, #ef4444);
-  color: #fff;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
-  animation: pulse-badge 2s infinite;
-}
-
-@keyframes pulse-badge {
-
-  0%,
-  100% {
-    box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
-  }
-
-  50% {
-    box-shadow: 0 0 14px rgba(244, 63, 94, 0.9);
-  }
-}
-
-/* ==========================================================================
-   CLOCK WIDGET
-   ========================================================================== */
-.theme-super-admin .clock-widget {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1.2;
-}
-
-.theme-super-admin .clock-time {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  color: var(--bronze);
-  text-shadow: 0 0 8px rgba(217, 154, 91, 0.35);
-}
-
-.theme-super-admin .clock-date {
-  font-family: "Inter", sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-top: 2px;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-}
-
-/* ==========================================================================
-   DIVIDER ENTRE HORLOGE ET NOTIFICATIONS
-   ========================================================================== */
-.theme-super-admin .header-divider {
-  width: 1px;
-  height: 32px;
-  background: linear-gradient(180deg,
-      transparent,
-      rgba(217, 154, 91, 0.4) 50%,
-      transparent);
+  background: var(--border-focus);
 }

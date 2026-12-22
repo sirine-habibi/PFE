@@ -2,25 +2,30 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
     FaCalendarPlus, FaTrash, FaArrowLeft, FaUserTie, FaEdit,
     FaBook, FaUsers, FaCalendarAlt, FaClock, FaDoorOpen, FaFilePdf, FaBullseye, FaTimes, FaFileExcel, FaCog, FaDownload,
+    FaFolderOpen, FaFileAlt, FaUtensils, FaLightbulb,
 } from "react-icons/fa";
 import Swal from "sweetalert2";
 import * as XLSX from "xlsx";
 import "./GestionEmploiResponsable.css";
 
+
 const API_URL = "http://localhost:3000";
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-const TYPE_COLORS = { cours: "#3b82f6", td: "#10b981", tp: "#f59e0b", examen: "#ef4444", pause: "#64748b" };
+const TYPE_COLORS = { cours: "#3B66E0", td: "#8AA8FF", tp: "#A3ACBA", examen: "#E8EBF0", pause: "#5A6372" };
+
 
 const timeToMinutes = (t) => {
     const [h, m] = t.substring(0, 5).split(":").map(Number);
     return h * 60 + m;
 };
 
+
 const addMinutes = (time, minutes) => {
     const [h, m] = time.split(":").map(Number);
     const total = h * 60 + m + minutes;
     return `${Math.floor(total / 60).toString().padStart(2, "0")}:${(total % 60).toString().padStart(2, "0")}`;
 };
+
 
 const generateCreneaux = (config, emploisEnseignant = []) => {
     const slots = [];
@@ -35,13 +40,16 @@ const generateCreneaux = (config, emploisEnseignant = []) => {
         current += config.dureeCreneauMinutes;
     }
 
+
     emploisEnseignant.forEach((e) => {
         const debut = e.heureDebut.substring(0, 5);
         if (!slots.includes(debut)) slots.push(debut);
     });
 
+
     return slots.sort();
 };
+
 
 function GestionEmploiResponsable() {
     const [emplois, setEmplois] = useState([]);
@@ -58,15 +66,18 @@ function GestionEmploiResponsable() {
     const [pageLoading, setPageLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
+
     const token = localStorage.getItem("token");
     const institutId = localStorage.getItem("institutId");
     const headers = { Authorization: `Bearer ${token}` };
 
+
     const swalTheme = {
-        background: "#0d1426",
-        color: "#f1f5f9",
-        confirmButtonColor: "#10b981",
+        background: "#151A21",
+        color: "#E8EBF0",
+        confirmButtonColor: "#3B66E0",
     };
+
 
     const [formData, setFormData] = useState({
         id: null, enseignantId: "", salleId: "", matiere: "", type: "Cours",
@@ -84,6 +95,7 @@ function GestionEmploiResponsable() {
         // eslint-disable-next-line
     }, []);
 
+
     const fetchConfig = async () => {
         try {
             const res = await fetch(`${API_URL}/instituts/${institutId}/config-horaires`, { headers });
@@ -93,6 +105,7 @@ function GestionEmploiResponsable() {
             console.error("Erreur config horaires", err);
         }
     };
+
 
     const fetchData = async () => {
         setPageLoading(true);
@@ -109,22 +122,26 @@ function GestionEmploiResponsable() {
             setClasses(await resClasses.json());
         } catch (err) {
             console.error("Erreur chargement", err);
-            Swal.fire({ icon: "error", title: "Erreur de chargement", ...swalTheme });
+            Swal.fire({ ...swalTheme, icon: "error", title: "Erreur de chargement" });
         } finally {
             setPageLoading(false);
         }
     };
 
+
     const emploisEnseignant = useMemo(() => {
         return enseignantSelectionne ? emplois.filter((e) => e.enseignant?.id === enseignantSelectionne.id) : [];
     }, [emplois, enseignantSelectionne]);
 
+
     const creneaux = useMemo(() => generateCreneaux(config, emploisEnseignant), [config, emploisEnseignant]);
+
 
     const resetForm = () => {
         setFormData({ id: null, enseignantId: "", salleId: "", matiere: "", type: "Cours", jour: "Lundi", heureDebut: "", heureFin: "", classeId: "", isPause: false });
         setIsModalOpen(false);
     };
+
 
     const openAddModal = (jour = "Lundi", heureDebut = "") => {
         resetForm();
@@ -139,10 +156,12 @@ function GestionEmploiResponsable() {
         setIsModalOpen(true);
     };
 
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (saving) return;
         setSaving(true);
+
 
         const cleanData = {
             matiere: formData.isPause ? "PAUSE" : formData.matiere,
@@ -155,6 +174,7 @@ function GestionEmploiResponsable() {
             enseignantId: Number(formData.enseignantId),
         };
 
+
         try {
             const url = formData.id ? `${API_URL}/responsable/emploi/${formData.id}` : `${API_URL}/responsable/emploi`;
             const method = formData.id ? "PUT" : "POST";
@@ -164,16 +184,17 @@ function GestionEmploiResponsable() {
                 body: JSON.stringify(cleanData),
             });
 
+
             if (res.ok) {
                 fetchData();
                 resetForm();
-                Swal.fire({ icon: "success", title: formData.id ? "Créneau modifié !" : "Créneau créé !", timer: 1500, showConfirmButton: false, ...swalTheme });
+                Swal.fire({ ...swalTheme, icon: "success", title: formData.id ? "Créneau modifié !" : "Créneau créé !", timer: 1500, showConfirmButton: false });
             } else {
                 const err = await res.json();
-                Swal.fire({ icon: "error", title: "Erreur", text: err.message || "Une erreur est survenue.", ...swalTheme });
+                Swal.fire({ ...swalTheme, icon: "error", title: "Erreur", text: err.message || "Une erreur est survenue." });
             }
         } catch {
-            Swal.fire({ icon: "error", title: "Erreur réseau", ...swalTheme });
+            Swal.fire({ ...swalTheme, icon: "error", title: "Erreur réseau" });
         } finally {
             setSaving(false);
         }
@@ -193,26 +214,34 @@ function GestionEmploiResponsable() {
     }, []);
     const handleDelete = async (id) => {
         const result = await Swal.fire({
-            title: "Supprimer ce créneau ?", text: "Cette action est irréversible.", icon: "warning",
-            showCancelButton: true, confirmButtonColor: "#ef4444", cancelButtonColor: "#4a5268",
-            confirmButtonText: "Oui, supprimer", cancelButtonText: "Annuler", ...swalTheme,
+            ...swalTheme,
+            title: "Supprimer ce créneau ?",
+            text: "Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#F26B63",
+            cancelButtonColor: "#303947",
+            confirmButtonText: "Oui, supprimer",
+            cancelButtonText: "Annuler",
         });
+
 
         if (result.isConfirmed) {
             try {
                 const res = await fetch(`${API_URL}/responsable/emploi/${id}`, { method: "DELETE", headers });
                 if (res.ok) {
                     fetchData();
-                    Swal.fire({ icon: "success", title: "Supprimé !", timer: 1200, showConfirmButton: false, ...swalTheme });
+                    Swal.fire({ ...swalTheme, icon: "success", title: "Supprimé !", timer: 1200, showConfirmButton: false });
                 } else {
                     const err = await res.json();
-                    Swal.fire({ icon: "error", title: "Erreur", text: err.message || "Suppression impossible.", ...swalTheme });
+                    Swal.fire({ ...swalTheme, icon: "error", title: "Erreur", text: err.message || "Suppression impossible." });
                 }
             } catch {
-                Swal.fire({ icon: "error", title: "Erreur réseau", ...swalTheme });
+                Swal.fire({ ...swalTheme, icon: "error", title: "Erreur réseau" });
             }
         }
     };
+
 
     const handleEdit = (cours) => {
         setFormData({
@@ -230,6 +259,7 @@ function GestionEmploiResponsable() {
         setIsModalOpen(true);
     };
 
+
     const getCoursForSlot = (enseignantId, jour, slotTime) => {
         return emplois.find((e) => {
             if (e.enseignant?.id !== enseignantId || e.jour !== jour) return false;
@@ -238,9 +268,11 @@ function GestionEmploiResponsable() {
         });
     };
 
+
     const isStartOfCours = (enseignantId, jour, slotTime) => {
         return emplois.some((e) => e.enseignant?.id === enseignantId && e.jour === jour && e.heureDebut.substring(0, 5) === slotTime);
     };
+
 
     const getCoursHeight = (cours) => {
         const debutMin = timeToMinutes(cours.heureDebut);
@@ -248,10 +280,12 @@ function GestionEmploiResponsable() {
         return Math.max(1, creneaux.filter((s) => { const m = timeToMinutes(s); return m >= debutMin && m < finMin; }).length);
     };
 
+
     const isPauseDejeuner = (slotTime) => {
         const m = timeToMinutes(slotTime);
         return m >= timeToMinutes(config.heureDebutPause) && m < timeToMinutes(config.heureFinPause);
     };
+
 
     const occupiedCells = useMemo(() => {
         if (!enseignantSelectionne) return {};
@@ -273,9 +307,11 @@ function GestionEmploiResponsable() {
         // eslint-disable-next-line
     }, [enseignantSelectionne, creneaux, emplois]);
 
+
     const handlePauseToggle = (checked) => {
         setFormData({ ...formData, isPause: checked, matiere: checked ? "PAUSE" : "", type: checked ? "Pause" : "Cours", salleId: checked ? "" : formData.salleId, classeId: checked ? "" : formData.classeId });
     };
+
 
     const downloadTemplate = () => {
         const template = [{
@@ -288,11 +324,13 @@ function GestionEmploiResponsable() {
         XLSX.writeFile(wb, "Modele_Import_Emploi.xlsx");
     };
 
+
     const handleFileUpload = (e) => {
         const file = e.target.files[0];
         if (!file) return;
         setFileName(file.name);
         setFileData([]);
+
 
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -301,10 +339,12 @@ function GestionEmploiResponsable() {
                 const sheetName = workbook.SheetNames[0];
                 const raw = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
 
+
                 if (raw.length === 0) {
-                    Swal.fire({ icon: "warning", title: "Fichier vide", ...swalTheme });
+                    Swal.fire({ ...swalTheme, icon: "warning", title: "Fichier vide" });
                     return;
                 }
+
 
                 const mapped = raw.map((row) => ({
                     enseignantNom: row.Enseignant?.toString().trim() || "",
@@ -318,25 +358,27 @@ function GestionEmploiResponsable() {
                 }));
                 setFileData(mapped);
             } catch {
-                Swal.fire({ icon: "error", title: "Erreur de lecture", text: "Le fichier semble corrompu ou mal formaté.", ...swalTheme });
+                Swal.fire({ ...swalTheme, icon: "error", title: "Erreur de lecture", text: "Le fichier semble corrompu ou mal formaté." });
             }
         };
         reader.readAsBinaryString(file);
     };
 
+
     const handleImport = async () => {
         const confirm = await Swal.fire({
+            ...swalTheme,
             title: "Remplacer l'emploi du temps ?",
             html: "Tous les créneaux actuels de votre département seront <b>supprimés</b> et remplacés par ceux du fichier.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#F26B63",
+            cancelButtonColor: "#303947",
             confirmButtonText: "Oui, remplacer",
             cancelButtonText: "Annuler",
-            ...swalTheme,
         });
         if (!confirm.isConfirmed) return;
+
 
         setImporting(true);
         try {
@@ -348,17 +390,20 @@ function GestionEmploiResponsable() {
             const data = await res.json();
             const { success, errors, supprimes } = data;
 
+
             if (errors?.length > 0) {
                 Swal.fire({
-                    icon: "warning", title: "Import partiel",
-                    html: `🗑 ${supprimes} ancien(s) créneau(x) supprimé(s)<br/>✅ ${success} ligne(s) importée(s)<br/>⚠️ ${errors.length} erreur(s)<br/><br/><small style="color:#94a3b8">${errors[0]}</small>`,
                     ...swalTheme,
+                    icon: "warning",
+                    title: "Import partiel",
+                    html: `🗑 ${supprimes} ancien(s) créneau(x) supprimé(s)<br/>✅ ${success} ligne(s) importée(s)<br/>⚠️ ${errors.length} erreur(s)<br/><br/><small style="color:#8590A0">${errors[0]}</small>`,
                 });
             } else {
                 Swal.fire({
-                    icon: "success", title: "Import réussi !",
-                    html: `🗑 ${supprimes} ancien(s) créneau(x) remplacé(s)<br/>✅ ${success} nouveau(x) créneau(x) importé(s).`,
                     ...swalTheme,
+                    icon: "success",
+                    title: "Import réussi !",
+                    html: `🗑 ${supprimes} ancien(s) créneau(x) remplacé(s)<br/>✅ ${success} nouveau(x) créneau(x) importé(s).`,
                 });
             }
             fetchData();
@@ -366,11 +411,12 @@ function GestionEmploiResponsable() {
             setFileData([]);
             setFileName("");
         } catch {
-            Swal.fire({ icon: "error", title: "Erreur d'import", ...swalTheme });
+            Swal.fire({ ...swalTheme, icon: "error", title: "Erreur d'import" });
         } finally {
             setImporting(false);
         }
     };
+
 
     if (pageLoading) {
         return (
@@ -381,27 +427,32 @@ function GestionEmploiResponsable() {
         );
     }
 
+
     if (vueImport) {
         return (
             <div className="em-container">
-                <button className="em-btn-back" onClick={() => { setVueImport(false); setFileData([]); setFileName(""); }}>
+                <button type="button" className="em-btn-back" onClick={() => { setVueImport(false); setFileData([]); setFileName(""); }}>
                     <FaArrowLeft /> Retour
                 </button>
 
-                <div className="em-import-card">
+
+                <section className="em-import-card">
                     <div className="em-import-icon"><FaFileExcel /></div>
                     <h3>Importer via Excel</h3>
                     <p className="em-import-sub">Seuls les enseignants, salles et classes de votre département seront acceptés.</p>
 
-                    <button className="em-btn-secondary" onClick={downloadTemplate}>
+
+                    <button type="button" className="em-btn-secondary" onClick={downloadTemplate}>
                         <FaDownload /> Télécharger le modèle
                     </button>
 
+
                     <label className="em-file-label">
                         <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} className="em-file-input" />
-                        📂 Choisir un fichier
+                        <FaFolderOpen /> Choisir un fichier
                     </label>
-                    {fileName && <p className="em-file-name-tag">📄 {fileName}</p>}
+                    {fileName && <p className="em-file-name-tag"><FaFileAlt /> {fileName}</p>}
+
 
                     {fileData.length > 0 && (
                         <div className="em-preview-wrapper">
@@ -413,9 +464,9 @@ function GestionEmploiResponsable() {
                                 <tbody>
                                     {fileData.slice(0, 5).map((row, i) => (
                                         <tr key={i}>
-                                            <td>{row.enseignantNom || "❌ manquant"}</td>
-                                            <td>{row.matiere || "❌ manquant"}</td>
-                                            <td>{row.jour || "❌ manquant"}</td>
+                                            <td>{row.enseignantNom || <span className="em-missing">❌ manquant</span>}</td>
+                                            <td>{row.matiere || <span className="em-missing">❌ manquant</span>}</td>
+                                            <td>{row.jour || <span className="em-missing">❌ manquant</span>}</td>
                                             <td>{row.heureDebut} - {row.heureFin}</td>
                                             <td>{row.salleNom || "-"}</td>
                                             <td>{row.classeNom || "-"}</td>
@@ -427,48 +478,52 @@ function GestionEmploiResponsable() {
                         </div>
                     )}
 
+
                     {fileData.length > 0 && (
-                        <button className="em-btn-submit" onClick={handleImport} disabled={importing}>
+                        <button type="button" className="em-btn-submit" onClick={handleImport} disabled={importing}>
                             {importing ? "Importation..." : `Confirmer l'import de ${fileData.length} lignes`}
                         </button>
                     )}
-                </div>
+                </section>
             </div>
         );
     }
+
 
     return (
         <div className="em-container">
             <div className="em-header-bar">
                 {vue === "calendrier" ? (
-                    <button className="em-btn-back" onClick={() => { setVue("liste"); setEnseignantSelectionne(null); }}>
+                    <button type="button" className="em-btn-back" onClick={() => { setVue("liste"); setEnseignantSelectionne(null); }}>
                         <FaArrowLeft /> Retour
                     </button>
                 ) : (
                     <h2 className="em-title">Emploi du temps par enseignant</h2>
                 )}
 
+
                 <div className="em-btn-group">
-                    <button className="em-btn-secondary" onClick={() => setIsConfigOpen(true)}>
+                    <button type="button" className="em-btn-secondary" onClick={() => setIsConfigOpen(true)}>
                         <FaCog /> Horaires
                     </button>
                     {vue === "liste" && (
-                        <button className="em-btn-secondary" onClick={() => setVueImport(true)}>
+                        <button type="button" className="em-btn-secondary" onClick={() => setVueImport(true)}>
                             <FaFileExcel /> Importer Excel
                         </button>
                     )}
                     {vue === "calendrier" && (
-                        <button className="em-btn-secondary" onClick={() => window.print()}>
+                        <button type="button" className="em-btn-secondary" onClick={() => window.print()}>
                             <FaFilePdf /> Imprimer PDF
                         </button>
                     )}
                     {vue === "calendrier" && (
-                        <button className="em-btn-primary" onClick={() => openAddModal()}>
+                        <button type="button" className="em-btn-primary" onClick={() => openAddModal()}>
                             <FaCalendarPlus /> Nouveau créneau
                         </button>
                     )}
                 </div>
             </div>
+
 
             {vue === "liste" && (
                 enseignants.length === 0 ? (
@@ -490,6 +545,7 @@ function GestionEmploiResponsable() {
                     </div>
                 )
             )}
+
 
             {vue === "calendrier" && enseignantSelectionne && (
                 <div className="em-calendrier-wrapper">
@@ -519,6 +575,7 @@ function GestionEmploiResponsable() {
                         <span>{enseignantSelectionne.prenom} {enseignantSelectionne.nom}</span>
                     </div>
 
+
                     <div className="em-legend-bar">
                         {Object.entries(TYPE_COLORS).filter(([t]) => t !== "pause").map(([type, color]) => (
                             <div key={type} className="em-legend-item">
@@ -527,6 +584,7 @@ function GestionEmploiResponsable() {
                             </div>
                         ))}
                     </div>
+
 
                     <div className="em-calendrier-scroll">
                         <table className="em-calendrier-table">
@@ -545,18 +603,23 @@ function GestionEmploiResponsable() {
                                             {JOURS.map((jour) => {
                                                 if (occupiedCells[`${jour}-${slot}`]) return null;
                                                 if (pause) {
-                                                    return <td key={jour} className="em-pause-cell">{jour === JOURS[0] && <span>🍽 Pause</span>}</td>;
+                                                    return (
+                                                        <td key={jour} className="em-pause-cell">
+                                                            {jour === JOURS[0] && <span><FaUtensils /> Pause</span>}
+                                                        </td>
+                                                    );
                                                 }
                                                 const cours = getCoursForSlot(enseignantSelectionne.id, jour, slot);
                                                 const isStart = isStartOfCours(enseignantSelectionne.id, jour, slot);
+
 
                                                 if (cours && isStart) {
                                                     const height = getCoursHeight(cours);
                                                     const color = TYPE_COLORS[cours.type?.toLowerCase()] || TYPE_COLORS.cours;
                                                     return (
                                                         <td key={jour} className="em-cours-cell" rowSpan={height}>
-                                                            <div className="em-cours-bloc" style={{ borderLeft: `4px solid ${color}`, background: `${color}18` }}>
-                                                                <div className="em-cours-type-badge" style={{ background: color }}>{cours.type}</div>
+                                                            <div className="em-cours-bloc" style={{ borderLeft: `3px solid ${color}`, background: `${color}14` }}>
+                                                                <div className="em-cours-type-badge" style={{ color, borderColor: color }}>{cours.type}</div>
                                                                 <div className="em-cours-matiere">{cours.matiere}</div>
                                                                 {cours.type?.toLowerCase() !== "pause" && (
                                                                     <div className="em-cours-details">
@@ -566,15 +629,35 @@ function GestionEmploiResponsable() {
                                                                 )}
                                                                 <div className="em-cours-time">{cours.heureDebut.substring(0, 5)} - {cours.heureFin.substring(0, 5)}</div>
                                                                 <div className="em-cours-actions">
-                                                                    <button onClick={() => handleEdit(cours)} className="em-btn-cours-action edit"><FaEdit size={10} /></button>
-                                                                    <button onClick={() => handleDelete(cours.id)} className="em-btn-cours-action delete"><FaTrash size={10} /></button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleEdit(cours)}
+                                                                        className="em-btn-cours-action edit"
+                                                                        title="Modifier le créneau"
+                                                                        aria-label="Modifier le créneau"
+                                                                    >
+                                                                        <FaEdit size={10} />
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleDelete(cours.id)}
+                                                                        className="em-btn-cours-action delete"
+                                                                        title="Supprimer le créneau"
+                                                                        aria-label="Supprimer le créneau"
+                                                                    >
+                                                                        <FaTrash size={10} />
+                                                                    </button>
                                                                 </div>
                                                             </div>
                                                         </td>
                                                     );
                                                 }
                                                 if (cours && !isStart) return null;
-                                                return <td key={jour} className="em-empty-cell" onClick={() => openAddModal(jour, slot)}><span>+</span></td>;
+                                                return (
+                                                    <td key={jour} className="em-empty-cell" onClick={() => openAddModal(jour, slot)}>
+                                                        <span>+</span>
+                                                    </td>
+                                                );
                                             })}
                                         </tr>
                                     );
@@ -585,9 +668,10 @@ function GestionEmploiResponsable() {
                 </div>
             )}
 
+
             {isModalOpen && (
                 <div className="em-overlay" onClick={(e) => e.target.className === "em-overlay" && resetForm()}>
-                    <div className="em-modal">
+                    <div className="em-modal" role="dialog" aria-modal="true">
                         <header className="em-modal-header">
                             <div className="em-modal-title">
                                 <div className="em-modal-title-icon">
@@ -600,8 +684,11 @@ function GestionEmploiResponsable() {
                                     </span>
                                 </div>
                             </div>
-                            <button className="em-modal-close" onClick={resetForm}><FaTimes /></button>
+                            <button type="button" className="em-modal-close" onClick={resetForm} aria-label="Fermer">
+                                <FaTimes />
+                            </button>
                         </header>
+
 
                         <form onSubmit={handleSubmit} className="em-form">
                             <label className="em-checkbox-row">
@@ -609,11 +696,17 @@ function GestionEmploiResponsable() {
                                 <span>Marquer comme Pause</span>
                             </label>
 
+
                             <div className="em-form-grid-3">
                                 <div className="em-field">
-                                    <label><FaUserTie /> Enseignant *</label>
+                                    <label htmlFor="em-enseignant"><FaUserTie /> Enseignant *</label>
                                     <div className="em-input-wrap">
-                                        <select value={formData.enseignantId} onChange={(e) => setFormData({ ...formData, enseignantId: e.target.value })} required>
+                                        <select
+                                            id="em-enseignant"
+                                            value={formData.enseignantId}
+                                            onChange={(e) => setFormData({ ...formData, enseignantId: e.target.value })}
+                                            required
+                                        >
                                             <option value="" disabled hidden>Choisir...</option>
                                             {enseignants.map((ens) => <option key={ens.id} value={ens.id}>{ens.prenom} {ens.nom}</option>)}
                                         </select>
@@ -621,9 +714,13 @@ function GestionEmploiResponsable() {
                                 </div>
                                 {!formData.isPause && (
                                     <div className="em-field">
-                                        <label><FaDoorOpen /> Salle</label>
+                                        <label htmlFor="em-salle"><FaDoorOpen /> Salle</label>
                                         <div className="em-input-wrap">
-                                            <select value={formData.salleId} onChange={(e) => setFormData({ ...formData, salleId: e.target.value })}>
+                                            <select
+                                                id="em-salle"
+                                                value={formData.salleId}
+                                                onChange={(e) => setFormData({ ...formData, salleId: e.target.value })}
+                                            >
                                                 <option value="">Choisir...</option>
                                                 {salles.map((s) => <option key={s.id} value={s.id}>{s.nom}</option>)}
                                             </select>
@@ -632,9 +729,13 @@ function GestionEmploiResponsable() {
                                 )}
                                 {!formData.isPause && (
                                     <div className="em-field">
-                                        <label><FaBullseye /> Type</label>
+                                        <label htmlFor="em-type"><FaBullseye /> Type</label>
                                         <div className="em-input-wrap">
-                                            <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })}>
+                                            <select
+                                                id="em-type"
+                                                value={formData.type}
+                                                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                                            >
                                                 <option value="Cours">Cours</option>
                                                 <option value="TD">TD</option>
                                                 <option value="TP">TP</option>
@@ -645,20 +746,34 @@ function GestionEmploiResponsable() {
                                 )}
                             </div>
 
+
                             {!formData.isPause && (
                                 <div className="em-field">
-                                    <label><FaBook /> Matière *</label>
+                                    <label htmlFor="em-matiere"><FaBook /> Matière *</label>
                                     <div className="em-input-wrap">
-                                        <input type="text" placeholder="Ex: Algorithmique" value={formData.matiere} onChange={(e) => setFormData({ ...formData, matiere: e.target.value })} required />
+                                        <input
+                                            id="em-matiere"
+                                            type="text"
+                                            placeholder="Ex: Algorithmique"
+                                            value={formData.matiere}
+                                            onChange={(e) => setFormData({ ...formData, matiere: e.target.value })}
+                                            required
+                                        />
                                     </div>
                                 </div>
                             )}
 
+
                             {!formData.isPause && (
                                 <div className="em-field">
-                                    <label><FaUsers /> Classe *</label>
+                                    <label htmlFor="em-classe"><FaUsers /> Classe *</label>
                                     <div className="em-input-wrap">
-                                        <select value={formData.classeId} onChange={(e) => setFormData({ ...formData, classeId: e.target.value })} required>
+                                        <select
+                                            id="em-classe"
+                                            value={formData.classeId}
+                                            onChange={(e) => setFormData({ ...formData, classeId: e.target.value })}
+                                            required
+                                        >
                                             <option value="">Choisir une classe</option>
                                             {classes.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
                                         </select>
@@ -666,28 +781,46 @@ function GestionEmploiResponsable() {
                                 </div>
                             )}
 
+
                             <div className="em-form-grid-3">
                                 <div className="em-field">
-                                    <label><FaCalendarAlt /> Jour</label>
+                                    <label htmlFor="em-jour"><FaCalendarAlt /> Jour</label>
                                     <div className="em-input-wrap">
-                                        <select value={formData.jour} onChange={(e) => setFormData({ ...formData, jour: e.target.value })}>
+                                        <select
+                                            id="em-jour"
+                                            value={formData.jour}
+                                            onChange={(e) => setFormData({ ...formData, jour: e.target.value })}
+                                        >
                                             {JOURS.map((j) => <option key={j} value={j}>{j}</option>)}
                                         </select>
                                     </div>
                                 </div>
                                 <div className="em-field">
-                                    <label><FaClock /> Début *</label>
+                                    <label htmlFor="em-debut"><FaClock /> Début *</label>
                                     <div className="em-input-wrap">
-                                        <input type="time" value={formData.heureDebut} onChange={(e) => setFormData({ ...formData, heureDebut: e.target.value })} required />
+                                        <input
+                                            id="em-debut"
+                                            type="time"
+                                            value={formData.heureDebut}
+                                            onChange={(e) => setFormData({ ...formData, heureDebut: e.target.value })}
+                                            required
+                                        />
                                     </div>
                                 </div>
                                 <div className="em-field">
-                                    <label><FaClock /> Fin *</label>
+                                    <label htmlFor="em-fin"><FaClock /> Fin *</label>
                                     <div className="em-input-wrap">
-                                        <input type="time" value={formData.heureFin} onChange={(e) => setFormData({ ...formData, heureFin: e.target.value })} required />
+                                        <input
+                                            id="em-fin"
+                                            type="time"
+                                            value={formData.heureFin}
+                                            onChange={(e) => setFormData({ ...formData, heureFin: e.target.value })}
+                                            required
+                                        />
                                     </div>
                                 </div>
                             </div>
+
 
                             <div className="em-form-actions">
                                 <button type="button" className="em-btn-cancel" onClick={resetForm} disabled={saving}>Annuler</button>
@@ -698,9 +831,10 @@ function GestionEmploiResponsable() {
                 </div>
             )}
 
+
             {isConfigOpen && (
                 <div className="em-overlay" onClick={(e) => e.target.className === "em-overlay" && setIsConfigOpen(false)}>
-                    <div className="em-modal">
+                    <div className="em-modal" role="dialog" aria-modal="true">
                         <header className="em-modal-header">
                             <div className="em-modal-title">
                                 <div className="em-modal-title-icon"><FaCog /></div>
@@ -709,8 +843,11 @@ function GestionEmploiResponsable() {
                                     <span className="em-modal-subtitle">Configuration globale</span>
                                 </div>
                             </div>
-                            <button className="em-modal-close" onClick={() => setIsConfigOpen(false)}><FaTimes /></button>
+                            <button type="button" className="em-modal-close" onClick={() => setIsConfigOpen(false)} aria-label="Fermer">
+                                <FaTimes />
+                            </button>
                         </header>
+
 
                         <div className="em-config-readonly">
                             <div className="em-config-row"><span>Début journée</span><strong>{config.heureDebutJournee}</strong></div>
@@ -720,8 +857,9 @@ function GestionEmploiResponsable() {
                             <div className="em-config-row"><span>Durée d'un créneau</span><strong>{config.dureeCreneauMinutes} min</strong></div>
                         </div>
 
+
                         <p className="em-info-msg">
-                            💡 Ces horaires sont définis par l'administrateur de l'institut et s'appliquent à tous les départements.
+                            <FaLightbulb /> Ces horaires sont définis par l'administrateur de l'institut et s'appliquent à tous les départements.
                         </p>
                     </div>
                 </div>
@@ -729,5 +867,6 @@ function GestionEmploiResponsable() {
         </div>
     );
 }
+
 
 export default GestionEmploiResponsable;

@@ -7,7 +7,9 @@ import {
 import Swal from "sweetalert2";
 import "./GestionEnseignantsResponsable.css";
 
+
 const API_URL = "http://localhost:3000";
+
 
 function GestionEnseignantsResponsable() {
     const [enseignants, setEnseignants] = useState([]);
@@ -26,13 +28,16 @@ function GestionEnseignantsResponsable() {
     const [itemsPerPage] = useState(6);
     const [sortConfig, setSortConfig] = useState({ key: "nom", direction: "asc" });
 
+
     const token = localStorage.getItem("token");
 
+
     const swalTheme = {
-        background: "#0d1426",
-        color: "#f1f5f9",
-        confirmButtonColor: "#10b981",
+        background: "#151A21",
+        color: "#E8EBF0",
+        confirmButtonColor: "#3B66E0",
     };
+
 
     const fetchEnseignants = useCallback(async () => {
         try {
@@ -58,16 +63,20 @@ function GestionEnseignantsResponsable() {
         }
     }, [token]);
 
+
     useEffect(() => {
         fetchEnseignants();
     }, [fetchEnseignants]);
+
 
     const resetForm = () => {
         setNom(""); setPrenom(""); setEmail(""); setTelephone("");
         setEditId(null); setIsFormModalOpen(false);
     };
 
+
     const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
 
     const validateForm = () => {
         if (!nom.trim() || !prenom.trim()) {
@@ -81,15 +90,18 @@ function GestionEnseignantsResponsable() {
         return true;
     };
 
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
         setLoading(true);
 
+
         const method = editId ? "PUT" : "POST";
         const url = editId
             ? `${API_URL}/responsable/enseignants/${editId}`
             : `${API_URL}/responsable/enseignants`;
+
 
         try {
             const res = await fetch(url, {
@@ -101,6 +113,7 @@ function GestionEnseignantsResponsable() {
                 body: JSON.stringify({ nom, prenom, email, telephone }),
             });
 
+
             if (res.ok) {
                 Swal.fire({
                     icon: "success",
@@ -108,7 +121,7 @@ function GestionEnseignantsResponsable() {
                     html: editId
                         ? `Les informations de <b>${nom} ${prenom}</b> ont été modifiées.`
                         : `L'enseignant <b>${nom} ${prenom}</b> a été créé.<br/>
-                           <small style="color:#94a3b8">Un email avec ses identifiants a été envoyé automatiquement.</small>`,
+                           <small style="color:#8590A0">Un email avec ses identifiants a été envoyé automatiquement.</small>`,
                     timer: 4000,
                     timerProgressBar: true,
                     ...swalTheme,
@@ -137,6 +150,7 @@ function GestionEnseignantsResponsable() {
         }
     };
 
+
     const handleEdit = (ens) => {
         setEditId(ens.id);
         setNom(ens.nom);
@@ -146,19 +160,21 @@ function GestionEnseignantsResponsable() {
         setIsFormModalOpen(true);
     };
 
+
     const handleDelete = async (id, nomComplet) => {
         const result = await Swal.fire({
             title: "Supprimer cet enseignant ?",
             html: `Vous allez supprimer définitivement <b>${nomComplet}</b>.<br/>
-                   <small style="color:#94a3b8">Cette action est irréversible.</small>`,
+                   <small style="color:#8590A0">Cette action est irréversible.</small>`,
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#F26B63",
+            cancelButtonColor: "#2A3340",
             confirmButtonText: "Oui, supprimer",
             cancelButtonText: "Annuler",
             ...swalTheme,
         });
+
 
         if (result.isConfirmed) {
             try {
@@ -190,6 +206,7 @@ function GestionEnseignantsResponsable() {
         }
     };
 
+
     const fetchEnseignantsDisponibles = async () => {
         setLoadingDispo(true);
         try {
@@ -205,22 +222,25 @@ function GestionEnseignantsResponsable() {
         }
     };
 
+
     const openDispoModal = () => {
         fetchEnseignantsDisponibles();
         setIsDispoModalOpen(true);
     };
+
 
     const handleAssigner = async (id) => {
         const result = await Swal.fire({
             title: "Ajouter cet enseignant à votre département ?",
             icon: "question",
             showCancelButton: true,
-            confirmButtonColor: "#10b981",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#3B66E0",
+            cancelButtonColor: "#2A3340",
             confirmButtonText: "Oui, ajouter",
             cancelButtonText: "Annuler",
             ...swalTheme,
         });
+
 
         if (result.isConfirmed) {
             try {
@@ -256,6 +276,7 @@ function GestionEnseignantsResponsable() {
         }
     };
 
+
     const requestSort = (key) => {
         let direction = "asc";
         if (sortConfig.key === key && sortConfig.direction === "asc")
@@ -264,6 +285,7 @@ function GestionEnseignantsResponsable() {
         setCurrentPage(1);
     };
 
+
     const getSortIcon = (key) => {
         if (sortConfig.key !== key) return <FaSort className="ge-sort-icon" />;
         return sortConfig.direction === "asc"
@@ -271,11 +293,13 @@ function GestionEnseignantsResponsable() {
             : <FaSortDown className="ge-sort-icon active" />;
     };
 
+
     const enseignantsFiltres = enseignants.filter((e) =>
         `${e.nom} ${e.prenom} ${e.email}`
             .toLowerCase()
             .includes(search.toLowerCase())
     );
+
 
     const sortedEnseignants = [...enseignantsFiltres].sort((a, b) => {
         const av = a[sortConfig.key] || "";
@@ -285,59 +309,57 @@ function GestionEnseignantsResponsable() {
         return 0;
     });
 
+
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = sortedEnseignants.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(sortedEnseignants.length / itemsPerPage);
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
+
     const actifs = enseignants.filter((e) => e.isActive).length;
     const inactifs = enseignants.length - actifs;
+
 
     return (
         <div className="ge-container">
 
+
             {/* ============ STATS ============ */}
-            <div className="ge-stats-row">
-                <div className="ge-stat-card">
-                    <div className="ge-stat-icon"
-                        style={{ background: "rgba(16,185,129,0.12)", color: "#34d399" }}>
+            <section className="ge-stats-row" aria-label="Indicateurs des enseignants">
+                <article className="ge-stat-card">
+                    <div className="ge-stat-icon">
                         <FaUserTie />
                     </div>
                     <div className="ge-stat-info">
                         <span className="ge-stat-number">{enseignants.length}</span>
                         <span className="ge-stat-label">Total Enseignants</span>
                     </div>
-                </div>
-                <div className="ge-stat-card">
-                    <div className="ge-stat-icon"
-                        style={{ background: "rgba(52,211,153,0.12)", color: "#34d399" }}>
+                </article>
+                <article className="ge-stat-card">
+                    <div className="ge-stat-icon neutral">
                         <FaCheckCircle />
                     </div>
                     <div className="ge-stat-info">
-                        <span className="ge-stat-number" style={{ color: "#34d399" }}>
-                            {actifs}
-                        </span>
+                        <span className="ge-stat-number">{actifs}</span>
                         <span className="ge-stat-label">Actifs</span>
                     </div>
-                </div>
-                <div className="ge-stat-card">
-                    <div className="ge-stat-icon"
-                        style={{ background: "rgba(239,68,68,0.1)", color: "#f87171" }}>
+                </article>
+                <article className="ge-stat-card">
+                    <div className="ge-stat-icon muted">
                         <FaTimesCircle />
                     </div>
                     <div className="ge-stat-info">
-                        <span className="ge-stat-number" style={{ color: "#f87171" }}>
-                            {inactifs}
-                        </span>
+                        <span className="ge-stat-number">{inactifs}</span>
                         <span className="ge-stat-label">Inactifs</span>
                     </div>
-                </div>
-            </div>
+                </article>
+            </section>
 
-            {/* ============ CONTROLES ============ */}
-            <div className="ge-controls">
-                <div className="ge-search-bar">
+
+            {/* ============ BARRE D'OUTILS ============ */}
+            <div className="ge-toolbar">
+                <div className={`ge-search-bar ${search ? "has-count" : ""}`}>
                     <FaSearch className="ge-search-icon" />
                     <input
                         type="text"
@@ -353,116 +375,123 @@ function GestionEnseignantsResponsable() {
                     )}
                 </div>
 
+
                 <button className="ge-btn-dispo" onClick={openDispoModal}>
                     <FaUserTie />
                     <span>Enseignants disponibles</span>
                 </button>
             </div>
 
+
             {/* ============ TABLEAU ============ */}
-            <div className="ge-table-wrapper">
-                <table className="ge-table">
-                    <colgroup>
-                        <col style={{ width: "28%" }} />
-                        <col style={{ width: "27%" }} />
-                        <col style={{ width: "18%" }} />
-                        <col style={{ width: "14%" }} />
-                        <col style={{ width: "13%" }} />
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th className="ge-th-sort" onClick={() => requestSort("nom")}>
-                                <span className="ge-th-inner">
-                                    Enseignant {getSortIcon("nom")}
-                                </span>
-                            </th>
-                            <th>Email</th>
-                            <th>Téléphone</th>
-                            <th>Statut</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {currentItems.length === 0 ? (
+            <div className="ge-table-card">
+                <div className="ge-table-scroll">
+                    <table className="ge-table">
+                        <colgroup>
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                            <col />
+                        </colgroup>
+                        <thead>
                             <tr>
-                                <td colSpan="5" className="ge-empty-state">
-                                    <div className="ge-empty-icon"><FaUserTie /></div>
-                                    <p>
-                                        {search
-                                            ? "Aucun enseignant ne correspond à votre recherche"
-                                            : "Aucun enseignant rattaché à votre département"}
-                                    </p>
-                                </td>
+                                <th className="ge-th-sort" onClick={() => requestSort("nom")}>
+                                    <span className="ge-th-inner">
+                                        Enseignant {getSortIcon("nom")}
+                                    </span>
+                                </th>
+                                <th>Email</th>
+                                <th>Téléphone</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
                             </tr>
-                        ) : (
-                            currentItems.map((ens) => (
-                                <tr key={ens.id} className="ge-tr">
-                                    <td>
-                                        <div className="ge-user-cell">
-                                            <div className="ge-user-avatar">
-                                                {ens.nom.charAt(0).toUpperCase()}
-                                            </div>
-                                            <div className="ge-user-info">
-                                                <span className="ge-user-name">
-                                                    {ens.nom} {ens.prenom}
-                                                </span>
-                                                <span className="ge-user-username">
-                                                    <FaIdBadge className="ge-id-icon" />
-                                                    @{ens.username}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className="ge-email-cell">
-                                            <FaEnvelope className="ge-email-icon" />
-                                            <span>{ens.email}</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        {ens.telephone ? (
-                                            <div className="ge-phone-cell">
-                                                <FaPhone className="ge-phone-icon" />
-                                                <span>{ens.telephone}</span>
-                                            </div>
-                                        ) : (
-                                            <span className="ge-no-data">— N/A</span>
-                                        )}
-                                    </td>
-                                    <td>
-                                        <span className={`ge-status-badge ${ens.isActive ? "active" : "inactive"}`}>
-                                            <span className="ge-status-dot"></span>
-                                            {ens.isActive ? "Actif" : "Inactif"}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div className="ge-actions">
-                                            <button
-                                                onClick={() => handleEdit(ens)}
-                                                className="ge-action-btn edit"
-                                                title="Modifier"
-                                            >
-                                                <FaEdit />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(ens.id, `${ens.nom} ${ens.prenom}`)}
-                                                className="ge-action-btn delete"
-                                                title="Supprimer"
-                                            >
-                                                <FaTrash />
-                                            </button>
-                                        </div>
+                        </thead>
+                        <tbody>
+                            {currentItems.length === 0 ? (
+                                <tr>
+                                    <td colSpan="5" className="ge-empty-state">
+                                        <div className="ge-empty-icon"><FaUserTie /></div>
+                                        <p>
+                                            {search
+                                                ? "Aucun enseignant ne correspond à votre recherche"
+                                                : "Aucun enseignant rattaché à votre département"}
+                                        </p>
                                     </td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ) : (
+                                currentItems.map((ens) => (
+                                    <tr key={ens.id} className="ge-tr">
+                                        <td>
+                                            <div className="ge-user-cell">
+                                                <div className="ge-user-avatar">
+                                                    {ens.nom.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div className="ge-user-info">
+                                                    <span className="ge-user-name">
+                                                        {ens.nom} {ens.prenom}
+                                                    </span>
+                                                    <span className="ge-user-username">
+                                                        <FaIdBadge className="ge-inline-icon" />
+                                                        <span className="ge-mono">@{ens.username}</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="ge-contact-cell">
+                                                <FaEnvelope className="ge-inline-icon" />
+                                                <span className="ge-contact-text">{ens.email}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {ens.telephone ? (
+                                                <div className="ge-contact-cell">
+                                                    <FaPhone className="ge-inline-icon" />
+                                                    <span className="ge-mono">{ens.telephone}</span>
+                                                </div>
+                                            ) : (
+                                                <span className="ge-muted-text">— N/A</span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            <span className={`ge-status ${ens.isActive ? "active" : "inactive"}`}>
+                                                <span className="ge-status-dot" />
+                                                {ens.isActive ? "Actif" : "Inactif"}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div className="ge-actions">
+                                                <button
+                                                    onClick={() => handleEdit(ens)}
+                                                    className="ge-action-btn edit"
+                                                    title="Modifier"
+                                                    aria-label="Modifier"
+                                                >
+                                                    <FaEdit />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(ens.id, `${ens.nom} ${ens.prenom}`)}
+                                                    className="ge-action-btn delete"
+                                                    title="Supprimer"
+                                                    aria-label="Supprimer"
+                                                >
+                                                    <FaTrash />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
+
 
             {/* ============ PAGINATION ============ */}
             {totalPages > 1 && (
-                <div className="ge-pagination">
+                <nav className="ge-pagination" aria-label="Pagination">
                     <button
                         onClick={() => paginate(currentPage - 1)}
                         disabled={currentPage === 1}
@@ -486,8 +515,9 @@ function GestionEnseignantsResponsable() {
                     >
                         &gt;
                     </button>
-                </div>
+                </nav>
             )}
+
 
             {/* ============ MODAL MODIFIER SEULEMENT ============ */}
             {isFormModalOpen && editId && (
@@ -498,7 +528,7 @@ function GestionEnseignantsResponsable() {
                     <div className="ge-modal">
                         <header className="ge-modal-header">
                             <div className="ge-modal-title">
-                                <div className="ge-modal-title-icon">
+                                <div className="ge-modal-icon">
                                     <FaEdit />
                                 </div>
                                 <div>
@@ -508,10 +538,11 @@ function GestionEnseignantsResponsable() {
                                     </span>
                                 </div>
                             </div>
-                            <button className="ge-modal-close" onClick={resetForm}>
+                            <button className="ge-modal-close" onClick={resetForm} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
+
 
                         <form onSubmit={handleSubmit} className="ge-form">
                             <div className="ge-form-grid">
@@ -541,6 +572,7 @@ function GestionEnseignantsResponsable() {
                                 </div>
                             </div>
 
+
                             <div className="ge-field">
                                 <label>Email *</label>
                                 <div className="ge-input-wrap">
@@ -554,6 +586,7 @@ function GestionEnseignantsResponsable() {
                                 </div>
                             </div>
 
+
                             <div className="ge-field">
                                 <label>Téléphone</label>
                                 <div className="ge-input-wrap">
@@ -565,6 +598,7 @@ function GestionEnseignantsResponsable() {
                                     />
                                 </div>
                             </div>
+
 
                             <div className="ge-form-actions">
                                 <button
@@ -587,6 +621,7 @@ function GestionEnseignantsResponsable() {
                 </div>
             )}
 
+
             {/* ============ MODAL ENSEIGNANTS DISPONIBLES ============ */}
             {isDispoModalOpen && (
                 <div
@@ -598,10 +633,7 @@ function GestionEnseignantsResponsable() {
                     <div className="ge-modal">
                         <header className="ge-modal-header">
                             <div className="ge-modal-title">
-                                <div
-                                    className="ge-modal-title-icon"
-                                    style={{ background: "rgba(59,130,246,0.15)", color: "#60a5fa" }}
-                                >
+                                <div className="ge-modal-icon">
                                     <FaUserTie />
                                 </div>
                                 <div>
@@ -614,10 +646,12 @@ function GestionEnseignantsResponsable() {
                             <button
                                 className="ge-modal-close"
                                 onClick={() => setIsDispoModalOpen(false)}
+                                aria-label="Fermer"
                             >
                                 <FaTimes />
                             </button>
                         </header>
+
 
                         {loadingDispo ? (
                             <div className="ge-modal-loading">
@@ -642,8 +676,8 @@ function GestionEnseignantsResponsable() {
                                                     {ens.nom} {ens.prenom}
                                                 </span>
                                                 <span className="ge-user-username">
-                                                    <FaEnvelope className="ge-id-icon" />
-                                                    {ens.email}
+                                                    <FaEnvelope className="ge-inline-icon" />
+                                                    <span className="ge-contact-text">{ens.email}</span>
                                                 </span>
                                             </div>
                                         </div>
@@ -663,5 +697,6 @@ function GestionEnseignantsResponsable() {
         </div>
     );
 }
+
 
 export default GestionEnseignantsResponsable;

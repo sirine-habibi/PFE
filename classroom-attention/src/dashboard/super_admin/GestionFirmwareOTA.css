@@ -1,375 +1,568 @@
+/* ======================================================================
+   SMARTCLASS — FIRMWARE OTA
+   Palette « Ink & Signal » · Dark
+   Refonte visuelle uniquement — aucune logique React modifiée
+   ====================================================================== */
+
 .ota-page {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+  --ota-bg: #0e1116;
+  --ota-panel: #151a21;
+  --ota-panel-hover: #1b212a;
+  --ota-line: #262d38;
+  --ota-line-strong: #343c49;
+  --ota-text: #e8ebf0;
+  --ota-muted: #a3acba;
+  --ota-subtle: #8590a0;
+  --ota-blue: #3b66e0;
+  --ota-blue-soft: #1a2747;
+  --ota-blue-text: #9db5ff;
+  --ota-green: #3dbe85;
+  --ota-red: #f26b63;
+  --ota-orange: #f0a04b;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--ota-text);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  animation: ota-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+@keyframes ota-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* En-tête */
 .ota-page-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .ota-page-head h1 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--text);
+  margin: 0 0 5px;
+  color: var(--ota-text);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .ota-page-head p {
-    color: var(--text-muted);
-    font-size: 13px;
-    margin-top: 4px;
+  margin: 0;
+  color: var(--ota-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Boutons */
+.ota-page button {
+  font-family: inherit;
+}
+
+.ota-btn-ghost,
+.ota-btn-mini,
+.ota-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
 }
 
 .ota-btn-ghost {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    font-size: 13px;
-    cursor: pointer;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ota-line-strong);
+  background: transparent;
+  color: var(--ota-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.ota-btn-ghost:hover {
-    color: var(--bronze);
-    border-color: var(--border-hover);
+.ota-btn-ghost:hover:not(:disabled) {
+  border-color: #46536b;
+  background: var(--ota-panel-hover);
+  color: var(--ota-text);
+}
+
+.ota-btn-ghost:disabled,
+.ota-btn-mini:disabled,
+.ota-tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
 }
 
 .ota-spin {
-    animation: ota-spin 1s linear infinite;
+  animation: ota-spin 1s linear infinite;
 }
 
 @keyframes ota-spin {
-    to {
-        transform: rotate(360deg);
-    }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
+/* Grille principale */
 .ota-two-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
 }
 
-@media (max-width: 1200px) {
-    .ota-two-cols {
-        grid-template-columns: 1fr;
-    }
+.ota-two-cols>.ota-card {
+  height: 100%;
+  box-sizing: border-box;
 }
 
+/* Cartes */
 .ota-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-soft);
-    border-radius: 14px;
-    padding: 18px 20px;
+  min-width: 0;
+  padding: 19px 20px;
+  border: 1px solid var(--ota-line);
+  border-radius: 12px;
+  background: var(--ota-panel);
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.12);
 }
 
 .ota-card-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    color: var(--bronze);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  color: var(--ota-blue-text);
 }
 
 .ota-card-head h3 {
-    font-family: "Space Grotesk", sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text);
-    flex: 1;
+  flex: 1;
+  margin: 0;
+  color: var(--ota-text);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .ota-card-sub {
-    font-size: 12.5px;
-    color: var(--text-muted);
-    margin: -4px 0 14px;
+  margin: -6px 0 15px;
+  color: var(--ota-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .ota-active-version {
-    color: var(--bronze);
+  color: var(--ota-blue-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
 }
 
 .ota-dim {
-    color: var(--text-dim);
+  color: var(--ota-subtle);
 }
 
-/* Upload form */
+/* Formulaire d'upload */
 .ota-upload-form {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .ota-upload-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 11px;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-    color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--ota-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
 }
 
 .ota-upload-form input[type="text"],
 .ota-upload-form input[type="file"] {
-    background: #0f1117;
-    border: 1px solid var(--border-soft);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 9px 11px;
-    font-size: 13px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 12px;
+  border: 1px solid var(--ota-line-strong);
+  border-radius: 8px;
+  outline: none;
+  background: var(--ota-bg);
+  color: var(--ota-text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.ota-upload-form input:focus {
-    outline: none;
-    border-color: var(--border-hover);
+.ota-upload-form input[type="text"]::placeholder {
+  color: #697486;
 }
 
-/* Scope tabs */
+.ota-upload-form input[type="text"]:focus,
+.ota-upload-form input[type="file"]:focus {
+  border-color: var(--ota-blue);
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, 0.15);
+}
+
+.ota-upload-form input[type="file"] {
+  padding: 7px 9px;
+  color: var(--ota-muted);
+  cursor: pointer;
+}
+
+.ota-upload-form input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--ota-line-strong);
+  border-radius: 6px;
+  background: var(--ota-panel-hover);
+  color: var(--ota-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Onglets de portée */
 .ota-scope-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .ota-tab {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    font-size: 12.5px;
-    cursor: pointer;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--ota-line-strong);
+  background: transparent;
+  color: var(--ota-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ota-tab:hover {
+  background: var(--ota-panel-hover);
+  color: var(--ota-text);
 }
 
 .ota-tab-active {
-    background: var(--accent-gradient);
-    color: #fff;
-    border-color: transparent;
-    font-weight: 600;
+  border-color: var(--ota-blue);
+  background: var(--ota-blue-soft);
+  color: var(--ota-blue-text);
+  font-weight: 600;
 }
 
 .ota-scope-body {
-    display: flex;
-    gap: 10px;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .ota-select {
-    flex: 1;
-    background: #0f1117;
-    border: 1px solid var(--border-soft);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 9px 11px;
-    font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--ota-line-strong);
+  border-radius: 8px;
+  outline: none;
+  background: var(--ota-bg);
+  color: var(--ota-text);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-/* Tables */
-.ota-table {
-    width: 100%;
-    border-collapse: collapse;
+.ota-select:focus {
+  border-color: var(--ota-blue);
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, 0.13);
 }
 
-.ota-table th {
-    text-align: left;
-    padding: 10px 12px;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 10px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    border-bottom: 1px solid var(--border-soft);
-}
-
-.ota-table td {
-    padding: 12px;
-    font-size: 13px;
-    color: var(--text);
-    border-bottom: 1px solid var(--border-soft);
-    vertical-align: middle;
-}
-
-.ota-table tr:last-child td {
-    border-bottom: none;
-}
-
-.ota-table tr:hover td {
-    background: rgba(255, 255, 255, .02);
-}
-
-.ota-mono {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 12px;
-}
-
-.ota-empty {
-    text-align: center;
-    padding: 40px !important;
-    color: var(--text-dim);
-}
-
-.ota-empty svg {
-    opacity: .5;
-    margin-bottom: 8px;
-}
-
-.ota-active-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    background: rgba(34, 197, 94, .1);
-    color: var(--success);
-}
-
-.ota-conn-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.ota-conn-chip.ota-on {
-    color: var(--success);
-}
-
-.ota-conn-chip.ota-off {
-    color: var(--text-dim);
-}
-
-.ota-status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.ota-badge-idle {
-    color: var(--text-dim);
-}
-
-.ota-badge-pending {
-    background: rgba(245, 158, 11, .12);
-    color: #f59e0b;
-}
-
-.ota-badge-success {
-    background: rgba(34, 197, 94, .1);
-    color: var(--success);
-}
-
-.ota-badge-failed {
-    background: rgba(239, 68, 68, .12);
-    color: var(--danger);
-}
-
-.ota-actions-cell {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
+/* Boutons d'action */
 .ota-btn-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 11px;
-    border-radius: 7px;
-    font-size: 12px;
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid var(--border-soft);
-    color: var(--text-muted);
-    cursor: pointer;
-    white-space: nowrap;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--ota-line-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ota-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ota-btn-mini:hover:not(:disabled) {
+  border-color: #46536b;
+  background: var(--ota-panel-hover);
+  color: var(--ota-text);
 }
 
 .ota-btn-mini.ota-bronze {
-    background: var(--accent-gradient);
-    color: #fff;
-    border-color: transparent;
-    font-weight: 600;
+  border-color: transparent;
+  background: var(--ota-blue);
+  color: #fff;
+}
+
+.ota-btn-mini.ota-bronze:hover:not(:disabled) {
+  filter: brightness(1.12);
 }
 
 .ota-btn-mini.ota-danger {
-    background: var(--danger);
-    color: #fff;
-    border-color: transparent;
-    font-weight: 600;
+  border-color: rgba(242, 107, 99, 0.3);
+  background: #331716;
+  color: var(--ota-red);
+}
+
+.ota-btn-mini.ota-danger:hover:not(:disabled) {
+  background: #4a2120;
 }
 
 .ota-btn-mini.ota-ghost {
-    background: transparent;
-    border: 1px solid var(--border-soft);
-    color: var(--text);
+  border-color: var(--ota-line-strong);
+  background: transparent;
+  color: var(--ota-text);
 }
 
 .ota-btn-mini.ota-ghost:hover:not(:disabled) {
-    background: rgba(255, 255, 255, .05);
+  background: var(--ota-panel-hover);
 }
 
 .ota-btn-mini.ota-ghost-danger {
-    background: transparent;
-    border: 1px solid rgba(224, 101, 92, .3);
-    color: #e0655c;
-    padding: 7px 9px;
+  border-color: rgba(242, 107, 99, 0.3);
+  background: transparent;
+  color: var(--ota-red);
 }
 
 .ota-btn-mini.ota-ghost-danger:hover:not(:disabled) {
-    background: rgba(224, 101, 92, .1);
+  background: #331716;
 }
 
-.ota-btn-mini:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
+/* Tableaux */
 .ota-table-scroll {
-    max-height: 340px;
-    /* ajustez selon vos besoins */
-    overflow-y: auto;
-    overflow-x: auto;
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--ota-line);
+  border-radius: 7px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ota-line-strong) transparent;
 }
 
-/* Header du tableau qui reste fixe pendant le scroll */
-.ota-table-scroll .ota-table thead th {
-    position: sticky;
-    top: 0;
-    background: var(--bg-card);
-    z-index: 1;
+.ota-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ota-text);
+  background: transparent;
 }
 
-/* Scrollbar custom (optionnel, pour matcher le thème sombre) */
+.ota-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 11px 12px;
+  color: var(--ota-blue-text);
+  background: #121925;
+  border-bottom: 1px solid var(--ota-line-strong);
+  text-align: left;
+  font-size: 9px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ota-table td {
+  padding: 12px;
+  color: var(--ota-text);
+  border-bottom: 1px solid rgba(52, 60, 73, .55);
+  font-size: 12px;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.ota-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ota-table tbody tr {
+  transition: background .14s ease;
+}
+
+.ota-table tbody tr:hover td {
+  background: rgba(157, 181, 255, .035);
+}
+
 .ota-table-scroll::-webkit-scrollbar {
-    width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 .ota-table-scroll::-webkit-scrollbar-track {
-    background: transparent;
+  background: transparent;
 }
 
 .ota-table-scroll::-webkit-scrollbar-thumb {
-    background: var(--border-soft);
-    border-radius: 8px;
+  background: var(--ota-line-strong);
+  border-radius: 8px;
 }
 
 .ota-table-scroll::-webkit-scrollbar-thumb:hover {
-    background: var(--border-hover);
+  background: var(--ota-blue);
+}
+
+.ota-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+}
+
+.ota-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badges et états */
+.ota-active-pill,
+.ota-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ota-active-pill,
+.ota-badge-success {
+  border-color: rgba(61, 190, 133, 0.25);
+  background: #12291f;
+  color: var(--ota-green);
+}
+
+.ota-badge-idle {
+  background: #1b212a;
+  color: var(--ota-subtle);
+}
+
+.ota-badge-pending {
+  border-color: rgba(240, 160, 75, 0.25);
+  background: #2b1f10;
+  color: var(--ota-orange);
+}
+
+.ota-badge-failed {
+  border-color: rgba(242, 107, 99, 0.25);
+  background: #331716;
+  color: var(--ota-red);
+}
+
+.ota-conn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ota-conn-chip.ota-on {
+  color: var(--ota-green);
+}
+
+.ota-conn-chip.ota-off {
+  color: var(--ota-subtle);
+}
+
+/* État vide */
+.ota-empty {
+  padding: 40px !important;
+  color: var(--ota-subtle) !important;
+  text-align: center;
+}
+
+.ota-empty svg {
+  display: inline-block;
+  margin-bottom: 8px;
+  opacity: 0.55;
+}
+
+.ota-empty p {
+  margin: 4px 0 0;
+}
+
+/* Barre de progression */
+.ota-progress-bar {
+  height: 8px;
+  margin: 8px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #1f252e;
+}
+
+.ota-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ota-blue);
+  transition: width 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .ota-two-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .ota-page {
+    gap: 16px;
+  }
+
+  .ota-page-head {
+    align-items: flex-start;
+  }
+
+  .ota-page-head h1 {
+    font-size: 21px;
+  }
+
+  .ota-card {
+    padding: 15px;
+  }
+
+  .ota-scope-body {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ota-scope-body>.ota-btn-mini {
+    width: 100%;
+  }
+
+  .ota-scope-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .ota-tab {
+    justify-content: flex-start;
+  }
+
+  .ota-table {
+    min-width: 760px;
+  }
 }

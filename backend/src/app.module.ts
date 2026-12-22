@@ -26,6 +26,7 @@ import { join } from 'path';
 import { AiDeviceAuthModule } from './ai-device-auth/ai-device-auth.module';
 import { AnnotationsIAModule } from './annotations-ia/annotations-ia.module';
 import { PresencesModule } from './presences/presences.module';
+import { SuperAdminDashboardModule } from './super-admin-dashboard/super-admin-dashboard.module';
 @Module({
   imports: [
     // Charge le fichier .env
@@ -88,6 +89,7 @@ import { PresencesModule } from './presences/presences.module';
     AiDeviceAuthModule,
     AnnotationsIAModule,
     PresencesModule,
+    SuperAdminDashboardModule,
   ],
 
   controllers: [AppController],

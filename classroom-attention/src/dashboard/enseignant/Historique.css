@@ -192,3 +192,21 @@
     z-index: 2;
     background: var(--ens-card, #1e293b);
 }
+
+/* À AJOUTER À LA FIN DE Historique.css */
+
+.his-cov-low {
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+.his-couverture {
+    margin: 10px 0 0;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.his-couverture--low {
+    color: #f59e0b;
+    opacity: 1;
+}

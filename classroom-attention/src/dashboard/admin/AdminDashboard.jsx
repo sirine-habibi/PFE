@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+
 import GestionEnseignants from "./GestionEnseignants";
 import GestionSalles from "./GestionSalles";
 import GestionCameras from "./GestionCamera";
@@ -9,11 +10,13 @@ import GestionClasses from "./GestionClasses";
 import GestionEtudiants from "./GestionEtudiants";
 import GestionReclamations from "./GestionReclamations";
 import GestionDepartements from "./GestionDepartements";
+
 import { SocketProvider, useSocketContext } from "../../context/SocketContext";
 import GestionReclamationsInternes from "./GestionReclamationsInternes";
 import WelcomeScreen from "../../component/WelcomeScreen";
 import SupervisionIA from "./SupervisionIA";
 import GestionPresences from "./GestionPresences";
+
 import {
   FaVideo, FaChartPie, FaUserTie, FaCalendarAlt,
   FaUserShield, FaSignOutAlt, FaUniversity, FaDoorOpen,
@@ -24,6 +27,18 @@ import {
 
 import { AnimatePresence, motion } from "framer-motion";
 import "./AdminDashboard.css";
+
+import useNotifications, { logoutKeepNotifications } from "../../notifications/useNotifications";
+import NotificationBell from "../../notifications/NotificationBell";
+import NotificationsPage from "../../notifications/NotificationsPage";
+
+// Page à ouvrir selon le type de notification
+const pageForType = (type) =>
+  ({ reclamation: "reclamations_internes", etudiant: "etudiants" }[type] || "overview");
+
+/* ============================================================
+   MENU
+   ============================================================ */
 
 const menuGroups = [
   {
@@ -56,8 +71,13 @@ const menuGroups = [
   }
 ];
 
+/* ============================================================
+   TITRES
+   ============================================================ */
+
 const titles = {
   overview: "Vue globale",
+  notifications: "Notifications",
   departements: "Départements",
   enseignants: "Enseignants",
   cameras: "Caméras",
@@ -74,6 +94,7 @@ const titles = {
 
 const subtitles = {
   overview: "Tableau de bord général",
+  notifications: "Historique de toutes vos notifications",
   departements: "Gestion des départements",
   enseignants: "Gestion du corps enseignant",
   cameras: "Surveillance et sécurité",
@@ -88,8 +109,13 @@ const subtitles = {
   presences: "Suivi des présences et des retards des étudiants",
 };
 
+/* ============================================================
+   ICÔNES
+   ============================================================ */
+
 const icons = {
   overview: <FaChartPie />,
+  notifications: <FaBell />,
   departements: <FaBuilding />,
   enseignants: <FaUserTie />,
   cameras: <FaVideo />,
@@ -102,57 +128,90 @@ const icons = {
   reclamations_internes: <FaInbox />,
   supervision_ia: <FaBrain />,
   presences: <FaClipboardCheck />,
-
 };
+
+/* ============================================================
+   INK & SIGNAL — COULEUR UNIQUE POUR LES ACTIONS
+   ============================================================ */
 
 const iconColors = {
-  overview: "#0d9488",
-  departements: "#7c3aed",
-  enseignants: "#0284c7",
-  cameras: "#dc2626",
-  salles: "#d97706",
-  emploi: "#059669",
-  responsables: "#7c3aed",
-  classes: "#0d9488",
-  etudiants: "#0284c7",
-  reclamations: "#ea580c",
-  reclamations_internes: "#6d28d9",
-  supervision_ia: "#7c3aed",
-  presences: "#0891b2",
+  overview: "#3B66E0",
+  notifications: "#3B66E0",
+  departements: "#3B66E0",
+  enseignants: "#3B66E0",
+  cameras: "#3B66E0",
+  salles: "#3B66E0",
+  emploi: "#3B66E0",
+  responsables: "#3B66E0",
+  classes: "#3B66E0",
+  etudiants: "#3B66E0",
+  reclamations: "#3B66E0",
+  reclamations_internes: "#3B66E0",
+  supervision_ia: "#3B66E0",
+  presences: "#3B66E0",
 };
+
+/* ============================================================
+   ADMIN DASHBOARD CONTENT
+   ============================================================ */
 
 function AdminDashboardContent() {
   const [activePage, setActivePage] = useState("overview");
   const [isLoading, setIsLoading] = useState(false);
-  const { notifications, unreadCount, markAllRead, removeNotification } = useSocketContext();
-  const [showNotifs, setShowNotifs] = useState(false);
-  const notifRef = useRef(null);
+
+  // Notifications reçues en temps réel (contexte socket)
+  const { notifications: liveNotifs = [] } = useSocketContext();
+
+  // Historique persistant (reste après F5)
+  const { notifications, unreadCount, addNotification, markAsRead, markAllAsRead } =
+    useNotifications("admin");
+
+  // Copie chaque nouvelle notification reçue dans l'historique
+  const seenIds = useRef(new Set());
+  useEffect(() => {
+    liveNotifs.forEach((n) => {
+      if (seenIds.current.has(n.id)) return;
+      seenIds.current.add(n.id);
+      addNotification({
+        type: n.type,
+        page: pageForType(n.type),
+        titre: n.title,
+        message: n.message,
+      });
+    });
+  }, [liveNotifs, addNotification]);
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
   const [currentTime, setCurrentTime] = useState(new Date());
+
   const [showWelcome, setShowWelcome] = useState(
     sessionStorage.getItem("showWelcome") === "true"
   );
-  const institutNom = localStorage.getItem("institutNom") || "Mon Institut";
 
+  const institutNom =
+    localStorage.getItem("institutNom") || "Mon Institut";
+
+  /* AUTHENTIFICATION */
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (!token) window.location.href = "/login";
+
+    if (!token) {
+      window.location.href = "/login";
+    }
   }, []);
 
+  /* HORLOGE */
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
     return () => clearInterval(timer);
   }, []);
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) {
-        setShowNotifs(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+
+  /* DATE ET HEURE */
   const formattedTime = currentTime.toLocaleTimeString("fr-FR", {
     hour: "2-digit",
     minute: "2-digit",
@@ -166,50 +225,98 @@ function AdminDashboardContent() {
     year: "numeric"
   });
 
+  /* CHANGEMENT DE PAGE */
   const changePage = (key) => {
     if (key === activePage) return;
+
     setSidebarOpen(false);
     setIsLoading(true);
+
     setTimeout(() => {
       setActivePage(key);
       setIsLoading(false);
     }, 250);
   };
 
+  const openNotification = (n) => {
+    markAsRead(n.id);
+    changePage(n.page || "overview");
+  };
+
+  /* DÉCONNEXION */
   const handleLogout = () => {
     if (window.confirm("Voulez-vous vraiment vous déconnecter ?")) {
-      localStorage.clear();
+      logoutKeepNotifications();
       window.location.href = "/login";
     }
   };
 
+  /* CONTENU DES PAGES */
   const renderContent = () => {
     switch (activePage) {
-      case "overview": return <VueGlobale onNavigate={changePage} />;
-      case "departements": return <GestionDepartements />;
-      case "enseignants": return <GestionEnseignants />;
-      case "cameras": return <GestionCameras />;
-      case "salles": return <GestionSalles />;
-      case "emploi": return <GestionEmploi />;
-      case "responsables": return <GestionResponsable />;
-      case "classes": return <GestionClasses />;
-      case "etudiants": return <GestionEtudiants />;
-      case "reclamations": return <GestionReclamations />;
-      case "reclamations_internes": return <GestionReclamationsInternes />;
-      case "supervision_ia": return <SupervisionIA />;
-      case "presences": return <GestionPresences />;
-      default: return <VueGlobale />;
+      case "overview":
+        return <VueGlobale onNavigate={changePage} />;
+
+      case "departements":
+        return <GestionDepartements />;
+
+      case "enseignants":
+        return <GestionEnseignants />;
+
+      case "cameras":
+        return <GestionCameras />;
+
+      case "salles":
+        return <GestionSalles />;
+
+      case "emploi":
+        return <GestionEmploi />;
+
+      case "responsables":
+        return <GestionResponsable />;
+
+      case "classes":
+        return <GestionClasses />;
+
+      case "etudiants":
+        return <GestionEtudiants />;
+
+      case "reclamations":
+        return <GestionReclamations />;
+
+      case "reclamations_internes":
+        return <GestionReclamationsInternes />;
+
+      case "supervision_ia":
+        return <SupervisionIA />;
+
+      case "presences":
+        return <GestionPresences />;
+
+      case "notifications":
+        return (
+          <NotificationsPage
+            notifications={notifications}
+            onOpen={openNotification}
+            onReadAll={markAllAsRead}
+          />
+        );
+
+      default:
+        return <VueGlobale />;
     }
   };
 
   const activeColor = iconColors[activePage];
+
+  /* ÉCRAN DE BIENVENUE */
   if (showWelcome) {
     return (
       <WelcomeScreen
         nom={localStorage.getItem("nom")}
         prenom={localStorage.getItem("prenom")}
         institutNom={localStorage.getItem("institutNom")}
-        institutLogo={localStorage.getItem('institutLogo')}
+        institutLogo={localStorage.getItem("institutLogo")}
         role={localStorage.getItem("role")}
         onFinish={() => {
           sessionStorage.removeItem("showWelcome");
@@ -218,10 +325,14 @@ function AdminDashboardContent() {
       />
     );
   }
+
   return (
     <div className="layout">
 
-      {/* ── OVERLAY MOBILE ── */}
+      {/* =====================================================
+          OVERLAY MOBILE
+      ===================================================== */}
+
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div
@@ -234,51 +345,72 @@ function AdminDashboardContent() {
         )}
       </AnimatePresence>
 
-      {/* ════════════════════════════════
+      {/* =====================================================
           SIDEBAR
-      ════════════════════════════════ */}
-      <aside className={`sidebar ${sidebarCollapsed ? "collapsed" : ""} ${sidebarOpen ? "mobile-open" : ""}`}>
+      ===================================================== */}
 
-        {/* Logo */}
+      <aside
+        className={`sidebar ${sidebarCollapsed ? "collapsed" : ""
+          } ${sidebarOpen ? "mobile-open" : ""}`}
+      >
+
+        {/* LOGO */}
+
         <div className="sb-logo">
+
           <div className="sb-logo-icon">
             <FaUniversity />
           </div>
+
           {!sidebarCollapsed && (
             <div className="sb-logo-text">
               <span className="sb-logo-name">EduAdmin</span>
               <span className="sb-logo-sub">{institutNom}</span>
             </div>
           )}
+
           <button
             className="sb-collapse-btn"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={() =>
+              setSidebarCollapsed(!sidebarCollapsed)
+            }
             title={sidebarCollapsed ? "Agrandir" : "Réduire"}
           >
             <motion.span
               animate={{ rotate: sidebarCollapsed ? 0 : 180 }}
               transition={{ duration: 0.3 }}
-              style={{ display: "flex", alignItems: "center" }}
+              style={{
+                display: "flex",
+                alignItems: "center"
+              }}
             >
               <FaChevronRight size={10} />
             </motion.span>
           </button>
         </div>
 
-        {/* Navigation */}
+        {/* NAVIGATION */}
+
         <nav className="sb-nav">
+
           {menuGroups.map((group) => (
             <div key={group.label} className="sb-group">
+
               {!sidebarCollapsed && (
-                <p className="sb-group-label">{group.label}</p>
+                <p className="sb-group-label">
+                  {group.label}
+                </p>
               )}
+
               {group.items.map((key) => {
                 const isActive = activePage === key;
                 const color = iconColors[key];
+
                 return (
                   <motion.button
                     key={key}
-                    className={`sb-item ${isActive ? "sb-item--active" : ""}`}
+                    className={`sb-item ${isActive ? "sb-item--active" : ""
+                      }`}
                     onClick={() => changePage(key)}
                     style={
                       isActive
@@ -287,11 +419,17 @@ function AdminDashboardContent() {
                           background: `${color}18`,
                           borderColor: `${color}40`,
                         }
-                        : { "--item-color": color }
+                        : {
+                          "--item-color": color
+                        }
                     }
-                    whileHover={{ x: sidebarCollapsed ? 0 : 4 }}
+                    whileHover={{
+                      x: sidebarCollapsed ? 0 : 4
+                    }}
                     whileTap={{ scale: 0.97 }}
-                    title={sidebarCollapsed ? titles[key] : ""}
+                    title={
+                      sidebarCollapsed ? titles[key] : ""
+                    }
                   >
                     <span
                       className="sb-item-icon"
@@ -299,10 +437,12 @@ function AdminDashboardContent() {
                         isActive
                           ? {
                             background: color,
-                            color: "#fff",
-                            boxShadow: `0 4px 12px ${color}55`,
+                            color: "#FFFFFF",
+                            boxShadow: "none",
                           }
-                          : { color }
+                          : {
+                            color
+                          }
                       }
                     >
                       {icons[key]}
@@ -310,13 +450,20 @@ function AdminDashboardContent() {
 
                     {!sidebarCollapsed && (
                       <>
-                        <span className="sb-item-label">{titles[key]}</span>
+                        <span className="sb-item-label">
+                          {titles[key]}
+                        </span>
+
                         {isActive && (
                           <motion.span
                             className="sb-item-pip"
                             layoutId="pip"
                             style={{ background: color }}
-                            transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 500,
+                              damping: 35
+                            }}
                           />
                         )}
                       </>
@@ -335,31 +482,53 @@ function AdminDashboardContent() {
           ))}
         </nav>
 
-        {/* Footer */}
+        {/* FOOTER */}
+
         <div className="sb-footer">
+
           <div className="sb-user">
             <div className="sb-avatar">AD</div>
+
             {!sidebarCollapsed && (
               <div className="sb-user-info">
-                <span className="sb-user-name">Administrateur</span>
-                <span className="sb-user-role">Super Admin</span>
+                <span className="sb-user-name">
+                  Administrateur
+                </span>
+
+                <span className="sb-user-role">
+
+                </span>
               </div>
             )}
           </div>
-          <button className="sb-logout" onClick={handleLogout} title="Déconnexion">
+
+          <button
+            className="sb-logout"
+            onClick={handleLogout}
+            title="Déconnexion"
+          >
             <FaSignOutAlt />
           </button>
         </div>
       </aside>
 
-      {/* ════════════════════════════════
+      {/* =====================================================
           MAIN
-      ════════════════════════════════ */}
-      <div className={`main ${sidebarCollapsed ? "main-collapsed" : ""}`}>
+      ===================================================== */}
 
-        {/* ── TOPBAR ── */}
+      <div
+        className={`main ${sidebarCollapsed ? "main-collapsed" : ""
+          }`}
+      >
+
+        {/* =================================================
+            TOPBAR
+        ================================================= */}
+
         <header className="topbar">
+
           <div className="tb-left">
+
             <button
               className="tb-hamburger"
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -368,189 +537,142 @@ function AdminDashboardContent() {
             </button>
 
             <div className="tb-breadcrumb">
-              <span className="tb-bc-root">Dashboard</span>
-              <FaChevronRight size={9} className="tb-bc-sep" />
-              <span className="tb-bc-page" style={{ color: activeColor }}>
+              <span className="tb-bc-root">
+                Dashboard
+              </span>
+
+              <FaChevronRight
+                size={9}
+                className="tb-bc-sep"
+              />
+
+              <span className="tb-bc-page">
                 {titles[activePage]}
               </span>
             </div>
           </div>
 
-          {/* Search */}
+          {/* RECHERCHE */}
+
           <div className="tb-search">
             <FaSearch className="tb-search-ico" />
+
             <input
               type="text"
               placeholder="Rechercher une ressource..."
               className="tb-search-inp"
             />
+
             <kbd className="tb-search-kbd">⌘K</kbd>
           </div>
 
           <div className="tb-right">
 
-            {/* Clock */}
+            {/* HORLOGE */}
+
             <div className="tb-clock">
-              <span className="tb-clock-time" style={{ color: activeColor }}>
+              <span className="tb-clock-time">
                 {formattedTime}
               </span>
-              <span className="tb-clock-date">{formattedDate}</span>
+
+              <span className="tb-clock-date">
+                {formattedDate}
+              </span>
             </div>
 
             <div className="tb-divider" />
 
-            {/* Notifications */}
-            <div className="tb-notif-wrap" ref={notifRef}>
-              <motion.button
-                className="tb-icon-btn"
-                onClick={() => {
-                  setShowNotifs(!showNotifs);
-                  if (!showNotifs) markAllRead();
-                }}
-                whileTap={{ scale: 0.9 }}
-              >
-                <FaBell />
-                {unreadCount > 0 && (
-                  <motion.span
-                    className="tb-badge"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    style={{ background: activeColor }}
-                  >
-                    {unreadCount}
-                  </motion.span>
-                )}
-              </motion.button>
+            {/* NOTIFICATIONS */}
 
-              <AnimatePresence>
-                {showNotifs && (
-                  <motion.div
-                    className="notif-panel"
-                    initial={{ opacity: 0, y: -10, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="notif-panel-header">
-                      <span>Notifications</span>
-                      {unreadCount > 0 && (
-                        <span
-                          className="notif-count"
-                          style={{ background: activeColor }}
-                        >
-                          {unreadCount} nouveau{unreadCount > 1 ? "x" : ""}
-                        </span>
-                      )}
-                    </div>
-
-                    {notifications.length === 0 ? (
-                      <div className="notif-empty">
-                        <FaBell size={24} />
-                        <p>Aucune notification</p>
-                      </div>
-                    ) : (
-                      <div className="notif-list">
-                        {notifications.map((n) => (
-                          <motion.div
-                            key={n.id}
-                            className={`notif-item ${!n.lu ? "unread" : ""}`}
-                            initial={{ opacity: 0, x: 10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            layout
-                          >
-                            <div
-                              className="notif-dot"
-                              style={{
-                                background:
-                                  n.type === "reclamation" ? "#ea580c"
-                                    : n.type === "etudiant" ? "#0284c7"
-                                      : "#0d9488",
-                              }}
-                            />
-                            <div className="notif-body">
-                              <p className="notif-title">{n.title}</p>
-                              <p className="notif-msg">{n.message}</p>
-                              <span className="notif-time">
-                                {n.date.toLocaleTimeString("fr-FR", {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              </span>
-                            </div>
-                            <button
-                              className="notif-del"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                removeNotification(n.id);
-                              }}
-                            >
-                              <FaTimes size={9} />
-                            </button>
-                          </motion.div>
-                        ))}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <NotificationBell
+              notifications={notifications}
+              unreadCount={unreadCount}
+              onOpen={openNotification}
+              onReadAll={markAllAsRead}
+              onSeeAll={() => changePage("notifications")}
+            />
 
             <div className="tb-divider" />
 
-            {/* User chip */}
+            {/* UTILISATEUR */}
+
             <div className="tb-user-chip">
-              <div
-                className="tb-chip-avatar"
-                style={{
-                  background: `linear-gradient(135deg, ${activeColor}, ${activeColor}99)`,
-                }}
-              >
+
+              <div className="tb-chip-avatar">
                 AD
               </div>
+
               <div className="tb-chip-info">
-                <span className="tb-chip-name">Administrateur</span>
-                <span className="tb-chip-role">Super Admin</span>
+                <span className="tb-chip-name">
+                  Administrateur
+                </span>
+
+                <span className="tb-chip-role">
+
+                </span>
               </div>
             </div>
           </div>
         </header>
 
-        {/* ── PAGE HERO ── */}
+        {/* =================================================
+            PAGE HERO
+        ================================================= */}
+
         <div className="page-hero">
-          <div
-            className="page-hero-bg"
-            style={{
-              background: `linear-gradient(135deg, ${activeColor}18 0%, transparent 60%)`,
-            }}
-          />
+
+          <div className="page-hero-bg" />
+
           <div className="page-hero-content">
+
             <motion.div
               className="page-hero-icon"
-              style={{
-                background: `linear-gradient(135deg, ${activeColor}, ${activeColor}bb)`,
-              }}
               key={activePage}
-              initial={{ scale: 0.7, rotate: -10 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              initial={{
+                scale: 0.7,
+                rotate: -10
+              }}
+              animate={{
+                scale: 1,
+                rotate: 0
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 400,
+                damping: 25
+              }}
             >
               {icons[activePage]}
             </motion.div>
+
             <div>
               <motion.h1
                 className="page-hero-title"
                 key={`title-${activePage}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{
+                  opacity: 0,
+                  y: 8
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0
+                }}
                 transition={{ delay: 0.05 }}
               >
                 {titles[activePage]}
               </motion.h1>
+
               <motion.p
                 className="page-hero-sub"
                 key={`sub-${activePage}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{
+                  opacity: 0,
+                  y: 6
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0
+                }}
                 transition={{ delay: 0.1 }}
               >
                 {subtitles[activePage]}
@@ -559,39 +681,54 @@ function AdminDashboardContent() {
           </div>
 
           <div className="page-hero-pills">
-            <span className="pill pill--ghost">Dashboard</span>
-            <FaChevronRight size={9} style={{ color: "#475569" }} />
-            <span
-              className="pill"
-              style={{
-                background: `${activeColor}18`,
-                color: activeColor,
-                borderColor: `${activeColor}40`,
-              }}
-            >
+            <span className="pill pill--ghost">
+              Dashboard
+            </span>
+
+            <FaChevronRight
+              size={9}
+              className="page-hero-separator"
+            />
+
+            <span className="pill pill--active">
               {titles[activePage]}
             </span>
           </div>
         </div>
 
-        {/* ── CONTENT ── */}
+        {/* =================================================
+            CONTENT
+        ================================================= */}
+
         <div className="content">
+
           {isLoading ? (
             <div className="loading-wrap">
-              <div
-                className="loading-spinner"
-                style={{ borderTopColor: activeColor }}
-              />
-              <p className="loading-label">Chargement…</p>
+              <div className="loading-spinner" />
+              <p className="loading-label">
+                Chargement…
+              </p>
             </div>
           ) : (
             <AnimatePresence mode="wait">
               <motion.div
                 key={activePage}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.22, ease: "easeOut" }}
+                initial={{
+                  opacity: 0,
+                  y: 16
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0
+                }}
+                exit={{
+                  opacity: 0,
+                  y: -16
+                }}
+                transition={{
+                  duration: 0.22,
+                  ease: "easeOut"
+                }}
                 className="content-inner"
               >
                 {renderContent()}
@@ -603,6 +740,10 @@ function AdminDashboardContent() {
     </div>
   );
 }
+
+/* ============================================================
+   ADMIN DASHBOARD
+   ============================================================ */
 
 function AdminDashboard() {
   return (

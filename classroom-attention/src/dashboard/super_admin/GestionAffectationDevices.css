@@ -1,174 +1,308 @@
-/* Reprend le thème graphite + bronze du Super Admin.
-   Si .card / .devices-table / .status-chip / .btn-mini / .filter-select
-   sont déjà définis globalement (ex. dans GestionDevicesIoT.css importé
-   ailleurs), tu peux supprimer les doublons ci-dessous et ne garder
-   que .affectation-page + .dev-cell + .dev-icon. */
-
+/* SMARTCLASS — AFFECTATION DEVICES | Ink & Signal */
 .affectation-page {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    background: #0b0c0f;
-    color: #eef0f3;
+  --aff-bg: #0e1116;
+  --aff-panel: #151a21;
+  --aff-panel-hover: #1b222c;
+  --aff-line: #29313d;
+  --aff-line-soft: #222a35;
+  --aff-text: #e8ebf0;
+  --aff-muted: #929dad;
+  --aff-blue: #3b66e0;
+  --aff-blue-soft: rgba(59, 102, 224, .14);
+  --aff-green: #3dbe85;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  color: var(--aff-text);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  animation: aff-rise .35s ease both;
+}
+
+@keyframes aff-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.affectation-page .page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .affectation-page .page-head h1 {
-    margin: 0 0 4px;
-    font-size: 22px;
-    font-weight: 700;
-    color: #eef0f3;
+  margin: 0 0 6px;
+  color: var(--aff-text);
+  font-size: clamp(21px, 2vw, 25px);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -.025em;
 }
 
 .affectation-page .page-head p {
-    margin: 0;
-    color: #868c96;
-    font-size: 13.5px;
+  margin: 0;
+  color: var(--aff-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
 .affectation-page .card {
-    background: #101115;
-    border: 1px solid #23262e;
-    border-radius: 14px;
-    padding: 18px 20px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 8px 18px;
+  background: var(--aff-panel);
+  border: 1px solid var(--aff-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
 }
 
 .affectation-page .devices-table {
-    width: 100%;
-    border-collapse: collapse;
-    color: #eef0f3;
-    background: #101115;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--aff-text);
+  background: transparent;
 }
 
 .affectation-page .devices-table th {
-    background: #101115;
-    text-align: left;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #868c96;
-    padding: 10px 8px;
-    border-bottom: 1px solid #23262e;
+  padding: 15px 13px 13px;
+  color: #8994a5;
+  background: transparent;
+  border-bottom: 1px solid var(--aff-line);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: .065em;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.affectation-page .devices-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #121925;
+  color: #A9BDEB;
+  border-bottom: 1px solid #343C49;
 }
 
 .affectation-page .devices-table td {
-    padding: 12px 8px;
-    border-bottom: 1px solid #23262e;
-    font-size: 13.5px;
-    color: #eef0f3;
-    background: #101115;
+  padding: 13px;
+  color: var(--aff-text);
+  border-bottom: 1px solid var(--aff-line-soft);
+  vertical-align: middle;
+  font-size: 13px;
 }
 
-.affectation-page .devices-table tbody tr:hover td {
-    background: #17191f;
-}
-
-.affectation-page .dev-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.affectation-page .dev-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: rgba(181, 114, 60, 0.14);
-    color: #d99a5b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.affectation-page .dev-id.mono {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 12.5px;
-}
-
-.affectation-page .status-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-}
-
-.affectation-page .status-chip.on {
-    background: rgba(46, 204, 113, 0.14);
-    color: #2ecc71;
-}
-
-.affectation-page .status-chip.off {
-    background: rgba(255, 255, 255, 0.06);
-    color: #767c88;
-}
-
-.affectation-page .filter-select {
-    background: #0d0e12;
-    border: 1px solid #2a2d36;
-    color: #eef0f3;
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 13px;
-    min-width: 220px;
-    outline: none;
-    transition: border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.affectation-page .filter-select:focus {
-    border-color: #b5723c;
-    box-shadow: 0 0 0 3px rgba(181, 114, 60, 0.10);
-}
-
-.affectation-page .btn-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-}
-
-.affectation-page .btn-mini.bronze {
-    background: #d99a5b;
-    color: #14161b;
-}
-
-.affectation-page .btn-mini.bronze:hover:not(:disabled) {
-    background: #e5aa70;
-}
-
-.affectation-page .btn-mini:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-
-.affectation-page .empty {
-    text-align: center;
-    padding: 36px 0;
-    color: #868c96;
-}
-
-.affectation-page .dim {
-    color: #868c96;
-}
-
-.affectation-page .mono {
-    font-family: "JetBrains Mono", monospace;
+.affectation-page .devices-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .affectation-page .devices-table tbody tr {
-    transition: background-color 0.2s ease;
+  transition: background .15s ease;
 }
 
-.affectation-page .devices-table tbody tr:hover {
-    background: #1b1e25;
+.affectation-page .devices-table tbody tr:hover td {
+  background: rgba(255, 255, 255, .018);
+}
+
+.affectation-page .dev-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.affectation-page .dev-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  color: #a9bdff;
+  background: var(--aff-blue-soft);
+  border: 1px solid rgba(91, 126, 230, .22);
+  border-radius: 9px;
+}
+
+.affectation-page .dev-id {
+  min-width: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.affectation-page .mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.affectation-page .dim {
+  color: var(--aff-muted) !important;
+  white-space: nowrap;
+}
+
+.affectation-page .status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 25px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.affectation-page .status-chip.on {
+  color: var(--aff-green);
+  background: rgba(31, 111, 77, .16);
+  border-color: rgba(61, 190, 133, .22);
+}
+
+.affectation-page .status-chip.off {
+  color: #a3adbb;
+  background: #1b222c;
+  border-color: #303947;
+}
+
+.affectation-page .filter-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 190px;
+  min-height: 36px;
+  padding: 7px 34px 7px 11px;
+  color: var(--aff-text);
+  background-color: #10151c;
+  border: 1px solid #343e4c;
+  border-radius: 8px;
+  outline: none;
+  font: inherit;
+  font-size: 12.5px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+.affectation-page .filter-select:hover {
+  border-color: #4a5668;
+}
+
+.affectation-page .filter-select:focus {
+  border-color: var(--aff-blue);
+  background-color: #121925;
+  box-shadow: 0 0 0 3px rgba(59, 102, 224, .16);
+}
+
+.affectation-page .filter-select option {
+  color: var(--aff-text);
+  background: #151a21;
+}
+
+.affectation-page .btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 104px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease, opacity .15s ease;
+}
+
+.affectation-page .btn-mini.bronze {
+  background: var(--aff-blue);
+  border-color: #4b73e5;
+}
+
+.affectation-page .btn-mini.bronze:hover:not(:disabled) {
+  background: #4b73e8;
+  border-color: #6487ed;
+  box-shadow: 0 4px 13px rgba(59, 102, 224, .22);
+  transform: translateY(-1px);
+}
+
+.affectation-page .btn-mini:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.affectation-page .btn-mini:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.affectation-page .empty {
+  padding: 42px 14px !important;
+  color: var(--aff-muted) !important;
+  text-align: center;
+  font-size: 13px !important;
+}
+
+.affectation-page .empty svg {
+  display: block;
+  margin: 0 auto 10px;
+  color: #7185b9;
+}
+
+.affectation-page .empty p {
+  margin: 0;
+}
+
+.affectation-page .scroll-wrap {
+  overflow-x: auto;
+}
+
+.affectation-page .scroll-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+
+.affectation-page .scroll-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.affectation-page .scroll-wrap::-webkit-scrollbar-thumb {
+  background: #303947;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .affectation-page .card {
+    padding: 5px 12px;
+    overflow-x: auto;
+  }
+
+  .affectation-page .devices-table {
+    min-width: 760px;
+  }
+}
+
+@media (max-width: 560px) {
+  .affectation-page {
+    gap: 16px;
+  }
+
+  .affectation-page .page-head h1 {
+    font-size: 21px;
+  }
+
+  .affectation-page .page-head p {
+    font-size: 12.5px;
+  }
 }

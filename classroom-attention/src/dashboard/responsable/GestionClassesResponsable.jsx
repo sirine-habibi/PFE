@@ -6,7 +6,9 @@ import {
 import Swal from "sweetalert2";
 import "./GestionClassesResponsable.css";
 
+
 const API_URL = "http://localhost:3000";
+
 
 function GestionClassesResponsable() {
     const [classes, setClasses] = useState([]);
@@ -20,13 +22,16 @@ function GestionClassesResponsable() {
     const [itemsPerPage] = useState(6);
     const [sortConfig, setSortConfig] = useState({ key: "nom", direction: "asc" });
 
+
     const token = localStorage.getItem("token");
 
+
     const swalTheme = {
-        background: "#0d1426",
-        color: "#f1f5f9",
-        confirmButtonColor: "#10b981",
+        background: "#151A21",
+        color: "#E8EBF0",
+        confirmButtonColor: "#3B66E0",
     };
+
 
     const fetchClasses = useCallback(async () => {
         try {
@@ -52,9 +57,11 @@ function GestionClassesResponsable() {
         }
     }, [token]);
 
+
     useEffect(() => {
         fetchClasses();
     }, [fetchClasses]);
+
 
     const resetForm = () => {
         setNom("");
@@ -62,6 +69,7 @@ function GestionClassesResponsable() {
         setEditId(null);
         setIsFormModalOpen(false);
     };
+
 
     const validateForm = () => {
         if (!nom.trim()) {
@@ -71,15 +79,18 @@ function GestionClassesResponsable() {
         return true;
     };
 
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
         setLoading(true);
 
+
         const method = editId ? "PUT" : "POST";
         const url = editId
             ? `${API_URL}/responsable/classes/${editId}`
             : `${API_URL}/responsable/classes`;
+
 
         try {
             const res = await fetch(url, {
@@ -90,6 +101,7 @@ function GestionClassesResponsable() {
                 },
                 body: JSON.stringify({ nom, niveau }),
             });
+
 
             if (res.ok) {
                 Swal.fire({
@@ -122,6 +134,7 @@ function GestionClassesResponsable() {
         }
     };
 
+
     const handleEdit = (classe) => {
         setEditId(classe.id);
         setNom(classe.nom);
@@ -129,18 +142,20 @@ function GestionClassesResponsable() {
         setIsFormModalOpen(true);
     };
 
+
     const handleDelete = async (id) => {
         const result = await Swal.fire({
             title: "Supprimer cette classe ?",
             text: "Cette action est irréversible.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#ef4444",
-            cancelButtonColor: "#4a5268",
+            confirmButtonColor: "#F26B63",
+            cancelButtonColor: "#2A3340",
             confirmButtonText: "Oui, supprimer",
             cancelButtonText: "Annuler",
             ...swalTheme,
         });
+
 
         if (result.isConfirmed) {
             try {
@@ -172,12 +187,14 @@ function GestionClassesResponsable() {
         }
     };
 
+
     const requestSort = (key) => {
         let direction = "asc";
         if (sortConfig.key === key && sortConfig.direction === "asc") direction = "desc";
         setSortConfig({ key, direction });
         setCurrentPage(1);
     };
+
 
     const getSortIcon = (key) => {
         if (sortConfig.key !== key) return <FaSort className="gc-sort-icon" />;
@@ -186,9 +203,11 @@ function GestionClassesResponsable() {
             : <FaSortDown className="gc-sort-icon active" />;
     };
 
+
     const classesFiltrees = classes.filter((c) =>
         `${c.nom} ${c.niveau || ""}`.toLowerCase().includes(search.toLowerCase())
     );
+
 
     const sortedClasses = [...classesFiltrees].sort((a, b) => {
         const av = a[sortConfig.key] || "";
@@ -198,56 +217,57 @@ function GestionClassesResponsable() {
         return 0;
     });
 
+
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = sortedClasses.slice(indexOfFirstItem, indexOfLastItem);
     const totalPages = Math.ceil(sortedClasses.length / itemsPerPage);
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
+
     /* ── Stats ── */
     const niveaux = [...new Set(classes.map((c) => c.niveau).filter(Boolean))];
+
 
     return (
         <div className="gc-container">
 
+
             {/* ============ STATS ============ */}
-            <div className="gc-stats-row">
-                <div className="gc-stat-card">
-                    <div className="gc-stat-icon" style={{ background: "rgba(16,185,129,0.12)", color: "#34d399" }}>
+            <section className="gc-stats-row" aria-label="Indicateurs des classes">
+                <article className="gc-stat-card">
+                    <div className="gc-stat-icon">
                         <FaLayerGroup />
                     </div>
                     <div className="gc-stat-info">
                         <span className="gc-stat-number">{classes.length}</span>
                         <span className="gc-stat-label">Total Classes</span>
                     </div>
-                </div>
-                <div className="gc-stat-card">
-                    <div className="gc-stat-icon" style={{ background: "rgba(59,130,246,0.12)", color: "#60a5fa" }}>
+                </article>
+                <article className="gc-stat-card">
+                    <div className="gc-stat-icon">
                         <FaGraduationCap />
                     </div>
                     <div className="gc-stat-info">
-                        <span className="gc-stat-number" style={{ color: "#60a5fa" }}>
-                            {niveaux.length}
-                        </span>
+                        <span className="gc-stat-number">{niveaux.length}</span>
                         <span className="gc-stat-label">Niveaux distincts</span>
                     </div>
-                </div>
-                <div className="gc-stat-card">
-                    <div className="gc-stat-icon" style={{ background: "rgba(245,158,11,0.12)", color: "#fbbf24" }}>
+                </article>
+                <article className="gc-stat-card">
+                    <div className="gc-stat-icon muted">
                         <FaSearch />
                     </div>
                     <div className="gc-stat-info">
-                        <span className="gc-stat-number" style={{ color: "#fbbf24" }}>
-                            {classesFiltrees.length}
-                        </span>
+                        <span className="gc-stat-number">{classesFiltrees.length}</span>
                         <span className="gc-stat-label">Résultats filtrés</span>
                     </div>
-                </div>
-            </div>
+                </article>
+            </section>
 
-            {/* ============ CONTROLES ============ */}
-            <div className="gc-controls">
-                <div className="gc-search-bar">
+
+            {/* ============ BARRE D'OUTILS ============ */}
+            <div className="gc-toolbar">
+                <div className={`gc-search-bar ${search ? "has-count" : ""}`}>
                     <FaSearch className="gc-search-icon" />
                     <input
                         type="text"
@@ -262,100 +282,106 @@ function GestionClassesResponsable() {
                 </div>
             </div>
 
+
             {/* ============ TABLEAU ============ */}
-            <div className="gc-table-wrapper">
-                <table className="gc-table">
-                    <colgroup>
-                        <col style={{ width: "45%" }} />
-                        <col style={{ width: "35%" }} />
-                        <col style={{ width: "20%" }} />
-                    </colgroup>
-                    <thead>
-                        <tr>
-                            <th
-                                className="gc-th-sort"
-                                onClick={() => requestSort("nom")}
-                            >
-                                <span className="gc-th-inner">
-                                    Classe {getSortIcon("nom")}
-                                </span>
-                            </th>
-                            <th
-                                className="gc-th-sort"
-                                onClick={() => requestSort("niveau")}
-                            >
-                                <span className="gc-th-inner">
-                                    Niveau {getSortIcon("niveau")}
-                                </span>
-                            </th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {currentItems.length === 0 ? (
+            <div className="gc-table-card">
+                <div className="gc-table-scroll">
+                    <table className="gc-table">
+                        <colgroup>
+                            <col />
+                            <col />
+                            <col />
+                        </colgroup>
+                        <thead>
                             <tr>
-                                <td colSpan="3" className="gc-empty-state">
-                                    <div className="gc-empty-icon">
-                                        <FaLayerGroup />
-                                    </div>
-                                    <p>
-                                        {search
-                                            ? "Aucune classe ne correspond à votre recherche"
-                                            : "Aucune classe enregistrée dans votre département"}
-                                    </p>
-                                </td>
+                                <th
+                                    className="gc-th-sort"
+                                    onClick={() => requestSort("nom")}
+                                >
+                                    <span className="gc-th-inner">
+                                        Classe {getSortIcon("nom")}
+                                    </span>
+                                </th>
+                                <th
+                                    className="gc-th-sort"
+                                    onClick={() => requestSort("niveau")}
+                                >
+                                    <span className="gc-th-inner">
+                                        Niveau {getSortIcon("niveau")}
+                                    </span>
+                                </th>
+                                <th>Actions</th>
                             </tr>
-                        ) : (
-                            currentItems.map((classe) => (
-                                <tr key={classe.id} className="gc-tr">
-                                    <td>
-                                        <div className="gc-class-cell">
-                                            <div className="gc-class-avatar">
-                                                {classe.nom.charAt(0).toUpperCase()}
-                                            </div>
-                                            <div className="gc-class-info">
-                                                <span className="gc-class-name">{classe.nom}</span>
-                                            </div>
+                        </thead>
+                        <tbody>
+                            {currentItems.length === 0 ? (
+                                <tr>
+                                    <td colSpan="3" className="gc-empty-state">
+                                        <div className="gc-empty-icon">
+                                            <FaLayerGroup />
                                         </div>
-                                    </td>
-                                    <td>
-                                        {classe.niveau ? (
-                                            <span className="gc-niveau-badge">
-                                                <FaGraduationCap className="gc-niveau-icon" />
-                                                {classe.niveau}
-                                            </span>
-                                        ) : (
-                                            <span className="gc-no-data">— Non précisé</span>
-                                        )}
-                                    </td>
-                                    <td>
-                                        <div className="gc-actions">
-                                            <button
-                                                onClick={() => handleEdit(classe)}
-                                                className="gc-action-btn edit"
-                                                title="Modifier"
-                                            >
-                                                <FaEdit />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(classe.id)}
-                                                className="gc-action-btn delete"
-                                                title="Supprimer"
-                                            >
-                                                <FaTrash />
-                                            </button>
-                                        </div>
+                                        <p>
+                                            {search
+                                                ? "Aucune classe ne correspond à votre recherche"
+                                                : "Aucune classe enregistrée dans votre département"}
+                                        </p>
                                     </td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ) : (
+                                currentItems.map((classe) => (
+                                    <tr key={classe.id} className="gc-tr">
+                                        <td>
+                                            <div className="gc-class-cell">
+                                                <div className="gc-class-avatar">
+                                                    {classe.nom.charAt(0).toUpperCase()}
+                                                </div>
+                                                <div className="gc-class-info">
+                                                    <span className="gc-class-name">{classe.nom}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            {classe.niveau ? (
+                                                <span className="gc-niveau-tag">
+                                                    <FaGraduationCap className="gc-niveau-icon" />
+                                                    {classe.niveau}
+                                                </span>
+                                            ) : (
+                                                <span className="gc-no-data">— Non précisé</span>
+                                            )}
+                                        </td>
+                                        <td>
+                                            <div className="gc-actions">
+                                                <button
+                                                    onClick={() => handleEdit(classe)}
+                                                    className="gc-action-btn edit"
+                                                    title="Modifier"
+                                                    aria-label="Modifier"
+                                                >
+                                                    <FaEdit />
+                                                </button>
+                                                <button
+                                                    onClick={() => handleDelete(classe.id)}
+                                                    className="gc-action-btn delete"
+                                                    title="Supprimer"
+                                                    aria-label="Supprimer"
+                                                >
+                                                    <FaTrash />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
+
 
             {/* ============ PAGINATION ============ */}
             {totalPages > 1 && (
-                <div className="gc-pagination">
+                <nav className="gc-pagination" aria-label="Pagination">
                     <button
                         onClick={() => paginate(currentPage - 1)}
                         disabled={currentPage === 1}
@@ -379,8 +405,9 @@ function GestionClassesResponsable() {
                     >
                         &gt;
                     </button>
-                </div>
+                </nav>
             )}
+
 
             {/* ============ MODAL MODIFIER SEULEMENT ============ */}
             {isFormModalOpen && editId && (
@@ -391,7 +418,7 @@ function GestionClassesResponsable() {
                     <div className="gc-modal">
                         <header className="gc-modal-header">
                             <div className="gc-modal-title">
-                                <div className="gc-modal-title-icon">
+                                <div className="gc-modal-icon">
                                     <FaEdit />
                                 </div>
                                 <div>
@@ -401,10 +428,11 @@ function GestionClassesResponsable() {
                                     </span>
                                 </div>
                             </div>
-                            <button className="gc-modal-close" onClick={resetForm}>
+                            <button className="gc-modal-close" onClick={resetForm} aria-label="Fermer">
                                 <FaTimes />
                             </button>
                         </header>
+
 
                         <form onSubmit={handleSubmit} className="gc-form">
                             <div className="gc-field">
@@ -421,6 +449,7 @@ function GestionClassesResponsable() {
                                 </div>
                             </div>
 
+
                             <div className="gc-field">
                                 <label>Niveau</label>
                                 <div className="gc-input-wrap">
@@ -433,6 +462,7 @@ function GestionClassesResponsable() {
                                     />
                                 </div>
                             </div>
+
 
                             <div className="gc-form-actions">
                                 <button
@@ -457,5 +487,6 @@ function GestionClassesResponsable() {
         </div>
     );
 }
+
 
 export default GestionClassesResponsable;

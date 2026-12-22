@@ -1,4 +1,3 @@
-
 import {
     Controller,
     Post,
@@ -48,12 +47,8 @@ export class PresencesController {
             );
         }
 
-        if (body.salleId !== req.aiDevice.salleId) {
-            throw new BadRequestException(
-                'Cette caméra ne peut pas enregistrer une présence dans cette salle.',
-            );
-        }
-
+        // La salle doit appartenir à l'institut du token : vérifié dans le service
+        // (salle de l'institut, séance dans cette salle, étudiant de la classe).
         return this.presencesService.enregistrerPresenceIA(
             body.etudiantId,
             body.emploiId,

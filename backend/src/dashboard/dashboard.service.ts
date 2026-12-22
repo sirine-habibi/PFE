@@ -183,6 +183,9 @@ export class DashboardService {
             ? Math.round((repartition.ATTENTIF / totalConnu) * 100)
             : null;
 
+        // Part des échantillons où l'état a pu être déterminé
+        const couverture = Math.round((totalConnu / annotations.length) * 100);
+
         const capteurs = {
           temperature: null,
           luminosite: null,
@@ -210,6 +213,7 @@ export class DashboardService {
           totalAnnotations: annotations.length,
           repartition,
           attention,
+          couverture,
           conclusionGlobale,
         };
       }),

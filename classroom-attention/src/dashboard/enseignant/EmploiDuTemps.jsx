@@ -20,6 +20,33 @@ const lundiDe = (date) => {
     d.setHours(0, 0, 0, 0);
     return d;
 };
+// Place côte à côte les séances qui se chevauchent
+const placer = (liste) => {
+    const tri = liste.map((s) => ({ ...s })).sort((a, b) => toMin(a.debut) - toMin(b.debut));
+    const res = [];
+    let groupe = [];
+    let fin = -1;
+
+    const vider = () => {
+        const cols = [];
+        groupe.forEach((s) => {
+            let c = cols.findIndex((f) => f <= toMin(s.debut));
+            if (c === -1) { c = cols.length; cols.push(0); }
+            cols[c] = toMin(s.fin);
+            s.col = c;
+        });
+        groupe.forEach((s) => res.push({ ...s, nbCols: cols.length }));
+        groupe = [];
+    };
+
+    tri.forEach((s) => {
+        if (groupe.length && toMin(s.debut) >= fin) { vider(); fin = -1; }
+        groupe.push(s);
+        fin = Math.max(fin, toMin(s.fin));
+    });
+    if (groupe.length) vider();
+    return res;
+};
 
 export default function EmploiDuTemps() {
     const [semaine, setSemaine] = useState(0);
@@ -97,21 +124,33 @@ export default function EmploiDuTemps() {
                             {i === jourActuel && minActuelle >= H_DEBUT * 60 && minActuelle <= H_FIN * 60 && (
                                 <div className="edt-now" style={{ top: ((minActuelle - H_DEBUT * 60) / 60) * PX_HEURE }} />
                             )}
-                            {seances.filter((s) => s.jour === i).map((s) => (
-                                <div
-                                    key={s.id}
-                                    className={`edt-slot t-${s.type}`}
-                                    style={{
-                                        top: ((toMin(s.debut) - H_DEBUT * 60) / 60) * PX_HEURE,
-                                        height: ((toMin(s.fin) - toMin(s.debut)) / 60) * PX_HEURE - 4,
-                                    }}
-                                >
-                                    <strong>{s.matiere}</strong>
-                                    <span className="edt-time">{s.debut} – {s.fin}</span>
-                                    <span className="edt-meta"><Users size={12} />{s.classe}</span>
-                                    <span className="edt-meta"><DoorOpen size={12} />{s.salle}</span>
-                                </div>
-                            ))}
+                            {placer(seances.filter((s) => s.jour === i)).map((s) => {
+                                const h = Math.max(((toMin(s.fin) - toMin(s.debut)) / 60) * PX_HEURE - 4, 24);
+                                const compact = h < 56;
+                                return (
+                                    <div
+                                        key={s.id}
+                                        className={`edt-slot t-${s.type} ${compact ? "compact" : ""}`}
+                                        title={`${s.matiere}\n${s.debut} – ${s.fin}\n${s.classe} · ${s.salle}`}
+                                        style={{
+                                            top: ((toMin(s.debut) - H_DEBUT * 60) / 60) * PX_HEURE,
+                                            height: h,
+                                            left: `calc(${(s.col / s.nbCols) * 100}% + 4px)`,
+                                            width: `calc(${100 / s.nbCols}% - 8px)`,
+                                            right: "auto",
+                                        }}
+                                    >
+                                        <strong>{s.matiere}</strong>
+                                        <span className="edt-time">{s.debut} – {s.fin}</span>
+                                        {!compact && (
+                                            <>
+                                                <span className="edt-meta"><Users size={12} />{s.classe}</span>
+                                                <span className="edt-meta"><DoorOpen size={12} />{s.salle}</span>
+                                            </>
+                                        )}
+                                    </div>
+                                );
+                            })}
                         </div>
                     ))}
                 </div>
